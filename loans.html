@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
+  <title data-i18n="borrowers">Borrowers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <style>
+    #customerRequestsSection.highlighted {
+      outline: 3px solid rgba(37,99,235,.35);
+      box-shadow: 0 0 0 6px rgba(37,99,235,.08);
+      transition: outline .2s ease, box-shadow .2s ease;
+    }
+    .request-actions {
+      min-width: 220px;
+    }
+    .request-actions .request-action-approve,
+    .request-actions .request-action-reject {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 92px;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .request-actions .request-action-approve { background: #16a34a; }
+    .request-actions .request-action-reject { background: #dc2626; }
+    .request-actions .request-action-review { background: #2563eb; }
+    .request-review-row { cursor: pointer; }
+    .request-review-row:hover { background: #f8fafc; }
+  </style>
+  <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+</head>
+<body>
+<div class="app-shell" id="appShell"></div>
+
+<!-- Hidden staging template moved into #pageContent right after renderLayout('loans') -->
+<template id="loansPageTemplate">
+  <section class="card" id="customerRequestsSection" style="padding:1rem;margin-bottom:1.5rem;scroll-margin-top:88px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem;">
+      <h3 style="margin:0;">សំណើកម្ចីពីអតិថិជន (Customer Requests)</h3>
+      <span id="customerRequestsCount" class="badge-status st-pending">0</span>
+    </div>
+    <div class="table-wrap">
+      <table class="customer-requests-table" style="width:100%;border-collapse:collapse;min-width:1240px;">
+        <thead>
+          <tr>
+            <th style="padding:.75rem;">Request</th>
+            <th style="padding:.75rem;">អ្នកខ្ចី</th>
+            <th style="padding:.75rem;">ទឹកប្រាក់</th>
+            <th style="padding:.75rem;">កម្រិត</th>
+            <th style="padding:.75rem;">រយៈពេល</th>
+            <th style="padding:.75rem;">ថ្ងៃខ្ចី / ថ្ងៃសង</th>
+            <th style="padding:.75rem;">គោលបំណង</th>
+            <th style="padding:.75rem;">CO</th>
+            <th style="padding:.75rem;">ថ្ងៃស្នើ</th>
+            <th style="padding:.75rem;min-width:230px;">សកម្មភាព</th>
+          </tr>
+        </thead>
+        <tbody id="customerRequestsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4 Summary Stat Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin-bottom:1.5rem;">
+    <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
+      <div style="width:44px;height:44px;border-radius:12px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">💳</div>
+      <div><div style="font-size:.82rem;color:var(--text-muted,#64748b);" data-lt="totalLoans">កម្ចីសរុប</div><div id="statTotalLoans" style="font-size:1.5rem;font-weight:700;">0</div></div>
+    </div>
+    <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
+      <div style="width:44px;height:44px;border-radius:12px;background:#0ea5e9;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">📈</div>
+      <div><div style="font-size:.82rem;color:var(--text-muted,#64748b);" data-lt="activeLoans">កម្ចីសកម្ម</div><div id="statActiveLoans" style="font-size:1.5rem;font-weight:700;color:#2563eb;">0</div></div>
+    </div>
+    <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
+      <div style="width:44px;height:44px;border-radius:12px;background:#ef4444;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">⚠️</div>
+      <div><div style="font-size:.82rem;color:var(--text-muted,#64748b);" data-lt="overdueLoans">កម្ចីយឺតយ៉ាវ</div><div id="statOverdueLoans" style="font-size:1.5rem;font-weight:700;color:#dc2626;">0</div></div>
+    </div>
+    <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
+      <div style="width:44px;height:44px;border-radius:12px;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;">💰</div>
+      <div><div style="font-size:.82rem;color:var(--text-muted,#64748b);" data-lt="totalRemaining">ប្រាក់នៅសល់សរុប</div><div id="statRemaining" style="font-size:1.3rem;font-weight:700;color:#16a34a;">.00</div></div>
+    </div>
+  </div>
+
+  <!-- Filter & Action Bar -->
+  <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;">
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem;flex:1;">
+      <input id="filterSearch" type="text" class="form-control" style="max-width:240px;" data-lt="searchPlaceholder" placeholder="ស្វែងរកឈ្មោះអ្នកខ្ចី ឬលេខកូដ..." oninput="loadLoans(1)">
+      <select id="filterStatus" class="form-control" style="max-width:165px;" onchange="loadLoans(1)">
+        <option value="all" data-lt="allStatus">ស្ថានភាពទាំងអស់</option>
+        <option value="active" data-lt="active">សកម្ម</option>
+        <option value="paid" data-lt="paid">បានបង់រួច</option>
+        <option value="overdue" data-lt="overdue">យឺតយ៉ាវ</option>
+        <option value="cancelled" data-lt="cancelled">បានបោះបង់</option>
+      </select>
+      <select id="filterCurrency" class="form-control" style="max-width:155px;" onchange="loadLoans(1)">
+        <option value="all" data-lt="allCurrency">រូបិយប័ណ្ណទាំងអស់</option>
+        <option value="USD">USD ($)</option>
+        <option value="KHR">KHR (៛)</option>
+      </select>
+      <select id="filterSort" class="form-control" style="max-width:150px;" onchange="loadLoans(1)">
+        <option value="newest" data-lt="sortNewest">ថ្មីបំផុត</option>
+        <option value="due_date" data-lt="sortDueDate">ថ្ងៃកំណត់</option>
+        <option value="amount" data-lt="sortAmount">ចំនួនទឹកប្រាក់</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+      <button class="btn btn-secondary" id="customerRequestsToggle" type="button" onclick="showCustomerRequests()">សំណើកម្ចីពីអតិថិជន <span id="customerRequestsHeaderCount" class="badge" style="background:#dc2626;color:#fff;margin-left:.25rem;">0</span></button>
+      <button class="btn btn-primary" onclick="openLoanModal()">+ <span data-lt="newLoan">បង្កើតកម្ចីថ្មី</span></button>
+    </div>
+  </div>
+
+  <!-- Loans Table -->
+  <div class="card" style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr style="border-bottom:1px solid var(--border,#e2e8f0);text-align:left;">
+          <th style="padding:.85rem;" data-lt="loanCode">លេខកូដកម្ចី</th>
+          <th style="padding:.85rem;" data-lt="borrower">អ្នកខ្ចី</th>
+          <th style="padding:.85rem;" data-lt="amount">ចំនួនទឹកប្រាក់</th>
+          <th style="padding:.85rem;" data-lt="interestRate">អត្រាការប្រាក់</th>
+          <th style="padding:.85rem;" data-lt="totalToRepay">ប្រាក់ត្រូវសងសរុប</th>
+          <th style="padding:.85rem;" data-lt="paidAmount">បានបង់</th>
+          <th style="padding:.85rem;" data-lt="remaining">ប្រាក់នៅសល់</th>
+          <th style="padding:.85rem;" data-lt="dueDate">ថ្ងៃកំណត់</th>
+          <th style="padding:.85rem;" data-lt="status">ស្ថានភាព</th>
+          <th style="padding:.85rem;">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="loansTableBody"></tbody>
+    </table>
+    <div id="loansPagination" style="padding:1rem;text-align:right;"></div>
+  </div>
+</template>
+
+<div id="requestApprovalModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
+  <div class="card request-review-modal-content" style="width:100%;max-width:760px;max-height:90vh;overflow-y:auto;padding:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 id="requestApprovalTitle" style="margin:0;">ពិនិត្យសំណើកម្ចី</h3>
+      <button type="button" onclick="closeRequestApprovalModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">&times;</button>
+    </div>
+    <input type="hidden" id="approvalRequestId">
+    <div id="approvalRequestDetails" style="margin-bottom:1rem;"></div>
+    <div id="disbursementTerms">
+    <div class="form-group" style="margin-bottom:.75rem;">
+      <label>អត្រាការប្រាក់ (%)</label>
+      <input id="approvalInterestRate" type="number" min="0" step="0.01" value="3" class="form-control" required>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem;">
+      <div class="form-group"><label>ថ្ងៃចាប់ផ្តើម</label><input id="approvalStartDate" type="date" class="form-control" required></div>
+      <div class="form-group"><label>ថ្ងៃដល់កំណត់</label><input id="approvalDueDate" type="date" class="form-control" required></div>
+    </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+      <button type="button" class="btn btn-secondary" onclick="closeRequestApprovalModal()">បោះបង់</button>
+      <button type="button" class="btn btn-danger" id="requestRejectButton" onclick="rejectCustomerRequest()" hidden>បដិសេធ (Reject)</button>
+      <button type="button" class="btn btn-primary" id="requestApprovalSubmitLabel" onclick="submitRequestApproval()" hidden disabled>អនុម័ត</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Loan Modal -->
+<div id="loanModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
+  <div class="card" style="width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 id="loanModalTitle" style="margin:0;" data-lt="newLoan">បង្កើតកម្ចីថ្មី</h3>
+      <button type="button" onclick="closeLoanModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">&times;</button>
+    </div>
+    <div id="loanLockNotice" style="display:none;background:#fef3c7;color:#92400e;padding:.65rem;border-radius:6px;font-size:.85rem;margin-bottom:.75rem;"></div>
+    <div id="loanFormError" style="display:none;background:#fee2e2;color:#b91c1c;padding:.65rem;border-radius:6px;font-size:.85rem;margin-bottom:.75rem;"></div>
+    <form id="loanForm">
+      <div class="form-group" style="margin-bottom:.75rem;">
+        <div style="display:flex;justify-content:space-between;"><label data-lt="borrower">អ្នកខ្ចី</label><a href="borrowers.html" style="font-size:.82rem;" data-lt="addNewBorrower">+ បន្ថែមអ្នកខ្ចីថ្មី</a></div>
+        <select id="loanBorrower" class="form-control" required></select>
+      </div>
+      <div class="form-group" id="loanCoGroup" style="display:none;margin-bottom:.75rem;">
+        <label data-i18n="assigned_co">Assigned Credit Officer</label>
+        <select id="loanCo" class="form-control"></select>
+        <small data-i18n="co_assignment_hint" style="color:var(--text-muted);">The borrower must already be assigned to the selected CO.</small>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:.75rem;margin-bottom:.75rem;">
+        <div class="form-group"><label data-lt="amount">ចំនួនទឹកប្រាក់</label><input id="loanAmount" type="number" step="any" min="0.01" class="form-control" required></div>
+        <div class="form-group"><label>Currency</label><select id="loanCurrency" class="form-control"><option value="USD">USD ($)</option><option value="KHR">KHR (៛)</option></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;">
+        <div class="form-group"><label data-lt="interestRate">អត្រាការប្រាក់</label><input id="loanRate" type="number" step="any" min="0" value="3" class="form-control" required></div>
+        <div class="form-group"><label data-lt="ratePeriod">រយៈពេលគិតការប្រាក់</label><select id="loanRatePeriod" class="form-control"><option value="month" data-lt="perMonth">ក្នុងមួយខែ (%)</option><option value="year" data-lt="perYear">ក្នុងមួយឆ្នាំ (%)</option></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem;">
+        <div class="form-group"><label data-lt="startDate">ថ្ងៃចាប់ផ្តើម</label><input id="loanStartDate" type="date" class="form-control" required></div>
+        <div class="form-group"><label data-lt="dueDate">ថ្ងៃកំណត់</label><input id="loanDueDate" type="date" class="form-control" required></div>
+      </div>
+      <div class="form-group" style="margin-bottom:.75rem;"><label data-lt="purpose">គោលបំណងកម្ចី</label><input id="loanPurpose" type="text" class="form-control"></div>
+      <div class="form-group" style="margin-bottom:1rem;"><label data-lt="collateralNote">ទ្រព្យធានា / អ្នកធានា</label><textarea id="loanCollateral" rows="2" class="form-control"></textarea></div>
+      <div style="background:rgba(37,99,235,.06);padding:.85rem;border-radius:8px;margin-bottom:1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;text-align:center;">
+        <div><div style="font-size:.78rem;color:var(--text-muted);" data-lt="interestAmount">ប្រាក់ការ</div><strong id="previewInterest">.00</strong></div>
+        <div><div style="font-size:.78rem;color:var(--text-muted);" data-lt="totalToRepay">ប្រាក់ត្រូវសងសរុប</div><strong id="previewTotal">.00</strong></div>
+        <div><div style="font-size:.78rem;color:var(--text-muted);" data-lt="remaining">ប្រាក់នៅសល់</div><strong id="previewRemaining">.00</strong></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+        <button type="button" class="btn" style="background:#6b7280;color:#fff;" onclick="closeLoanModal()" data-lt="cancel">បោះបង់</button>
+        <button type="submit" class="btn btn-primary" data-lt="save">រក្សាទុក</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Loan Detail Modal -->
+<div id="loanDetailModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
+  <div class="card" style="width:100%;max-width:600px;max-height:90vh;overflow-y:auto;padding:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h3 style="margin:0;" data-lt="loanDetails">ព័ត៌មានលម្អិតកម្ចី</h3>
+      <button type="button" onclick="document.getElementById('loanDetailModal').style.display='none'" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">&times;</button>
+    </div>
+    <div id="loanDetailBody"></div>
+  </div>
+</div>
+
+<script>
+  // Initialize theme, layout shell (#appShell -> #pageContent), and mount Loans UI BEFORE loans.js runs
+  (function () {
+    const originalAddEventListener = document.addEventListener.bind(document);
+    document.addEventListener = function (type, listener, options) {
+      if (type === 'DOMContentLoaded') {
+        return originalAddEventListener('DOMContentLoaded', function (e) {
+          if (typeof initTheme === 'function') initTheme();
+          if (typeof requireAuth === 'function' && !requireAuth()) return;
+          if (typeof mountGlobals === 'function') mountGlobals();
+          if (typeof renderLayout === 'function' && !document.getElementById('pageContent')) {
+            renderLayout(window.location.hash === '#requests' ? 'customer_requests' : 'loans');
+          }
+          const pageTitle = document.getElementById('pageTitle');
+          if (pageTitle) {
+            pageTitle.setAttribute('data-i18n', 'loans');
+            pageTitle.textContent = typeof t === 'function' ? t('loans') : 'កម្ចី';
+          }
+          const pageContent = document.getElementById('pageContent');
+          const tpl = document.getElementById('loansPageTemplate');
+          if (pageContent && tpl && !document.getElementById('loansTableBody')) {
+            pageContent.appendChild(tpl.content.cloneNode(true));
+          }
+          return listener.call(this, e);
+        }, options);
+      }
+      return originalAddEventListener(type, listener, options);
+    };
+  })();
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/loans.js"></script>
+</body>
+</html>
