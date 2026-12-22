@@ -1,0 +1,44 @@
+/* Responsive rules */
+@media (max-width:1200px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-100%);box-shadow:20px 0 50px rgba(0,0,0,.35)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .menu-btn{display:inline-flex}
+  .sidebar-overlay{display:block;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:110;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sidebar-overlay.show{opacity:1;pointer-events:auto}
+  .grid-equal{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .content{padding:1rem}
+  .topbar{padding:.65rem .75rem;gap:.45rem}
+  .topbar .page-title{display:none}
+  .topbar-search{width:auto;min-width:0;flex:1;padding:.52rem .7rem}
+  .topbar-search input{font-size:.76rem}
+  .language-globe{display:none}
+  .notification-button,.icon-btn{width:36px;height:36px}
+  .welcome-hero,.hero-banner{min-height:155px;padding:20px 24px}
+  .welcome-hero-copy,.welcome-hero-banner-copy{min-width:0;max-width:42%}
+  .welcome-hero-banner-copy{flex-basis:42%}
+  .stats-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .stat-value{font-size:1.25rem}
+  .modal-backdrop{padding:1rem .5rem}
+  .pagination{justify-content:center}
+  .pagination .page-info{width:100%;text-align:center;margin-bottom:.4rem}
+  .lang-toggle button{padding:.45rem .6rem;font-size:.75rem}
+  th,td{padding:.65rem .7rem}
+  .accountant-profile-header{align-items:flex-start}
+  .profile-avatar.accountant-profile-avatar{width:72px;height:72px;font-size:1.35rem}
+  .accountant-profile-details,.accountant-profile-stats{grid-template-columns:1fr}
+  .accountant-profile-stats .accountant-profile-capital{grid-column:auto;grid-template-columns:1fr}
+}
+@media (max-width:400px){
+  .brand-name{font-size:.9rem}
+  .brand-accent{margin-left:0;max-width:100%;font-size:.52rem}
+  .topbar-search{display:none}
+  .welcome-hero-banner-copy{max-width:42%;flex-basis:42%}
+}
