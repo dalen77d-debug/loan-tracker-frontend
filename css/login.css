@@ -1,0 +1,1147 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@media (min-width: 921px) {
+  html, body {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
+
+body {
+  min-height: 100vh;
+  font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+  background-color: #041536;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 44px;
+  position: relative;
+  perspective: 1400px;
+}
+
+.bg-layer {
+  position: fixed;
+  inset: -2%;
+  background: url('../assets/login-bg.jpg') 32% center / cover no-repeat;
+  z-index: 0;
+  animation: bgBreath 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.bg-overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    rgba(3, 19, 52, 0.86) 0%,
+    rgba(4, 26, 68, 0.52) 45%,
+    rgba(4, 26, 68, 0.22) 100%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes bgBreath {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.04) translate3d(-1%, -0.5%, 0); }
+}
+
+@keyframes spinBorder {
+  to { --border-angle: 360deg; }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0) translateZ(18px); }
+  50% { transform: translateY(-5px) translateZ(26px); }
+}
+
+@keyframes shakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* Top-Right Controls */
+.top-controls {
+  position: fixed;
+  top: 18px;
+  right: 44px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-show-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.48);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-show-login:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(14, 165, 233, 0.6);
+}
+
+.btn-show-login.is-hidden {
+  display: none;
+}
+
+.lang-pill {
+  display: flex;
+  gap: 4px;
+  background: rgba(10, 28, 64, 0.68);
+  backdrop-filter: blur(14px);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+}
+
+/* Main Split Layout */
+.login-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1400px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Left Hero */
+.hero-left { padding: 8px 0; }
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+
+.brand-badge {
+  position: relative;
+  z-index: 3;
+  width: 78px;
+  height: 78px;
+  border-radius: 16px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.2);
+  flex-shrink: 0;
+  perspective: 800px;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+  animation: heroBadgeFloat 5.8s ease-in-out infinite;
+}
+
+.brand-badge .fintech-logo,
+.card-logo .fintech-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+
+.brand-badge .logo-body,
+.card-logo .logo-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heroLogoFloat 6s ease-in-out infinite;
+}
+
+.brand-badge .logo-sheen,
+.card-logo .logo-sheen {
+  transform-box: fill-box;
+  animation: heroLogoSheen 5.8s ease-in-out infinite;
+}
+
+.brand-badge {
+  filter: drop-shadow(0 0 9px rgba(56,189,248,.36)) drop-shadow(0 0 3px rgba(167,139,250,.2));
+}
+
+@keyframes heroLogoFloat {
+  0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+  50% { transform: translateY(-1px) rotateX(1deg) rotateY(-1deg); }
+}
+
+@keyframes heroLogoSheen {
+  0%, 22% { transform: translateX(-130%); }
+  62%, 100% { transform: translateX(130%); }
+}
+
+@keyframes heroLogoGlow {
+  0%, 100% { filter: drop-shadow(0 0 7px rgba(56,189,248,.24)); }
+  50% { filter: drop-shadow(0 0 12px rgba(56,189,248,.46)) drop-shadow(0 0 4px rgba(167,139,250,.24)); }
+}
+
+@media (hover: hover) {
+  .brand-badge:hover .fintech-logo,
+  .card-logo:hover .fintech-logo {
+    transform: scale(1.08) rotateY(15deg);
+  }
+}
+
+.brand-divider {
+  width: 2px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.32);
+  border-radius: 2px;
+}
+
+.brand-title-wrap h2 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+}
+
+.brand-title-wrap h2 span { color: #38bdf8; }
+
+.brand-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #bae6fd;
+}
+
+.hero-headline {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.35;
+  margin-bottom: 14px;
+  text-shadow: 0 4px 18px rgba(2, 12, 34, 0.55);
+  opacity: 0;
+  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+}
+
+.hero-desc {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #e2e8f0;
+  max-width: 460px;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #f8fafc;
+  opacity: 0;
+  animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.feature-list li:nth-child(1) { animation-delay: 0.32s; }
+.feature-list li:nth-child(2) { animation-delay: 0.40s; }
+.feature-list li:nth-child(3) { animation-delay: 0.48s; }
+.feature-list li:nth-child(4) { animation-delay: 0.56s; }
+
+.feature-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+/* 3D Perspective Stage & Running Border Login Card */
+.card-stage {
+  perspective: 1200px;
+  justify-self: end;
+}
+
+.login-card {
+  position: relative;
+  width: 440px;
+  max-width: 440px;
+  margin-top: 40px;
+  border-radius: 26px;
+  padding: 24px 32px 20px;
+  color: #0f172a;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+
+  /* Running 3D Conic Neon Border + Frosted Glass Interior */
+  border: 3px solid transparent;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.92)) padding-box,
+    conic-gradient(
+      from var(--border-angle),
+      #1d4ed8 0%,
+      #38bdf8 20%,
+      #a855f7 40%,
+      #06b6d4 60%,
+      #2563eb 80%,
+      #1d4ed8 100%
+    ) border-box;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow:
+    0 28px 65px rgba(2, 12, 36, 0.58),
+    0 0 28px rgba(56, 189, 248, 0.35);
+
+  animation: spinBorder 3.2s linear infinite;
+
+  /* Hidden 3D Flip-Out Default State */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: perspective(1200px) rotateY(-24deg) rotateX(8deg) translateX(60px) scale(0.92);
+  transition:
+    opacity 0.45s ease,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.45s,
+    box-shadow 0.3s ease;
+}
+
+/* Outer Ambient Glow Halo */
+.login-card::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 28px;
+  background: conic-gradient(
+    from var(--border-angle),
+    #2563eb,
+    #38bdf8,
+    #8b5cf6,
+    #06b6d4,
+    #2563eb
+  );
+  filter: blur(14px);
+  opacity: 0.48;
+  z-index: -1;
+  animation: spinBorder 3.2s linear infinite;
+  pointer-events: none;
+}
+
+/* Dynamic 3D Specular Sheen Layer */
+.card-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 23px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(56, 189, 248, 0.08) 40%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 2;
+}
+
+.login-card:hover .card-glare {
+  opacity: 1;
+}
+
+.login-card.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: perspective(1200px) rotateY(0deg) rotateX(0deg) translateX(0) scale(1);
+}
+
+.login-card.shake {
+  animation: spinBorder 3.2s linear infinite, shakeError 0.4s ease;
+}
+
+/* Close (X) Button */
+.btn-close-card {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-close-card:hover {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fecaca;
+  transform: rotate(90deg) scale(1.08);
+}
+
+/* 3D Pop-Out Card Logo */
+.card-logo {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px rgba(56,189,248,.3));
+  transform: translateZ(24px);
+  perspective: 800px;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+  animation: heroLogoGlow 5s ease-in-out infinite;
+}
+
+.card-logo svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.card-title {
+  text-align: center;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.3;
+  transform: translateZ(16px);
+}
+
+.card-subtitle {
+  text-align: center;
+  font-size: 0.86rem;
+  color: #475569;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.title-accent {
+  width: 42px;
+  height: 3.5px;
+  background: linear-gradient(90deg, #2563eb, #0ea5e9);
+  border-radius: 99px;
+  margin: 8px auto 12px;
+}
+
+.alert-box {
+  display: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.alert-box.show { display: block; }
+
+.input-group {
+  position: relative;
+  margin-bottom: 10px;
+  transform: translateZ(10px);
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  display: flex;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.form-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 42px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
+.input-group:focus-within .input-icon { color: #2563eb; }
+
+.toggle-pw {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  transition: color 0.15s ease;
+}
+
+.toggle-pw:hover { color: #2563eb; }
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin: 2px 0 12px;
+}
+
+.remember-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #334155;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.remember-label input {
+  width: 15px;
+  height: 15px;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+.forgot-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.forgot-link:hover { text-decoration: underline; }
+
+.btn-signin {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 50%, #0ea5e9 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
+  transform: translateZ(14px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-signin::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+}
+
+.btn-signin:hover::after { left: 140%; }
+.btn-signin:hover {
+  transform: translateZ(18px) translateY(-2px);
+  box-shadow: 0 14px 26px rgba(37, 99, 235, 0.45);
+}
+
+.btn-signin:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.divider-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin: 10px 0 8px;
+}
+
+.divider-text::before,
+.divider-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #cbd5e1;
+}
+
+.quick-roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.role-btn {
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.role-btn:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.btn-signup-customer {
+  width: 100%;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid #0d9488;
+  background: #f0fdfa;
+  color: #0f766e;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.btn-signup-customer:hover {
+  background: #0d9488;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.card-footer {
+  text-align: center;
+  font-size: 0.78rem;
+  color: #475569;
+  margin-top: 10px;
+}
+
+.card-footer a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 920px) {
+  body {
+    padding: 76px 20px 28px;
+    overflow-y: auto;
+  }
+  .top-controls { right: 20px; }
+  .login-shell {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+    gap: 20px;
+  }
+  .hero-left { text-align: center; }
+  .brand-header { justify-content: center; margin-bottom: 14px; }
+  .brand-badge { width: 58px; height: 58px; }
+  .hero-desc, .feature-list { display: none; }
+  .card-stage { justify-self: center; width: 100%; }
+  .login-card { width: 100%; margin-top: 0; }
+}
+
+
+
+/* =========================================================
+   UPGRADED LEFT HERO 3D & AMBIENT FINTECH ANIMATIONS
+   ========================================================= */
+
+/* Floating Ambient Light Orbs in Background */
+.ambient-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(45px);
+  opacity: 0.38;
+  animation: orbDrift 14s ease-in-out infinite alternate;
+}
+
+.orb-1 {
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, #38bdf8, transparent 70%);
+  top: 8%;
+  left: 6%;
+  animation-duration: 16s;
+}
+
+.orb-2 {
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, #6366f1, transparent 70%);
+  bottom: 10%;
+  left: 26%;
+  animation-duration: 20s;
+  animation-delay: -5s;
+}
+
+.orb-3 {
+  width: 220px;
+  height: 220px;
+  background: radial-gradient(circle, #06b6d4, transparent 70%);
+  top: 38%;
+  left: 42%;
+  animation-duration: 13s;
+  animation-delay: -2s;
+}
+
+@keyframes orbDrift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.08); }
+  100% { transform: translate3d(-16px, 22px, 0) scale(0.95); }
+}
+
+/* 3D Brand Badge with Rotating Orbital Ring */
+.brand-badge {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: heroBadgeFloat 5.8s ease-in-out infinite, heroLogoGlow 5s ease-in-out infinite;
+}
+
+.brand-badge::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  background: conic-gradient(from var(--border-angle), #38bdf8, transparent 40%, #818cf8, transparent 80%, #38bdf8) border-box;
+  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spinBorder 4s linear infinite;
+}
+
+@keyframes heroBadgeFloat {
+  0%, 100% { transform: translateY(0) rotateY(0deg); }
+  50% { transform: translateY(-6px) rotateY(12deg); }
+}
+
+/* Animated Gradient Text Shimmer on "TRACKER" */
+.brand-title-wrap h2 span {
+  background: linear-gradient(90deg, #38bdf8, #a5f3fc, #818cf8, #38bdf8);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 4.5s linear infinite;
+}
+
+@keyframes textShimmer {
+  to { background-position: 250% center; }
+}
+
+/* Pulsing Status Dot inside Pill */
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.brand-pill::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.55; }
+}
+
+/* Interactive 3D Glass Feature Pills */
+.feature-list {
+  max-width: 410px;
+}
+
+.feature-list li {
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(15, 39, 88, 0.36);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.feature-list li:hover {
+  transform: translateX(10px) scale(1.02);
+  background: rgba(29, 78, 216, 0.42);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 10px 26px rgba(14, 165, 233, 0.28);
+}
+
+.feature-list li:hover .feature-icon {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  transform: scale(1.12) rotate(6deg);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+}
+
+.feature-icon {
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* =========================================================
+   4K ULTRA-CRISP 3D DEPTH, LIGHT BEAMS & SPOTLIGHT GLASS CARDS
+   ========================================================= */
+
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#fxCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Diagonal 4K Volumetric Sky Light Beam */
+.light-beam {
+  position: fixed;
+  top: -30%;
+  left: -10%;
+  width: 65%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.05) 35%,
+    rgba(125, 211, 252, 0.11) 50%,
+    rgba(99, 102, 241, 0.05) 65%,
+    transparent 100%
+  );
+  transform: rotate(24deg);
+  z-index: 0;
+  pointer-events: none;
+  animation: beamSweep 12s ease-in-out infinite alternate;
+}
+
+@keyframes beamSweep {
+  0% { transform: rotate(24deg) translateX(-8%); opacity: 0.65; }
+  100% { transform: rotate(24deg) translateX(12%); opacity: 1; }
+}
+
+/* True 3D Layering on Left Hero */
+.hero-left {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.15s ease-out;
+}
+
+.brand-header {
+  transform: translateZ(34px);
+}
+
+.brand-badge {
+  box-shadow:
+    0 14px 32px rgba(14, 165, 233, 0.5),
+    0 0 24px rgba(56, 189, 248, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.hero-headline {
+  transform: translateZ(24px);
+  text-shadow:
+    0 6px 24px rgba(2, 12, 34, 0.7),
+    0 0 40px rgba(56, 189, 248, 0.18);
+}
+
+.hero-desc {
+  transform: translateZ(16px);
+}
+
+/* 3D Volumetric Feature Cards with Cursor Spotlight & Sheen */
+.feature-list {
+  max-width: 430px;
+  transform-style: preserve-3d;
+}
+
+.feature-list li {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(15, 42, 96, 0.52), rgba(9, 26, 66, 0.38));
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow:
+    0 10px 28px rgba(2, 12, 36, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  justify-content: space-between;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.feature-item-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.feature-arrow {
+  position: relative;
+  z-index: 2;
+  color: rgba(186, 230, 253, 0.55);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.28s ease;
+}
+
+/* Cursor-following Spotlight Inside Each Feature Card */
+.feature-list li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    220px circle at var(--fx, 50%) var(--fy, 50%),
+    rgba(56, 189, 248, 0.28),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Diagonal Glass Sheen Sweep on Hover */
+.feature-list li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.6s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.feature-list li:hover::before {
+  opacity: 1;
+}
+
+.feature-list li:hover::after {
+  left: 150%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-badge,
+  .brand-badge::after,
+  .brand-badge .logo-body,
+  .brand-badge .logo-sheen,
+  .card-logo,
+  .card-logo .logo-body,
+  .card-logo .logo-sheen {
+    animation: none !important;
+  }
+
+  .brand-badge .fintech-logo,
+  .card-logo .fintech-logo {
+    transition: none;
+  }
+
+  .brand-badge:hover .fintech-logo,
+  .card-logo:hover .fintech-logo {
+    transform: none;
+  }
+}
+
+.feature-list li:hover {
+  transform: translateX(12px) translateZ(18px) scale(1.025);
+  background: linear-gradient(135deg, rgba(29, 78, 216, 0.55), rgba(14, 116, 144, 0.42));
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow:
+    0 14px 34px rgba(14, 165, 233, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.feature-list li:hover .feature-arrow {
+  color: #38bdf8;
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   ZOOMED-OUT / SCALED-DOWN BACKGROUND WITH SEAMLESS BLEND
+   ========================================================= */
+.bg-layer {
+  inset: 0 !important;
+  background-color: #031334 !important;
+  background-image: url('../assets/login-bg.jpg') !important;
+  background-size: 86% auto !important; /* Smaller / zoomed-out so full BANK, LOAN & charts are visible */
+  background-position: 42% 58% !important;
+  background-repeat: no-repeat !important;
+  animation: bgBreathZoomOut 18s ease-in-out infinite alternate !important;
+}
+
+/* Soft radial + edge vignette so the smaller background melts seamlessly into deep navy */
+.bg-overlay {
+  background:
+    radial-gradient(ellipse 68% 72% at 46% 56%, rgba(4, 24, 64, 0.12) 0%, rgba(3, 19, 52, 0.72) 78%, #031334 100%),
+    linear-gradient(105deg, rgba(3, 19, 52, 0.85) 0%, rgba(4, 26, 68, 0.35) 45%, rgba(3, 19, 52, 0.55) 100%) !important;
+}
+
+@keyframes bgBreathZoomOut {
+  0%   { transform: scale(0.98) translate3d(0, 0, 0); }
+  100% { transform: scale(1.02) translate3d(-0.8%, -0.5%, 0); }
+}
+
+@media (max-width: 1100px) {
+  .bg-layer {
+    background-size: cover !important;
+    background-position: 35% center !important;
+  }
+}
+
+/* =========================================================
+   SMOOTH FEATHERED EDGE MASK (ELIMINATES VERTICAL SEAM)
+   ========================================================= */
+.bg-layer {
+  background-size: 86% auto !important;
+  background-position: 36% 56% !important;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 72%,
+    transparent 94%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 72%,
+    transparent 94%
+  );
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#041536">
+  <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
+  <title>Customer Registration | Loan Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;font-family:'Plus Jakarta Sans','Kantumruy Pro',sans-serif;background:#041536 url('./assets/login-bg.jpg') center/cover fixed;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+    body::before{content:'';position:fixed;inset:0;background:linear-gradient(105deg,rgba(3,19,52,.88),rgba(4,26,68,.46) 70%,rgba(4,26,68,.18));z-index:0}
+    .card{position:relative;z-index:1;width:min(440px,100%);padding:34px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-radius:24px;color:#0f172a;box-shadow:0 24px 60px rgba(2,12,36,.48)}
+    .logo{width:66px;height:66px;margin:0 auto 14px}
+    .logo svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(56,189,248,.4))}
+    h1{text-align:center;font-size:1.55rem;margin-bottom:4px}
+    .sub{text-align:center;color:#64748b;font-size:.88rem;margin-bottom:18px}
+    .field{margin-bottom:12px}
+    .field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;color:#334155}
+    .field input{width:100%;height:46px;border:1.5px solid #e2e8f0;border-radius:11px;background:#f1f5f9;padding:0 12px;font-family:inherit;color:#0f172a}
+    .field input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12);background:#fff}
+    .submit{width:100%;height:48px;border:none;border-radius:12px;background:linear-gradient(90deg,#1d4ed8,#2563eb,#0ea5e9);color:#fff;font-family:inherit;font-weight:700;cursor:pointer;margin-top:4px}
+    .back{text-align:center;margin-top:14px;font-size:.84rem;color:#64748b}
+    .back a{color:#2563eb;font-weight:700;text-decoration:none}
+    .message{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#b91c1c;font-size:.82rem;font-weight:700}
+    .message.show{display:block}
+  </style>
+  <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <defs>
+          <linearGradient id="register-rim" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#A5F3FC"/><stop offset=".24" stop-color="#38BDF8"/><stop offset=".62" stop-color="#2563EB"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+          <linearGradient id="register-shield" x1="24" y1="14" x2="78" y2="87" gradientUnits="userSpaceOnUse"><stop stop-color="#174E9B"/><stop offset=".45" stop-color="#0B2B61"/><stop offset="1" stop-color="#061631"/></linearGradient>
+          <linearGradient id="register-bank" x1="30" y1="26" x2="69" y2="75" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F7FF"/><stop offset=".3" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
+        </defs>
+        <path d="M50 6 86 19v27c0 23-13 39-36 49C27 85 14 69 14 46V19L50 6Z" fill="#061631" stroke="url(#register-rim)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M50 13 79 24v22c0 18-10 31-29 40-19-9-29-22-29-40V24l29-11Z" fill="url(#register-shield)" stroke="#7DD3FC" stroke-opacity=".48" stroke-width="1.5"/>
+        <path d="m50 24 24 13v4H26v-4l24-13Z" fill="url(#register-bank)" stroke="#DDF7FF" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M28 44h44v5H28z" fill="#DDF7FF"/>
+        <path d="M33 51h6v17h-6zM47 51h6v17h-6zM61 51h6v17h-6z" fill="url(#register-bank)" stroke="#BAE6FD" stroke-width="1"/>
+        <path d="M29 69h42v5H29zM26 76h48v4H26z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1"/>
+        <path d="m31 63 12-6 8 3 16-14" fill="none" stroke="#A5F3FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="m64 45 9-2-2 9" fill="#A5F3FC" stroke="#A5F3FC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22 22 49 12" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1>Customer Sign Up</h1>
+    <p class="sub">ចុះឈ្មោះគណនីអតិថិជន</p>
+    <div class="message" id="message"></div>
+    <form id="registerForm">
+      <div class="field"><label for="fullName">Full name / ឈ្មោះពេញ</label><input id="fullName" name="full_name" required></div>
+      <div class="field"><label for="phone">Phone number / លេខទូរស័ព្ទ</label><input id="phone" name="phone_number"></div>
+      <div class="field"><label for="email">Email address / អ៊ីមែល</label><input id="email" name="email" type="email" required></div>
+      <div class="field"><label for="password">Password / ពាក្យសម្ងាត់</label><input id="password" name="password" type="password" minlength="6" required></div>
+      <button class="submit" type="submit" id="submitBtn">Create Account</button>
+    </form>
+    <p class="back">Already have an account? <a href="login.html">Sign in</a></p>
+  </main>
+  <script>
+    const form=document.getElementById('registerForm');
+    const message=document.getElementById('message');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const btn=document.getElementById('submitBtn');
+      btn.disabled=true;
+      try{
+        const body=Object.fromEntries(new FormData(form).entries());
+        const res=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const data=await res.json();
+        if(!res.ok)throw new Error(data.message||'Registration failed');
+        localStorage.setItem('lt_token',data.token);localStorage.setItem('token',data.token);
+        localStorage.setItem('lt_user',JSON.stringify(data.user));localStorage.setItem('user',JSON.stringify(data.user));
+        location.href='customer-portal.html';
+      }catch(err){message.textContent=err.message;message.classList.add('show')}finally{btn.disabled=false}
+    });
+  </script>
+</body>
+</html>
