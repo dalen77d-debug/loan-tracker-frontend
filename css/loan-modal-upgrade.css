@@ -1,0 +1,121 @@
+/* === Modern Fintech Loan Request Details Modal Upgrade === */
+.modal-overlay,
+.modal {
+  backdrop-filter: blur(6px);
+}
+
+.modal-content,
+.modal-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.35) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+}
+
+/* Sticky header so title & close button never scroll away */
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  flex-shrink: 0;
+  padding: 18px 24px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+  background: inherit;
+}
+
+/* Scrollable body with smooth spacing */
+.modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px 24px !important;
+  scrollbar-width: thin;
+}
+
+/* Sticky footer so បោះបង់ / Approve / Close never clip */
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.2) !important;
+  background: inherit;
+}
+
+/* Upgrade the 3-column detail grid inside the modal */
+.loan-detail-grid,
+.detail-grid,
+.request-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.loan-detail-item,
+.detail-item,
+.detail-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.loan-detail-item:hover,
+.detail-item:hover,
+.detail-card:hover {
+  border-color: #38bdf8;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.12);
+}
+
+/* Dark mode polish */
+[data-theme="dark"] .loan-detail-item,
+[data-theme="dark"] .detail-item,
+[data-theme="dark"] .detail-card,
+body.dark .loan-detail-item,
+body.dark .detail-item,
+body.dark .detail-card {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+/* Responsive mobile layout */
+@media (max-width: 768px) {
+  .modal-content,
+  .modal-dialog {
+    width: 95vw !important;
+    max-width: 95vw !important;
+    max-height: 92vh !important;
+    border-radius: 16px !important;
+  }
+
+  .loan-detail-grid,
+  .detail-grid,
+  .request-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .loan-detail-grid,
+  .detail-grid,
+  .request-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 14px 16px !important;
+  }
+}
