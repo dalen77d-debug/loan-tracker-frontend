@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B2545">
+  <meta name="description" content="Manage your LOAN TRACKER loan account, payments, and nearby Credit Officers.">
+  <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
+  <title>គណនីអតិថិជន | Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/customer-portal.css">
+  <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+</head>
+<body class="km">
+  <div id="appShell" class="app-shell customer-shell">
+    <div id="customerPortalAnnouncements" class="customer-announcements" aria-live="polite"></div>
+  </div>
+
+  <div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="paymentModalTitle">បង់ប្រាក់សងឥឡូវនេះ</h3>
+        <button class="icon-btn" type="button" data-close-modal="paymentModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="paymentForm">
+        <div class="modal-body">
+          <section id="ownerPaymentInstructions" class="card" style="padding:1rem;margin-bottom:1rem;background:#f8fafc;" aria-live="polite"></section>
+          <div class="form-group">
+            <label id="paymentAmountLabel" for="paymentAmount">ចំនួនទឹកប្រាក់ <span class="req">*</span></label>
+            <input class="form-control" id="paymentAmount" type="number" min="0.01" step="0.01" required>
+          </div>
+          <div class="form-group">
+            <label id="paymentMethodLabel" for="paymentMethod">វិធីទូទាត់</label>
+            <select class="form-control" id="paymentMethod">
+              <option value="KHQR / Bank Transfer">KHQR / Bank Transfer</option>
+              <option value="ABA">ABA</option>
+              <option value="ACLEDA">ACLEDA</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label id="paymentRefLabel" for="paymentReference">លេខយោងប្រតិបត្តិការ</label>
+            <input class="form-control" id="paymentReference" type="text" placeholder="TRX-123456">
+          </div>
+          <div class="form-group">
+            <label id="paymentProofLabel" for="paymentProof">រូបភាពវិក្កយបត្រវេរប្រាក់ <span class="req">*</span></label>
+            <input class="form-control" id="paymentProof" type="file" accept="image/png,image/jpeg,image/webp" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-close-modal="paymentModal" id="cancelPayment">បោះបង់</button>
+          <button class="btn btn-success" type="submit" id="submitPayment">បញ្ជូនការទូទាត់</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="customerProfileModal" role="dialog" aria-modal="true" aria-labelledby="customerProfileTitle">
+    <div class="modal modal-wide customer-profile-modal">
+      <div class="modal-header">
+        <h3 id="customerProfileTitle">ការកំណត់ប្រវត្តិរូប</h3>
+        <button class="icon-btn" type="button" data-close-modal="customerProfileModal" aria-label="បិទ">&times;</button>
+      </div>
+      <div class="modal-body">
+        <section class="profile-avatar-editor" aria-label="រូបថតប្រវត្តិរូប">
+          <div class="profile-avatar-preview">
+            <span id="profileAvatarInitial">H</span>
+            <img id="profileAvatarImage" alt="" hidden>
+          </div>
+          <div class="profile-avatar-actions">
+            <label class="btn btn-secondary" for="profileAvatarFile" id="profilePhotoChoose">ប្តូររូបថត</label>
+            <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button class="btn btn-secondary" id="removeProfilePhoto" type="button">លុបរូបថត</button>
+            <p id="profilePhotoHint">JPG, PNG ឬ WebP — មិនលើស 5 MB</p>
+          </div>
+        </section>
+
+        <form id="customerProfileForm">
+          <div class="profile-fields-grid">
+            <div class="form-group">
+              <label for="profileFullName" id="profileFullNameLabel">ឈ្មោះពេញ</label>
+              <input class="form-control" id="profileFullName" name="full_name" type="text" minlength="2" maxlength="100" autocomplete="name" placeholder="បញ្ចូលឈ្មោះពេញ" required>
+            </div>
+            <div class="form-group">
+              <label for="profilePhone" id="profilePhoneLabel">លេខទូរសព្ទ</label>
+              <input class="form-control" id="profilePhone" name="phone_number" type="tel" minlength="7" maxlength="20" autocomplete="tel" placeholder="បញ្ចូលលេខទូរសព្ទ" required>
+            </div>
+            <div class="form-group">
+              <label for="profileEmail" id="profileEmailLabel">អ៊ីមែល (មិនអាចកែបាន)</label>
+              <input class="form-control" id="profileEmail" name="email" type="email" autocomplete="email" readonly>
+            </div>
+            <div class="form-group">
+              <label for="profileProvince" id="profileProvinceLabel">ខេត្ត / រាជធានី</label>
+              <input class="form-control" id="profileProvince" name="province" type="text" maxlength="100" autocomplete="address-level1" placeholder="បញ្ចូលខេត្ត-រាជធានី">
+            </div>
+            <div class="form-group profile-address-field">
+              <label for="profileAddress" id="profileAddressLabel">អាសយដ្ឋាន</label>
+              <textarea class="form-control" id="profileAddress" name="address" rows="2" maxlength="500" autocomplete="street-address" placeholder="បញ្ចូលអាសយដ្ឋាន"></textarea>
+            </div>
+          </div>
+          <div class="profile-role-readonly"><span id="profileRoleLabel">តួនាទី</span><strong id="profileRoleValue">អតិថិជន / Customer</strong></div>
+          <div class="modal-footer profile-form-footer">
+            <button class="btn btn-secondary" type="button" data-close-modal="customerProfileModal" id="profileCancelButton">បោះបង់</button>
+            <button class="btn btn-primary" type="submit" id="saveCustomerProfile">រក្សាទុកប្រវត្តិរូប</button>
+          </div>
+        </form>
+
+        <section class="profile-password-section">
+          <h4 id="profilePasswordTitle">ផ្លាស់ប្តូរពាក្យសម្ងាត់</h4>
+          <form id="customerPasswordForm">
+            <div class="profile-fields-grid">
+              <div class="form-group">
+                <label for="profileCurrentPassword" id="profileCurrentPasswordLabel">ពាក្យសម្ងាត់បច្ចុប្បន្ន</label>
+                <input class="form-control" id="profileCurrentPassword" name="current_password" type="password" autocomplete="current-password" placeholder="បញ្ចូលពាក្យសម្ងាត់បច្ចុប្បន្ន" required>
+              </div>
+              <div class="form-group">
+                <label for="profileNewPassword" id="profileNewPasswordLabel">ពាក្យសម្ងាត់ថ្មី</label>
+                <input class="form-control" id="profileNewPassword" name="new_password" type="password" minlength="6" autocomplete="new-password" placeholder="អក្សរធំ អក្សរតូច និងលេខ" required>
+              </div>
+              <div class="form-group">
+                <label for="profileConfirmPassword" id="profileConfirmPasswordLabel">បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</label>
+                <input class="form-control" id="profileConfirmPassword" name="confirm_password" type="password" minlength="6" autocomplete="new-password" placeholder="បញ្ចូលពាក្យសម្ងាត់ថ្មីម្តងទៀត" required>
+              </div>
+            </div>
+            <p class="profile-password-hint" id="profilePasswordHint">យ៉ាងតិច ៦ តួអក្សរ និងមានអក្សរធំ អក្សរតូច និងលេខ។</p>
+            <div class="profile-password-footer">
+              <button class="btn btn-secondary" type="submit" id="changeCustomerPassword">ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/cambodia-provinces.js"></script>
+  <script src="js/customer-portal.js"></script>
+</body>
+</html>

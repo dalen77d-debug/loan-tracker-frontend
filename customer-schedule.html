@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>វិក្កយបត្រ & តារាងបង់ប្រាក់ប្រចាំខែ (១ - ១២ ខែ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print { .no-print { display: none !important; } body { background: #fff !important; padding: 0 !important; } }
+  </style>
+  <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen p-4 md:p-8">
+  <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+    <!-- Receipt Header -->
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b pb-5 mb-6">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-blue-600">OFFICIAL REPAYMENT RECEIPT & SCHEDULE</div>
+        <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mt-1">វិក្កយបត្រ និងតារាងបង់ប្រាក់ប្រចាំខែ</h1>
+        <p id="loanSub" class="text-sm text-slate-600 mt-1">កំពុងផ្ទុកទិន្នន័យ...</p>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <button id="toggle12Btn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+          បង្ហាញតារាង ១ ដល់ ១២ ខែ
+        </button>
+        <button onclick="window.print()" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">
+          🖨️ បោះពុម្ពវិក្កយបត្រ (Print Receipt)
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div id="summaryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6"></div>
+
+    <!-- Current Month Highlight Box -->
+    <div id="thisMonthCard" class="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-200 flex flex-wrap justify-between items-center gap-3"></div>
+
+    <!-- 1 to 12 Month Installment Table -->
+    <div class="mb-6">
+      <div class="flex justify-between items-center mb-2">
+        <h2 id="tableTitle" class="text-sm font-bold text-slate-800">តារាងបង់ប្រាក់លម្អិតប្រចាំខែ</h2>
+        <span id="loanStatusBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700"></span>
+      </div>
+      <div class="overflow-x-auto border rounded-xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+            <tr>
+              <th class="px-3 py-3">ខែទី</th>
+              <th class="px-3 py-3">ថ្ងៃត្រូវបង់</th>
+              <th class="px-3 py-3 text-right">ប្រាក់ដើម/ខែ</th>
+              <th class="px-3 py-3 text-right">ការប្រាក់/ខែ</th>
+              <th class="px-3 py-3 text-right">ត្រូវបង់សរុប</th>
+              <th class="px-3 py-3 text-right">បានបង់រួច</th>
+              <th class="px-3 py-3 text-right">នៅខ្វះ</th>
+              <th class="px-3 py-3 text-center">ស្ថានភាព</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payment Receipts History -->
+    <div>
+      <h2 class="text-sm font-bold text-slate-800 mb-2">ប្រវត្តិបង្កាន់ដៃដែលបានបង់ប្រាក់រួច (Paid Receipts)</h2>
+      <div id="receiptsList" class="border rounded-xl p-4 bg-slate-50 text-sm text-slate-600">មិនទាន់មានប្រវត្តិបង់ប្រាក់នៅឡើយទេ</div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n, c) => `${c} ${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: c === 'KHR' ? 0 : 2, maximumFractionDigits: c === 'KHR' ? 0 : 2 })}`;
+    const statusMap = {
+      paid: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">បានបង់រួច</span>',
+      overdue: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700">មិនទាន់បង់ (យឺត)</span>',
+      partial: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700">បង់បានខ្លះ</span>',
+      unpaid: '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">មិនទាន់បង់</span>'
+    };
+
+    let currentLoan = null;
+    let show12 = false;
+
+    function renderSchedule() {
+      if (!currentLoan) return;
+      const l = currentLoan;
+      const rows = show12 ? (l.schedule_12m || l.schedule || []) : (l.schedule || []);
+      document.getElementById('tableTitle').textContent = show12
+        ? 'តារាងគណនាបង់ប្រាក់ប្រចាំខែ (ខែទី ១ ដល់ ខែទី ១២)'
+        : `តារាងបង់ប្រាក់តាមកិច្ចសន្យា (${rows.length} ខែ)`;
+
+      // Highlight next unpaid / current month installment
+      const nextMonth = rows.find(r => r.status !== 'paid') || rows[rows.length - 1];
+      if (nextMonth) {
+        document.getElementById('thisMonthCard').innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-blue-700">📌 ទឹកប្រាក់ត្រូវបង់សម្រាប់ខែបច្ចុប្បន្ន (ខែទី ${nextMonth.month_no})</div>
+            <div class="text-lg font-extrabold text-slate-900 mt-0.5">ត្រូវបង់៖ ${fmt(nextMonth.total_due, l.currency)} <span class="text-xs font-normal text-slate-600">(ថ្ងៃកំណត់៖ ${nextMonth.due_date})</span></div>
+          </div>
+          <div>${statusMap[nextMonth.status] || nextMonth.status}</div>
+        `;
+      }
+
+      document.getElementById('scheduleBody').innerHTML = rows.map(row => `
+        <tr class="${row.status === 'overdue' ? 'bg-rose-50/70' : row.status === 'paid' ? 'bg-emerald-50/30' : ''}">
+          <td class="px-3 py-2.5 font-bold">ខែទី ${row.month_no}</td>
+          <td class="px-3 py-2.5">${row.due_date}</td>
+          <td class="px-3 py-2.5 text-right">${fmt(row.principal_due, l.currency)}</td>
+          <td class="px-3 py-2.5 text-right">${fmt(row.interest_due, l.currency)}</td>
+          <td class="px-3 py-2.5 text-right font-extrabold text-slate-900">${fmt(row.total_due, l.currency)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${fmt(row.paid_amount, l.currency)}</td>
+          <td class="px-3 py-2.5 text-right text-rose-600 font-semibold">${fmt(row.unpaid_amount, l.currency)}</td>
+          <td class="px-3 py-2.5 text-center">${statusMap[row.status] || row.status}</td>
+        </tr>
+      `).join('');
+    }
+
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      const code = params.get('code');
+      if (params.get('months') === '12') show12 = true;
+      if (!code) {
+        document.getElementById('loanSub').textContent = 'មិនមានលេខកូដកម្ចី';
+        return;
+      }
+      const res = await fetch(`/api/loans/public/${encodeURIComponent(code)}`);
+      const json = await res.json();
+      if (!res.ok || !json.data) {
+        document.getElementById('loanSub').textContent = json.message || 'រកមិនឃើញទិន្នន័យកម្ចី';
+        return;
+      }
+      currentLoan = json.data;
+      const l = currentLoan;
+      document.getElementById('loanSub').textContent = `លេខកូដកម្ចី: ${l.loan_code} • អតិថិជន: ${l.borrower_name} (${l.borrower_phone || '-'})`;
+      document.getElementById('loanStatusBadge').textContent = `ស្ថានភាពកម្ចី៖ ${l.status.toUpperCase()}`;
+
+      document.getElementById('summaryGrid').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">ប្រាក់ដើមខ្ចី</div><div class="font-bold mt-1">${fmt(l.principal, l.currency)}</div></div>
+        <div class="p-3 rounded-xl bg-slate-50 border"><div class="text-xs text-slate-500">អត្រាការប្រាក់</div><div class="font-bold mt-1">${l.interest_rate}% / ${l.rate_period}</div></div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><div class="text-xs text-emerald-700">បានបង់សរុប</div><div class="font-bold text-emerald-700 mt-1">${fmt(l.totalPaid, l.currency)}</div></div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-100"><div class="text-xs text-amber-700">នៅសល់សរុប</div><div class="font-bold text-amber-700 mt-1">${fmt(l.remaining, l.currency)}</div></div>
+      `;
+
+      if ((l.payments || []).length > 0) {
+        document.getElementById('receiptsList').innerHTML = l.payments.map(p => `
+          <div class="flex justify-between items-center py-2 border-b last:border-b-0 border-slate-200">
+            <div><strong>បង្កាន់ដៃ #${p.payment_id || String(p.id).slice(0,6)}</strong> • ថ្ងៃបង់៖ ${String(p.payment_date).slice(0,10)} (${p.payment_method || 'Cash'})</div>
+            <div class="font-bold text-emerald-700">+ ${fmt(p.amount, l.currency)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('toggle12Btn').onclick = () => {
+        show12 = !show12;
+        document.getElementById('toggle12Btn').textContent = show12 ? 'បង្ហាញតាមកិច្ចសន្យាដើម' : 'បង្ហាញតារាង ១ ដល់ ១២ ខែ';
+        renderSchedule();
+      };
+
+      renderSchedule();
+    })();
+  </script>
+</body>
+</html>
