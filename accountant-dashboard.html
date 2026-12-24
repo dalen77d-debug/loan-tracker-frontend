@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="accountant_dashboard">Accountant Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+<style>.YOUR_NAVBAR_CLASS { display: none !important; }</style>
+<style id="accountant-polish">
+  /* 1. Uniform KPI Card Heights & Tight Capital Limit Typography */
+  .kpi-grid, .stats-grid, .dashboard-kpis {
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+  .kpi-card, .stat-card {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 108px !important;
+    padding: 18px 20px !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    background: #ffffff !important;
+  }
+  .kpi-card:hover, .stat-card:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.10) !important;
+  }
+  /* Keep long USD / KHR numbers compact on 2 neat lines max */
+  .kpi-card .kpi-value, .stat-card .stat-value, .kpi-card h3, .stat-card h3 {
+    font-size: clamp(1rem, 1.15vw, 1.35rem) !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    word-break: break-word !important;
+    margin-top: 2px !important;
+  }
+  .kpi-card .kpi-label, .stat-card .stat-label {
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    white-space: nowrap !important;
+  }
+  /* 2. Cleaner Hero Welcome Banner */
+  .hero-banner, .welcome-banner {
+    border-radius: 18px !important;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+    overflow: hidden !important;
+  }
+  /* 3. Crisp Filter Bar Pills & Action Button */
+  .filter-pills button, .date-filter button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    transition: all 0.15s ease !important;
+  }
+  .btn-primary, button[data-action="request-capital"] {
+    border-radius: 12px !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  .btn-primary:hover, button[data-action="request-capital"]:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+  }
+</style>
+</head>
+<body class="km">
+  <div id="appShell" class="app-shell"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/accountant-profile.js"></script>
+  <script src="js/accountant-dashboard.js"></script>
+</body>
+</html>
