@@ -1,0 +1,1690 @@
+const customerToken = localStorage.getItem('lt_token')
+  || localStorage.getItem('token')
+  || localStorage.getItem('authToken')
+  || localStorage.getItem('accessToken');
+
+if (!customerToken) {
+  location.href = 'login.html';
+}
+
+if (customerToken && !localStorage.getItem('lt_token')) {
+  localStorage.setItem('lt_token', customerToken);
+}
+
+let profile = {};
+try {
+  profile = JSON.parse(localStorage.getItem('lt_user') || localStorage.getItem('user') || '{}');
+} catch (_) {
+  profile = {};
+}
+
+let allLoans = [];
+let loanRequests = [];
+let creditOfficers = [];
+let showContractSchedule = false;
+let activeCustomerTab = 'overview';
+let tierUsdToKhrRate = 4100;
+
+const cambodianProvinces = window.CAMBODIA_PROVINCES;
+
+const copy = {
+  km: {
+    overview: 'ទិដ្ឋភាពទូទៅ',
+    welcome: 'សួស្តី',
+    subtitle: 'មើលសមតុល្យ កាលបរិច្ឆេទបង់ប្រាក់ និងប្រវត្តិទូទាត់របស់អ្នក',
+    welcomeBack: 'សូមស្វាគមន៍ត្រឡប់មកវិញ, {name}!',
+    welcomeSubtitle: 'គ្រប់គ្រងកម្ចីរបស់អ្នកបានយ៉ាងងាយស្រួលជាមួយ LOAN TRACKER',
+    totalLoans: 'កម្ចីសរុប',
+    paidAmount: 'ប្រាក់បានបង់',
+    pendingApplications: 'កំពុងរង់ចាំ',
+    overduePayments: 'ហួសកំណត់',
+    currentSnapshot: 'ស្ថានភាពបច្ចុប្បន្ន',
+    loanOverview: 'ទិដ្ឋភាពកម្ចី',
+    totalVsPaid: 'ប្រៀបធៀបប្រាក់ត្រូវសង និងប្រាក់បានបង់',
+    allTime: 'ទាំងអស់',
+    total: 'សរុប',
+    upcomingPayments: 'ការទូទាត់ជិតដល់',
+    recentTransactions: 'ប្រតិបត្តិការថ្មីៗ',
+    loanStatus: 'ស្ថានភាពកម្ចី',
+    paidLabel: 'បានបង់',
+    pendingLabel: 'រង់ចាំ',
+    overdueLabel: 'ហួសកំណត់',
+    paymentReceived: 'បានទទួលការទូទាត់',
+    newLoanApproved: 'បានអនុម័តកម្ចីថ្មី',
+    paymentOverdue: 'ការទូទាត់ហួសកំណត់',
+    noTransactions: 'មិនទាន់មានប្រតិបត្តិការនៅឡើយទេ',
+    noUpcomingPayments: 'មិនមានការទូទាត់ជិតដល់ទេ',
+    noLoanHistory: 'មិនទាន់មានទិន្នន័យតារាងបង់ប្រាក់ទេ',
+    monthlyPayment: 'ការទូទាត់ប្រចាំខែ',
+    applyPromoTitle: 'ពង្រីកអនាគតរបស់អ្នកជាមួយ LOAN TRACKER',
+    applyPromoText: 'កម្ចីឆ្លាតវៃ។ លក្ខខណ្ឌបត់បែន។ ជីវិតកាន់តែប្រសើរ។',
+    applyPromoButton: 'ស្នើសុំកម្ចីថ្មី',
+    detailsTitle: 'ព័ត៌មានលម្អិតកម្ចីរបស់អ្នក',
+    viewAll: 'មើលទាំងអស់',
+    statusBreakdown: 'សមាមាត្រស្ថានភាព',
+    selectLoan: 'ជ្រើសរើសកម្ចី',
+    showFull: 'បង្ហាញតាមកិច្ចសន្យា',
+    show12: 'បង្ហាញ ១-១២ ខែ',
+    payNow: 'បង់ប្រាក់សងឥឡូវនេះ',
+    requestLoan: 'ស្នើសុំកម្ចី',
+    noLoansTitle: 'អ្នកមិនទាន់មានកម្ចីសកម្មនៅឡើយទេ',
+    noLoansDesc: 'ស្នើសុំកម្ចីថ្មីដើម្បីឲ្យបុគ្គលិកឥណទានឬម្ចាស់ប្រព័ន្ធពិនិត្យ និងទាក់ទងអ្នក។',
+    emptySchedule: 'មិនទាន់មានតារាងបង់ប្រាក់ទេ',
+    emptyReceipts: 'មិនទាន់មានប្រវត្តិទូទាត់ប្រាក់ទេ',
+    submittedRequests: 'សំណើកម្ចីដែលបានបញ្ជូន',
+    requestNumber: 'លេខសំណើ',
+    requestAmount: 'ចំនួនទឹកប្រាក់',
+    requestTerm: 'រយៈពេល',
+    requestStatus: 'ស្ថានភាព',
+    requestDate: 'ថ្ងៃបញ្ជូន',
+    noRequests: 'មិនទាន់មានសំណើកម្ចី',
+    requestPhone: 'លេខទូរសព្ទ',
+    preferredCo: 'ជ្រើសរើសបុគ្គលិក CO',
+    autoAssign: 'Auto-assign / ក្រុមហ៊ុនចាត់ចែង',
+    customerProvince: 'ជ្រើសរើសខេត្ត-រាជធានី',
+    customerDistrict: 'អាសយដ្ឋាន (ស្រុក/ខណ្ឌ)',
+    allProvinces: 'គ្រប់ខេត្តទាំងអស់',
+    nearbyCOs: 'CO នៅជិតទីតាំងរបស់អ្នក (Nearby COs)',
+    noNearbyCOs: 'សូមជ្រើសរើសខេត្ត ឬស្រុក ដើម្បីស្វែងរក CO នៅជិតអ្នក។',
+    selectCO: 'ជ្រើសរើស CO',
+    principal: 'ប្រាក់ដើម',
+    paid: 'បានសងសរុប',
+    remaining: 'សមតុល្យនៅសល់',
+    nextDue: 'ថ្ងៃត្រូវបង់បន្ទាប់',
+    noDue: 'គ្មានការទូទាត់ជិតដល់',
+    loanCode: 'លេខកូដកម្ចី',
+    assignedOfficer: 'បុគ្គលិកឥណទានទទួលបន្ទុក',
+    schedule: 'តារាងបង់ប្រាក់ប្រចាំខែ',
+    scheduleHint: 'ការប្រាក់ថេរ',
+    month: 'ខែទី',
+    dueDate: 'ថ្ងៃត្រូវបង់',
+    interest: 'ការប្រាក់',
+    totalDue: 'ត្រូវបង់សរុប',
+    balance: 'សមតុល្យ',
+    status: 'ស្ថានភាព',
+    paidStatus: 'បានបង់',
+    dueSoon: 'ជិតដល់',
+    overdue: 'ហួសកំណត់',
+    upcoming: 'មិនទាន់ដល់',
+    receipts: 'បង្កាន់ដៃទូទាត់ប្រាក់',
+    noReceipts: 'មិនទាន់មានប្រវត្តិទូទាត់នៅឡើយទេ',
+    pending: 'រង់ចាំបញ្ជាក់',
+    approved: 'បានអនុម័ត',
+    rejected: 'បានបដិសេធ',
+    print: 'បោះពុម្ព',
+    viewProof: 'មើលរូបភាពបញ្ជាក់ការទូទាត់',
+    requestPending: 'សំណើកម្ចីដែលកំពុងរង់ចាំ',
+    requestApproved: 'សំណើកម្ចីបានអនុម័ត',
+    requestRejected: 'សំណើកម្ចីត្រូវបានបដិសេធ',
+    requestCancelled: 'សំណើកម្ចីបានបោះបង់',
+    submitted: 'បានបញ្ជូន',
+    requestTitle: 'ស្នើសុំកម្ចីថ្មី',
+    requestIntro: 'បំពេញព័ត៌មានខាងក្រោម។ សំណើរបស់អ្នកនឹងត្រូវបានបញ្ជូនទៅបុគ្គលិកឥណទានដែលទទួលបន្ទុក ឬម្ចាស់ប្រព័ន្ធ។',
+    amount: 'ចំនួនទឹកប្រាក់ស្នើសុំ',
+    fullName: 'ឈ្មោះពេញ',
+    borrowDate: 'ថ្ងៃខែដែលខ្ចី',
+    repaymentDate: 'ថ្ងៃខែត្រូវសង',
+    repaymentDateInvalid: 'ថ្ងៃសងត្រូវតែនៅក្រោយថ្ងៃខ្ចី។',
+    loanReason: 'មូលហេតុនៃការខ្ចី',
+    borrowerIdCard: 'អត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី',
+    borrowerIdNumberLabel: 'លេខអត្តសញ្ញាណប័ណ្ណ (ជាជម្រើស)',
+    borrowerIdNumberPlaceholder: 'បញ្ចូលលេខអត្តសញ្ញាណប័ណ្ណ',
+    uploadIdCard: 'បង្ហោះរូបភាព/ឯកសារអត្តសញ្ញាណប័ណ្ណ',
+    idCardHint: 'ត្រូវបង្ហោះរូបភាព ឬ PDF នៃអត្តសញ្ញាណប័ណ្ណ។ អាចបញ្ចូលលេខបន្ថែមបាន។',
+    unsupportedDocument: 'សូមប្រើឯកសារ PNG, JPEG, WebP ឬ PDF។',
+    documentTooLarge: 'ឯកសារនីមួយៗមិនអាចធំជាង 1.5 MB បានទេ។',
+    tier1: 'កម្រិតទី ១៖ ក្រោម $500',
+    tier2: 'កម្រិតទី ២៖ ចាប់ពី $500 ដល់ក្រោម $5,000',
+    tier3: 'កម្រិតទី ៣៖ ចាប់ពី $5,000 ឡើងទៅ',
+    tierRequiredCommon: 'ត្រូវបង្ហោះអត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី។',
+    tierRequiredDocuments: 'ត្រូវការ៖ សំបុត្រកំណើត និងឯកសារបញ្ចាំ (ប្លង់ផ្ទះ/ដី)',
+    tierRequiredGuarantor: 'ត្រូវការ៖ ព័ត៌មានអ្នកធានា និងអត្តសញ្ញាណប័ណ្ណអ្នកធានា',
+    birthCertificate: 'សំបុត្របញ្ជាក់កំណើត',
+    collateralType: 'ប្រភេទទ្រព្យបញ្ចាំ (ផ្ទះ/ដី)',
+    collateralDocument: 'ប្លង់ផ្ទះ ឬប្លង់ដី',
+    guarantorName: 'ឈ្មោះអ្នកធានា',
+    guarantorPhone: 'លេខទូរស័ព្ទអ្នកធានា',
+    guarantorId: 'អត្តសញ្ញាណប័ណ្ណអ្នកធានា',
+    guarantorIdNumber: 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកធានា',
+    amountPlaceholder: 'បញ្ចូលចំនួនទឹកប្រាក់',
+    fullNamePlaceholder: 'បញ្ចូលឈ្មោះពេញ',
+    termPlaceholder: 'ឧ. ១២',
+    phonePlaceholder: 'បញ្ចូលលេខទូរស័ព្ទ',
+    districtPlaceholder: 'បញ្ចូលស្រុក/ខណ្ឌ',
+    loanReasonPlaceholder: 'សូមពន្យល់ពីមូលហេតុខ្ចីប្រាក់',
+    collateralTypePlaceholder: 'ឧ. ប្លង់ដី ឬប្លង់ផ្ទះ',
+    guarantorNamePlaceholder: 'បញ្ចូលឈ្មោះអ្នកធានា',
+    guarantorPhonePlaceholder: 'បញ្ចូលលេខទូរស័ព្ទអ្នកធានា',
+    currencyUsd: 'ដុល្លារអាមេរិក (USD)',
+    currencyKhr: 'រៀលខ្មែរ (KHR)',
+    birthCertificateHint: 'បង្ហោះសំបុត្របញ្ជាក់កំណើតជារូបភាព ឬ PDF។',
+    collateralDocumentHint: 'បង្ហោះប្លង់ផ្ទះ ឬដីជារូបភាព ឬ PDF។',
+    guarantorIdHint: 'ត្រូវបង្ហោះរូបភាព ឬ PDF នៃអត្តសញ្ញាណប័ណ្ណអ្នកធានា។',
+    currency: 'រូបិយប័ណ្ណ',
+    term: 'រយៈពេលខ្ចី (ខែ)',
+    purpose: 'គោលបំណងប្រើប្រាស់',
+    notes: 'កំណត់ចំណាំបន្ថែម',
+    cancel: 'បោះបង់',
+    submitRequest: 'បញ្ជូនសំណើ',
+    paymentTitle: 'បង់ប្រាក់សងឥឡូវនេះ',
+    paymentAmount: 'ចំនួនទឹកប្រាក់',
+    paymentMethod: 'វិធីទូទាត់',
+    paymentRef: 'លេខយោងប្រតិបត្តិការ',
+    paymentProof: 'រូបភាពវិក្កយបត្រវេរប្រាក់',
+    submitPayment: 'បញ្ជូនការទូទាត់',
+    loading: 'កំពុងផ្ទុក...',
+    error: 'មានកំហុសកើតឡើង',
+    requestSuccess: 'សំណើកម្ចីបានបញ្ជូនដោយជោគជ័យ',
+    paymentSuccess: 'ការទូទាត់បានបញ្ជូនរង់ចាំការបញ្ជាក់',
+    overdueNotice: 'ការបង់ប្រាក់ហួសកំណត់',
+    dueSoonNotice: 'ការបង់ប្រាក់នឹងដល់កំណត់'
+  },
+  en: {
+    overview: 'My Loan Overview',
+    welcome: 'Hello',
+    subtitle: 'Review your balances, upcoming payments, and repayment history',
+    welcomeBack: 'Welcome Back, {name}!',
+    welcomeSubtitle: 'Manage your loans easily with LOAN TRACKER',
+    totalLoans: 'Total Loans',
+    paidAmount: 'Paid Amount',
+    pendingApplications: 'Pending',
+    overduePayments: 'Overdue',
+    currentSnapshot: 'Current snapshot',
+    loanOverview: 'Loan Overview',
+    totalVsPaid: 'Scheduled amount vs paid',
+    allTime: 'All',
+    total: 'Total',
+    upcomingPayments: 'Upcoming Payments',
+    recentTransactions: 'Recent Transactions',
+    loanStatus: 'Loan Status',
+    paidLabel: 'Paid',
+    pendingLabel: 'Pending',
+    overdueLabel: 'Overdue',
+    paymentReceived: 'Payment Received',
+    newLoanApproved: 'New Loan Approved',
+    paymentOverdue: 'Payment Overdue',
+    noTransactions: 'No recent transactions yet',
+    noUpcomingPayments: 'No upcoming payments',
+    noLoanHistory: 'No repayment schedule data yet',
+    monthlyPayment: 'Monthly Payment',
+    applyPromoTitle: 'Grow Your Future with LOAN TRACKER',
+    applyPromoText: 'Smart Loan. Flexible Terms. Better Life.',
+    applyPromoButton: 'Apply New Loan',
+    detailsTitle: 'Your Loan Details',
+    viewAll: 'View All',
+    statusBreakdown: 'Status breakdown',
+    selectLoan: 'Select Loan',
+    showFull: 'Contract Schedule',
+    show12: 'Show 1-12 Months',
+    payNow: 'Pay Now',
+    requestLoan: 'Request a Loan',
+    noLoansTitle: "You don't have any active loans yet",
+    noLoansDesc: 'Submit a new loan request for a Credit Officer or the Owner to review and contact you.',
+    emptySchedule: 'No repayment schedule is available yet',
+    emptyReceipts: 'No payment history is available yet',
+    submittedRequests: 'My Submitted Loan Requests',
+    requestNumber: 'Request No.',
+    requestAmount: 'Amount',
+    requestTerm: 'Term',
+    requestStatus: 'Status',
+    requestDate: 'Submitted',
+    noRequests: 'No loan requests submitted',
+    requestPhone: 'Phone Number',
+    preferredCo: 'Preferred Credit Officer',
+    autoAssign: 'Auto-assign / ក្រុមហ៊ុនចាត់ចែង',
+    customerProvince: 'Select Province / Capital',
+    customerDistrict: 'Address (District / Khan)',
+    allProvinces: 'All Provinces',
+    nearbyCOs: 'Nearby Credit Officers',
+    noNearbyCOs: 'Choose a province or district to find nearby Credit Officers.',
+    selectCO: 'Select CO',
+    principal: 'Principal',
+    paid: 'Total Paid',
+    remaining: 'Remaining Balance',
+    nextDue: 'Next Due Date',
+    noDue: 'No upcoming payment',
+    loanCode: 'Loan Code',
+    assignedOfficer: 'Assigned Credit Officer',
+    schedule: 'Monthly Repayment Schedule',
+    scheduleHint: 'Flat interest',
+    month: 'Month',
+    dueDate: 'Due Date',
+    interest: 'Interest',
+    totalDue: 'Total Due',
+    balance: 'Balance',
+    status: 'Status',
+    paidStatus: 'Paid',
+    dueSoon: 'Due Soon',
+    overdue: 'Overdue',
+    upcoming: 'Upcoming',
+    receipts: 'Payment Receipts',
+    noReceipts: 'No payment history yet',
+    pending: 'Pending confirmation',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    print: 'Print',
+    viewProof: 'View transfer proof',
+    requestPending: 'Pending loan request',
+    requestApproved: 'Approved loan request',
+    requestRejected: 'Rejected loan request',
+    requestCancelled: 'Cancelled loan request',
+    submitted: 'Submitted',
+    requestTitle: 'Apply for New Loan',
+    requestIntro: 'Complete the form below. Your request will be sent to your assigned Credit Officer or the Owner.',
+    amount: 'Requested Loan Amount',
+    fullName: 'Full Name',
+    borrowDate: 'Borrow Date',
+    repaymentDate: 'Repayment Due Date',
+    repaymentDateInvalid: 'Repayment due date must be after the borrow date.',
+    loanReason: 'Loan Reason / Purpose',
+    borrowerIdCard: 'Borrower National ID Card',
+    borrowerIdNumberLabel: 'National ID card number (optional)',
+    borrowerIdNumberPlaceholder: 'Enter the national ID card number',
+    uploadIdCard: 'Upload ID card image/PDF',
+    idCardHint: 'Upload an image or PDF of the borrower ID card. The ID number is optional.',
+    unsupportedDocument: 'Choose a PNG, JPEG, WebP, or PDF document.',
+    documentTooLarge: 'Each document must be 1.5 MB or smaller.',
+    tier1: 'Tier 1: Below $500',
+    tier2: 'Tier 2: $500 to under $5,000',
+    tier3: 'Tier 3: $5,000 and above',
+    tierRequiredCommon: 'Upload the borrower national ID card.',
+    tierRequiredDocuments: 'Required: birth certificate and collateral document (house/land title)',
+    tierRequiredGuarantor: 'Required: guarantor details and guarantor ID card',
+    birthCertificate: 'Birth Certificate',
+    collateralType: 'Collateral Type (House/Land)',
+    collateralDocument: 'House or Land Title Document',
+    guarantorName: 'Guarantor Name',
+    guarantorPhone: 'Guarantor Phone',
+    guarantorId: 'Guarantor National ID Card',
+    guarantorIdNumber: 'Guarantor National ID Card Number',
+    amountPlaceholder: 'Enter the requested amount',
+    fullNamePlaceholder: 'Enter your full name',
+    termPlaceholder: 'e.g. 12',
+    phonePlaceholder: 'Enter your phone number',
+    districtPlaceholder: 'Enter your district',
+    loanReasonPlaceholder: 'Explain why you need the loan',
+    collateralTypePlaceholder: 'e.g. Land title or house title',
+    guarantorNamePlaceholder: 'Enter the guarantor name',
+    guarantorPhonePlaceholder: 'Enter the guarantor phone number',
+    currencyUsd: 'US Dollar (USD)',
+    currencyKhr: 'Cambodian Riel (KHR)',
+    birthCertificateHint: 'Upload a birth certificate image or PDF.',
+    collateralDocumentHint: 'Upload a land or house title image or PDF.',
+    guarantorIdHint: 'Upload an image or PDF of the guarantor ID card.',
+    currency: 'Currency',
+    term: 'Loan Term (months)',
+    purpose: 'Purpose of Loan',
+    notes: 'Additional Notes',
+    cancel: 'Cancel',
+    submitRequest: 'Submit Request',
+    paymentTitle: 'Pay Now',
+    paymentAmount: 'Payment Amount',
+    paymentMethod: 'Payment Method',
+    paymentRef: 'Transaction Reference',
+    paymentProof: 'Transfer Receipt Image',
+    submitPayment: 'Submit Payment',
+    loading: 'Loading...',
+    error: 'Something went wrong',
+    requestSuccess: 'Loan request submitted successfully',
+    paymentSuccess: 'Payment submitted and awaiting confirmation',
+    overdueNotice: 'Payment is overdue',
+    dueSoonNotice: 'Payment is due soon'
+  }
+};
+
+const lang = () => I18n.lang;
+const text = key => copy[lang()]?.[key] || copy.en[key] || key;
+const money = (value, currency) => {
+  const amount = Number(value || 0);
+  const options = currency === 'KHR'
+    ? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
+    : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `${currency === 'KHR' ? '៛' : '$'}${amount.toLocaleString('en-US', options)}`;
+};
+const formatDate = value => {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString(lang() === 'km' ? 'km-KH' : 'en-US', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+};
+let customerChartRange = '6';
+
+function mountPortalContent() {
+  document.getElementById('pageContent').innerHTML = `
+    <section class="customer-tab" id="overviewView" data-view="overview">
+      <div class="welcome-hero hero-banner customer-welcome-hero" role="img" aria-label="${esc(text('welcomeBack'))}">
+        <div class="welcome-hero-copy welcome-hero-banner-copy">
+          <span class="welcome-accent"></span>
+          <div><h1 id="portalWelcome"></h1><p id="portalSubtitle"></p></div>
+        </div>
+      </div>
+
+      <section class="customer-summary-grid" aria-label="Loan summary">
+        <article class="customer-summary-card">
+          <span class="customer-summary-icon navy">${icon('wallet')}</span>
+          <div class="customer-summary-copy"><span id="summaryLoansLabel"></span><strong id="summaryLoansValue">0</strong><small id="summaryLoansTrend"></small></div>
+        </article>
+        <article class="customer-summary-card">
+          <span class="customer-summary-icon teal">${icon('check')}</span>
+          <div class="customer-summary-copy"><span id="summaryPaidLabel"></span><strong id="summaryPaidValue">$0.00</strong><small id="summaryPaidTrend"></small></div>
+        </article>
+        <article class="customer-summary-card">
+          <span class="customer-summary-icon amber">${icon('clock')}</span>
+          <div class="customer-summary-copy"><span id="summaryPendingLabel"></span><strong id="summaryPendingValue">0</strong><small id="summaryPendingTrend"></small></div>
+        </article>
+        <article class="customer-summary-card">
+          <span class="customer-summary-icon crimson">${icon('alert')}</span>
+          <div class="customer-summary-copy"><span id="summaryOverdueLabel"></span><strong id="summaryOverdueValue">0</strong><small id="summaryOverdueTrend"></small></div>
+        </article>
+      </section>
+
+      <section class="customer-overview-grid">
+        <article class="card customer-chart-card">
+          <div class="customer-card-heading">
+            <div><h2 id="loanOverviewTitle"></h2><p id="loanOverviewSubtitle"></p></div>
+            <div class="chart-range-switch" role="group" aria-label="Chart range">
+              <button type="button" class="active" data-chart-range="6">6M</button>
+              <button type="button" data-chart-range="12">1Y</button>
+              <button type="button" data-chart-range="all" id="chartRangeAll"></button>
+            </div>
+          </div>
+          <div class="customer-chart-frame">
+            <div class="chart-floating-tooltip"><span id="chartTotalLabel"></span><strong id="chartTotalValue">$0.00</strong></div>
+            <div class="customer-chart" id="loanOverviewChart" role="img"></div>
+          </div>
+          <div class="customer-chart-legend"><span><i class="legend-total"></i><span id="chartLegendTotal"></span></span><span><i class="legend-paid"></i><span id="chartLegendPaid"></span></span></div>
+        </article>
+        <article class="card upcoming-card">
+          <div class="customer-card-heading"><h2 id="upcomingPaymentsTitle"></h2><button class="text-link" type="button" id="upcomingViewAll"></button></div>
+          <div class="upcoming-payment-list" id="upcomingPayments"></div>
+        </article>
+      </section>
+
+      <section class="customer-lower-grid">
+        <article class="card recent-card">
+          <div class="customer-card-heading"><h2 id="recentTransactionsTitle"></h2><button class="text-link" type="button" id="recentViewAll"></button></div>
+          <div class="recent-transaction-list" id="recentTransactions"></div>
+        </article>
+        <article class="card status-card">
+          <div class="customer-card-heading"><h2 id="loanStatusTitle"></h2></div>
+          <div class="status-chart-layout">
+            <div class="status-donut" id="statusDonut"><div><strong id="statusPaidPercent">0%</strong><span id="statusPaidLabel"></span></div></div>
+            <div class="status-legend" id="statusLegend"></div>
+          </div>
+        </article>
+        <article class="customer-promo-card">
+          <div class="promo-mark">${icon('wallet')}<span>LOAN TRACKER</span></div>
+          <h2 id="applyPromoTitle"></h2><p id="applyPromoText"></p>
+          <button type="button" class="promo-cta" id="promoApplyLoanBtn"></button>
+        </article>
+      </section>
+
+      <h2 class="customer-details-heading" id="loanDetailsTitle"></h2>
+      <div class="portal-toolbar card" id="portalToolbar" hidden>
+        <div class="form-group">
+          <label id="selectLoanLabel" for="loanSelect"></label>
+          <select class="form-control" id="loanSelect"></select>
+        </div>
+        <div class="portal-actions">
+          <button class="btn btn-secondary" type="button" id="toggleScheduleBtn"></button>
+          <button class="btn btn-success" type="button" id="payNowBtn"></button>
+        </div>
+      </div>
+
+      <div class="card portal-empty" id="noLoansState" hidden>
+        <div class="portal-empty-icon">📭</div>
+        <h2 id="noLoansTitle"></h2>
+        <p id="noLoansDescription"></p>
+        <button class="btn" type="button" id="emptyRequestBtn"></button>
+      </div>
+
+      <div id="loanContent" hidden>
+        <div class="reminder" id="reminderBanner" hidden></div>
+        <section class="card portal-panel" aria-labelledby="loanCode">
+          <div class="loan-heading">
+            <div>
+              <div class="loan-code" id="loanCode"></div>
+              <div class="loan-meta" id="loanMeta"></div>
+            </div>
+            <span id="loanStatus"></span>
+          </div>
+          <div class="portal-kpis">
+            <div class="card portal-kpi">
+              <div class="portal-kpi-label" id="principalLabel"></div>
+              <div class="portal-kpi-value" id="principalValue"></div>
+            </div>
+            <div class="card portal-kpi">
+              <div class="portal-kpi-label" id="paidLabel"></div>
+              <div class="portal-kpi-value" id="paidValue"></div>
+            </div>
+            <div class="card portal-kpi">
+              <div class="portal-kpi-label" id="remainingLabel"></div>
+              <div class="portal-kpi-value" id="remainingValue"></div>
+            </div>
+            <div class="card portal-kpi">
+              <div class="portal-kpi-label" id="nextDueLabel"></div>
+              <div class="portal-kpi-value" id="nextDueValue"></div>
+              <div class="portal-kpi-sub" id="nextDueSub"></div>
+            </div>
+          </div>
+          <div class="flex-gap" style="justify-content:space-between">
+            <span class="text-muted" id="loanProgressLabel"></span>
+            <div class="progress" style="flex:1;max-width:520px">
+              <div class="progress-bar green" id="loanProgress"></div>
+            </div>
+          </div>
+        </section>
+        <div class="portal-grid">
+          <section class="card portal-panel">
+            <h2 id="scheduleTitle"></h2>
+            <p class="text-muted" id="scheduleHint"></p>
+          </section>
+          <section class="card portal-panel">
+            <h2 id="assignedOfficerTitle"></h2>
+            <div class="cell-name" id="officerName"></div>
+            <div class="cell-sub" id="officerPhone"></div>
+            <a class="btn btn-secondary btn-sm mt" id="officerCall" href="#"></a>
+          </section>
+        </div>
+      </div>
+
+      <section class="card request-table-card" id="submittedRequestsCard">
+        <div class="card-header"><h3 id="submittedRequestsTitle"></h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="requestNumberHeader"></th>
+                <th id="requestAmountHeader"></th>
+                <th id="requestTermHeader"></th>
+                <th id="requestStatusHeader"></th>
+                <th id="requestDateHeader"></th>
+              </tr>
+            </thead>
+            <tbody id="requestTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="customer-tab" id="scheduleView" data-view="schedule" hidden>
+      <div class="portal-hero">
+        <div><h1 id="schedulePageTitle"></h1><p id="schedulePageSubtitle"></p></div>
+      </div>
+      <section class="card schedule-card">
+        <div class="card-header"><h3 id="scheduleCardTitle"></h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="scheduleMonth"></th>
+                <th id="scheduleDueDate"></th>
+                <th id="schedulePrincipal"></th>
+                <th id="scheduleInterest"></th>
+                <th id="scheduleTotal"></th>
+                <th id="schedulePaid"></th>
+                <th id="scheduleBalance"></th>
+                <th id="scheduleStatus"></th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+        <div class="table-empty" id="scheduleEmpty" hidden></div>
+      </section>
+    </section>
+
+    <section class="customer-tab" id="receiptsView" data-view="receipts" hidden>
+      <div class="portal-hero">
+        <div><h1 id="receiptsPageTitle"></h1><p id="receiptsPageSubtitle"></p></div>
+      </div>
+      <section class="card portal-panel">
+        <h2 id="receiptsTitle"></h2>
+        <div id="receiptsContainer"></div>
+        <div class="table-empty" id="receiptsEmpty" hidden></div>
+      </section>
+    </section>
+
+    <section class="customer-tab" id="applyView" data-view="apply" hidden>
+      <div class="portal-hero">
+        <div><h1 id="loanRequestTitle"></h1><p id="loanRequestIntro"></p></div>
+      </div>
+      <section class="card application-card">
+        <form id="loanRequestForm">
+          <div class="form-group">
+            <label id="requestFullNameLabel" for="requestFullName"></label>
+            <input class="form-control" id="requestFullName" name="full_name" type="text" maxlength="255" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label id="requestAmountLabel" for="requestAmount">ចំនួនទឹកប្រាក់ស្នើសុំ <span class="req">*</span></label>
+              <input class="form-control" id="requestAmount" name="amount" type="number" min="1" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label id="requestCurrencyLabel" for="requestCurrency">រូបិយប័ណ្ណ</label>
+              <select class="form-control" id="requestCurrency" name="currency">
+                <option id="requestCurrencyUsdOption" value="USD">USD</option>
+                <option id="requestCurrencyKhrOption" value="KHR">KHR</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label id="requestTermLabel" for="requestTerm">រយៈពេលខ្ចី <span class="req">*</span></label>
+              <input class="form-control" id="requestTerm" name="term_months" type="number" min="1" max="120" required>
+            </div>
+            <div class="form-group">
+              <label id="requestPhoneLabel" for="requestPhone">លេខទូរស័ព្ទ <span class="req">*</span></label>
+              <input class="form-control" id="requestPhone" name="phone" type="tel" required>
+            </div>
+            <div class="form-group">
+              <label id="requestBorrowDateLabel" for="requestBorrowDate"></label>
+              <input class="form-control" id="requestBorrowDate" name="borrow_date" type="date" required>
+            </div>
+            <div class="form-group">
+              <label id="requestRepaymentDateLabel" for="requestRepaymentDate"></label>
+              <input class="form-control" id="requestRepaymentDate" name="repayment_date" type="date" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label id="requestProvinceLabel" for="requestProvince"></label>
+              <select class="form-control" id="requestProvince" name="province"></select>
+            </div>
+            <div class="form-group">
+              <label id="requestDistrictLabel" for="requestDistrict"></label>
+              <input class="form-control" id="requestDistrict" name="address" list="districtSuggestions" maxlength="100">
+              <datalist id="districtSuggestions"></datalist>
+            </div>
+          </div>
+          <div class="form-group">
+            <label id="requestCoLabel" for="requestCo">ជ្រើសរើសបុគ្គលិក CO (Preferred Credit Officer)</label>
+            <select class="form-control" id="requestCo" name="co_id">
+              <option id="requestCoOption" value="">Auto-assign / ក្រុមហ៊ុនចាត់ចែង</option>
+            </select>
+          </div>
+          <div class="nearby-co-card" id="nearbyCoPreview" aria-live="polite"></div>
+          <div class="form-group">
+            <label id="requestPurposeLabel" for="requestPurpose"></label>
+            <textarea class="form-control" id="requestPurpose" name="reason" rows="3" maxlength="2000" required></textarea>
+          </div>
+          <div class="form-group">
+            <label id="requestNotesLabel" for="requestNotes">កំណត់ចំណាំបន្ថែម</label>
+            <textarea class="form-control" id="requestNotes" name="notes" rows="2"></textarea>
+          </div>
+          <div class="customer-loan-tier-notice" id="requestTierNotice" role="status" aria-live="polite">
+            <strong id="requestTierBadge"></strong>
+            <span id="requestTierCommon"></span>
+          </div>
+          <div class="form-group" id="requestIdCardFields">
+            <label id="requestIdCardLabel" for="requestIdCardFile"></label>
+            <input class="form-control" id="requestIdCardFile" name="id_card_doc" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required>
+            <small id="requestIdCardHint"></small>
+            <label id="requestIdCardNumberLabel" for="requestIdCardNumber"></label>
+            <input class="form-control" id="requestIdCardNumber" name="id_card_number" maxlength="100">
+          </div>
+          <section class="customer-tier-fields" id="requestTier2Fields" hidden>
+            <h3 id="requestTier2Title"></h3>
+            <p id="requestTier2Hint"></p>
+            <div class="form-group">
+              <label id="requestBirthCertificateLabel" for="requestBirthCertificate"></label>
+              <input class="form-control tier-required" id="requestBirthCertificate" name="birth_certificate_doc" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+              <small id="requestBirthCertificateHint"></small>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label id="requestCollateralTypeLabel" for="requestCollateralType"></label>
+                <input class="form-control tier-required" id="requestCollateralType" name="collateral_type" type="text" maxlength="120">
+              </div>
+              <div class="form-group">
+                <label id="requestCollateralDocLabel" for="requestCollateralDoc"></label>
+                <input class="form-control tier-required" id="requestCollateralDoc" name="collateral_doc" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+                <small id="requestCollateralDocumentHint"></small>
+              </div>
+            </div>
+          </section>
+          <section class="customer-tier-fields" id="requestTier3Fields" hidden>
+            <h3 id="requestTier3Title"></h3>
+            <p id="requestTier3Hint"></p>
+            <div class="form-row">
+              <div class="form-group">
+                <label id="requestGuarantorNameLabel" for="requestGuarantorName"></label>
+                <input class="form-control tier-required" id="requestGuarantorName" name="guarantor_name" type="text" maxlength="255">
+              </div>
+              <div class="form-group">
+                <label id="requestGuarantorPhoneLabel" for="requestGuarantorPhone"></label>
+                <input class="form-control tier-required" id="requestGuarantorPhone" name="guarantor_phone" type="tel" maxlength="50">
+              </div>
+            </div>
+            <div class="form-group">
+              <label id="requestGuarantorIdNumberLabel" for="requestGuarantorIdNumber"></label>
+              <input class="form-control" id="requestGuarantorIdNumber" name="guarantor_id_card_number" type="text" maxlength="100">
+              <label id="requestGuarantorIdLabel" for="requestGuarantorId"></label>
+              <input class="form-control" id="requestGuarantorId" name="guarantor_id_card_doc" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+              <small id="requestGuarantorIdHint"></small>
+            </div>
+          </section>
+          <div class="application-actions">
+            <button class="btn" type="submit" id="submitLoanRequest"></button>
+          </div>
+        </form>
+      </section>
+    </section>
+  `;
+}
+
+function updateLoanTierNotice() {
+  const enteredAmount = Number(document.getElementById('requestAmount')?.value || 0);
+  const amount = Number.isFinite(enteredAmount) && enteredAmount > 0 ? enteredAmount : 0;
+  const currency = document.getElementById('requestCurrency')?.value || 'USD';
+  const usdAmount = currency === 'KHR' ? amount / tierUsdToKhrRate : amount;
+  const tier = usdAmount < 500 ? 1 : usdAmount < 5000 ? 2 : 3;
+  const tier2 = document.getElementById('requestTier2Fields');
+  const tier3 = document.getElementById('requestTier3Fields');
+  const isTier2 = tier >= 2;
+  const isTier3 = tier >= 3;
+
+  document.getElementById('requestTierBadge').textContent = text(`tier${tier}`);
+  tier2.hidden = !isTier2;
+  tier2.style.display = isTier2 ? '' : 'none';
+  tier2.setAttribute('aria-hidden', String(!isTier2));
+  tier3.hidden = !isTier3;
+  tier3.style.display = isTier3 ? '' : 'none';
+  tier3.setAttribute('aria-hidden', String(!isTier3));
+  tier2.querySelectorAll('.tier-required').forEach(input => { input.required = isTier2; });
+  tier3.querySelectorAll('.tier-required').forEach(input => { input.required = isTier3; });
+
+  const numberInput = document.getElementById('requestIdCardNumber');
+  const fileInput = document.getElementById('requestIdCardFile');
+  numberInput.required = false;
+  fileInput.required = true;
+
+  const guarantorNumberInput = document.getElementById('requestGuarantorIdNumber');
+  const guarantorFileInput = document.getElementById('requestGuarantorId');
+  guarantorNumberInput.required = false;
+  guarantorFileInput.required = isTier3;
+}
+
+async function loadTierExchangeRate() {
+  try {
+    const result = await apiRequest('/api/settings/currencies/exchange-rates');
+    const rate = (result.data || []).find(item => item.from_currency === 'USD' && item.to_currency === 'KHR');
+    if (rate && Number(rate.rate) > 0) {
+      tierUsdToKhrRate = Number(rate.rate);
+      updateLoanTierNotice();
+    }
+  } catch (error) {
+    console.error('Unable to load exchange rate for loan tier preview:', error);
+  }
+}
+
+async function readOptionalUpload(inputId) {
+  const file = document.getElementById(inputId).files[0];
+  if (!file) return null;
+  const supportedTypes = ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'];
+  if (!supportedTypes.includes(file.type)) throw new Error(text('unsupportedDocument'));
+  if (file.size > 1.5 * 1024 * 1024) throw new Error(text('documentTooLarge'));
+  return readFileAsDataUrl(file);
+}
+
+async function apiRequest(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (customerToken) headers.Authorization = `Bearer ${customerToken}`;
+  const response = await fetch(path, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.success === false) {
+    if (response.status === 401) location.href = 'login.html';
+    throw new Error(data.message || text('error'));
+  }
+  return data;
+}
+
+function applyText() {
+  const tabTitles = {
+    overview: text('overview'),
+    schedule: text('schedule'),
+    receipts: text('receipts'),
+    apply: text('requestTitle')
+  };
+  document.getElementById('pageTitle').textContent = tabTitles[activeCustomerTab];
+  const displayName = profile.full_name || profile.fullName || profile.name || profile.username || profile.email || 'User';
+  const portalWelcome = document.getElementById('portalWelcome');
+  const portalSubtitle = document.getElementById('portalSubtitle');
+  if (portalWelcome) portalWelcome.textContent = text('welcomeBack').replace('{name}', displayName);
+  if (portalSubtitle) portalSubtitle.textContent = text('welcomeSubtitle');
+  document.getElementById('summaryLoansLabel').textContent = text('totalLoans');
+  document.getElementById('summaryPaidLabel').textContent = text('paidAmount');
+  document.getElementById('summaryPendingLabel').textContent = text('pendingApplications');
+  document.getElementById('summaryOverdueLabel').textContent = text('overduePayments');
+  ['summaryLoansTrend', 'summaryPaidTrend', 'summaryPendingTrend', 'summaryOverdueTrend']
+    .forEach(id => { document.getElementById(id).textContent = text('currentSnapshot'); });
+  document.getElementById('loanOverviewTitle').textContent = text('loanOverview');
+  document.getElementById('loanOverviewSubtitle').textContent = text('totalVsPaid');
+  document.getElementById('chartTotalLabel').textContent = text('total');
+  document.getElementById('chartLegendTotal').textContent = text('total');
+  document.getElementById('chartLegendPaid').textContent = text('paidLabel');
+  document.getElementById('chartRangeAll').textContent = text('allTime');
+  document.getElementById('upcomingPaymentsTitle').textContent = text('upcomingPayments');
+  document.getElementById('upcomingViewAll').textContent = text('viewAll');
+  document.getElementById('recentTransactionsTitle').textContent = text('recentTransactions');
+  document.getElementById('recentViewAll').textContent = text('viewAll');
+  document.getElementById('loanStatusTitle').textContent = text('loanStatus');
+  document.getElementById('statusPaidLabel').textContent = text('paidLabel');
+  document.getElementById('applyPromoTitle').textContent = text('applyPromoTitle');
+  document.getElementById('applyPromoText').textContent = text('applyPromoText');
+  document.getElementById('promoApplyLoanBtn').textContent = `${text('applyPromoButton')} →`;
+  document.getElementById('loanDetailsTitle').textContent = text('detailsTitle');
+  document.getElementById('selectLoanLabel').textContent = text('selectLoan');
+  document.getElementById('toggleScheduleBtn').textContent = showContractSchedule ? text('show12') : text('showFull');
+  document.getElementById('payNowBtn').textContent = text('payNow');
+  document.getElementById('emptyRequestBtn').textContent = text('requestLoan');
+  document.getElementById('noLoansTitle').textContent = text('noLoansTitle');
+  document.getElementById('noLoansDescription').textContent = text('noLoansDesc');
+  document.getElementById('principalLabel').textContent = text('principal');
+  document.getElementById('paidLabel').textContent = text('paid');
+  document.getElementById('remainingLabel').textContent = text('remaining');
+  document.getElementById('nextDueLabel').textContent = text('nextDue');
+  document.getElementById('scheduleTitle').textContent = text('schedule');
+  document.getElementById('schedulePageTitle').textContent = text('schedule');
+  document.getElementById('schedulePageSubtitle').textContent = text('scheduleHint');
+  document.getElementById('scheduleCardTitle').textContent = text('schedule');
+  document.getElementById('assignedOfficerTitle').textContent = text('assignedOfficer');
+  document.getElementById('scheduleHint').textContent = text('scheduleHint');
+  document.getElementById('scheduleMonth').textContent = text('month');
+  document.getElementById('scheduleDueDate').textContent = text('dueDate');
+  document.getElementById('schedulePrincipal').textContent = text('principal');
+  document.getElementById('scheduleInterest').textContent = text('interest');
+  document.getElementById('scheduleTotal').textContent = text('totalDue');
+  document.getElementById('schedulePaid').textContent = text('paid');
+  document.getElementById('scheduleBalance').textContent = text('balance');
+  document.getElementById('scheduleStatus').textContent = text('status');
+  document.getElementById('receiptsTitle').textContent = text('receipts');
+  document.getElementById('receiptsPageTitle').textContent = text('receipts');
+  document.getElementById('receiptsPageSubtitle').textContent = text('noReceipts');
+  document.getElementById('loanRequestTitle').textContent = text('requestTitle');
+  document.getElementById('loanRequestIntro').textContent = text('requestIntro');
+  document.getElementById('requestFullNameLabel').textContent = `${text('fullName')} *`;
+  document.getElementById('requestFullName').placeholder = text('fullNamePlaceholder');
+  document.getElementById('requestAmountLabel').childNodes[0].nodeValue = `${text('amount')} `;
+  document.getElementById('requestAmount').placeholder = text('amountPlaceholder');
+  document.getElementById('requestCurrencyLabel').textContent = text('currency');
+  document.getElementById('requestCurrencyUsdOption').textContent = text('currencyUsd');
+  document.getElementById('requestCurrencyKhrOption').textContent = text('currencyKhr');
+  document.getElementById('requestTermLabel').childNodes[0].nodeValue = `${text('term')} `;
+  document.getElementById('requestTerm').placeholder = text('termPlaceholder');
+  document.getElementById('requestPurposeLabel').childNodes[0].nodeValue = `${text('loanReason')} `;
+  document.getElementById('requestPurpose').placeholder = text('loanReasonPlaceholder');
+  document.getElementById('requestPhone').placeholder = text('phonePlaceholder');
+  document.getElementById('requestBorrowDateLabel').textContent = `${text('borrowDate')} *`;
+  document.getElementById('requestRepaymentDateLabel').textContent = `${text('repaymentDate')} *`;
+  document.getElementById('requestIdCardLabel').textContent = text('uploadIdCard');
+  document.getElementById('requestIdCardFile').required = true;
+  document.getElementById('requestIdCardFile').setAttribute('aria-label', text('uploadIdCard'));
+  document.getElementById('requestIdCardHint').textContent = text('idCardHint');
+  document.getElementById('requestIdCardNumberLabel').textContent = text('borrowerIdNumberLabel');
+  document.getElementById('requestIdCardNumber').placeholder = text('borrowerIdNumberPlaceholder');
+  document.getElementById('requestTierCommon').textContent = text('tierRequiredCommon');
+  document.getElementById('requestTier2Title').textContent = text('tier2');
+  document.getElementById('requestTier2Hint').textContent = text('tierRequiredDocuments');
+  document.getElementById('requestBirthCertificateLabel').textContent = `${text('birthCertificate')} *`;
+  document.getElementById('requestBirthCertificateHint').textContent = text('birthCertificateHint');
+  document.getElementById('requestBirthCertificate').setAttribute('aria-label', text('birthCertificate'));
+  document.getElementById('requestCollateralTypeLabel').textContent = `${text('collateralType')} *`;
+  document.getElementById('requestCollateralType').placeholder = text('collateralTypePlaceholder');
+  document.getElementById('requestCollateralDocLabel').textContent = `${text('collateralDocument')} *`;
+  document.getElementById('requestCollateralDocumentHint').textContent = text('collateralDocumentHint');
+  document.getElementById('requestCollateralDoc').setAttribute('aria-label', text('collateralDocument'));
+  document.getElementById('requestTier3Title').textContent = text('tier3');
+  document.getElementById('requestTier3Hint').textContent = text('tierRequiredGuarantor');
+  document.getElementById('requestGuarantorNameLabel').textContent = `${text('guarantorName')} *`;
+  document.getElementById('requestGuarantorName').placeholder = text('guarantorNamePlaceholder');
+  document.getElementById('requestGuarantorPhoneLabel').textContent = `${text('guarantorPhone')} *`;
+  document.getElementById('requestGuarantorPhone').placeholder = text('guarantorPhonePlaceholder');
+  document.getElementById('requestGuarantorIdLabel').textContent = `${text('guarantorId')} *`;
+  document.getElementById('requestGuarantorId').setAttribute('aria-label', text('guarantorId'));
+  document.getElementById('requestGuarantorIdHint').textContent = text('guarantorIdHint');
+  document.getElementById('requestGuarantorIdNumberLabel').textContent = text('guarantorIdNumber');
+  document.getElementById('requestGuarantorIdNumber').placeholder = text('guarantorIdNumber');
+  document.getElementById('requestNotesLabel').textContent = text('notes');
+  document.getElementById('requestNotes').placeholder = text('notes');
+  document.getElementById('requestPhoneLabel').childNodes[0].nodeValue = `${text('requestPhone')} `;
+  document.getElementById('requestCoLabel').textContent = text('preferredCo');
+  document.getElementById('requestProvinceLabel').textContent = text('customerProvince');
+  document.getElementById('requestDistrictLabel').textContent = text('customerDistrict');
+  document.getElementById('requestDistrict').placeholder = text('districtPlaceholder');
+  document.getElementById('requestCoOption').textContent = text('autoAssign');
+  const provinceSelect = document.getElementById('requestProvince');
+  const selectedProvince = provinceSelect.value;
+  provinceSelect.innerHTML = `<option value="">${esc(text('allProvinces'))}</option>` +
+    cambodianProvinces.map(({ km, en }) =>
+      `<option value="${esc(km)}">${esc(lang() === 'km' ? `${km} / ${en}` : `${en} / ${km}`)}</option>`
+    ).join('');
+  provinceSelect.value = selectedProvince;
+  renderCreditOfficers();
+  document.getElementById('submitLoanRequest').textContent = text('submitRequest');
+  updateLoanTierNotice();
+  document.getElementById('paymentModalTitle').textContent = text('paymentTitle');
+  document.getElementById('paymentAmountLabel').childNodes[0].nodeValue = `${text('paymentAmount')} `;
+  document.getElementById('paymentMethodLabel').textContent = text('paymentMethod');
+  document.getElementById('paymentRefLabel').textContent = text('paymentRef');
+  document.getElementById('paymentProofLabel').textContent = text('paymentProof');
+  document.getElementById('cancelPayment').textContent = text('cancel');
+  document.getElementById('submitPayment').textContent = text('submitPayment');
+  document.getElementById('officerCall').textContent = text('assignedOfficer');
+  document.getElementById('submittedRequestsTitle').textContent = text('submittedRequests');
+  document.getElementById('requestNumberHeader').textContent = text('requestNumber');
+  document.getElementById('requestAmountHeader').textContent = text('requestAmount');
+  document.getElementById('requestTermHeader').textContent = text('requestTerm');
+  document.getElementById('requestStatusHeader').textContent = text('requestStatus');
+  document.getElementById('requestDateHeader').textContent = text('requestDate');
+  document.getElementById('scheduleEmpty').textContent = text('emptySchedule');
+  document.getElementById('receiptsEmpty').textContent = text('emptyReceipts');
+  renderCustomerDashboard();
+}
+
+function statusLabel(status) {
+  const labels = {
+    paid: text('paidStatus'),
+    due_soon: text('dueSoon'),
+    overdue: text('overdue'),
+    upcoming: text('upcoming')
+  };
+  return labels[status] || status;
+}
+
+function statusClass(status) {
+  return {
+    paid: 'st-paid',
+    due_soon: 'st-due_soon',
+    overdue: 'st-overdue',
+    upcoming: 'st-pending'
+  }[status] || 'st-pending';
+}
+
+function getCustomerScheduleEntries() {
+  return allLoans.flatMap((loan, loanIndex) => (Array.isArray(loan.schedule) ? loan.schedule : [])
+    .map(row => ({ loan, loanIndex, row })));
+}
+
+function renderCustomerDashboard() {
+  if (!document.getElementById('summaryLoansValue')) return;
+  const entries = getCustomerScheduleEntries();
+  const paidByCurrency = allLoans.reduce((totals, loan) => {
+    const currency = loan.currency || 'USD';
+    totals[currency] = (totals[currency] || 0) + Number(loan.total_paid || 0);
+    return totals;
+  }, {});
+  const paidSummary = Object.entries(paidByCurrency)
+    .map(([currency, amount]) => money(amount, currency)).join(' · ') || money(0, 'USD');
+  const pendingCount = loanRequests.filter(request => request.status === 'pending').length;
+  const overdueLoans = new Set(entries.filter(entry => entry.row.status === 'overdue')
+    .map(entry => entry.loan.id || entry.loan.loan_code));
+  document.getElementById('summaryLoansValue').textContent = String(allLoans.length);
+  document.getElementById('summaryPaidValue').textContent = paidSummary;
+  document.getElementById('summaryPendingValue').textContent = String(pendingCount);
+  document.getElementById('summaryOverdueValue').textContent = String(overdueLoans.size);
+  renderCustomerLoanChart(entries);
+  renderUpcomingPayments(entries);
+  renderCustomerTransactions(entries);
+  renderCustomerStatus();
+  const notificationBadge = document.getElementById('headerNotificationBadge');
+  if (notificationBadge) {
+    const count = pendingCount + overdueLoans.size;
+    notificationBadge.textContent = count > 9 ? '9+' : String(count);
+    notificationBadge.hidden = count === 0;
+  }
+}
+
+function renderCustomerLoanChart(entries) {
+  const container = document.getElementById('loanOverviewChart');
+  if (!container) return;
+  const selected = allLoans[Number(document.getElementById('loanSelect')?.value || 0)] || allLoans[0];
+  const currency = selected?.currency || allLoans[0]?.currency || 'USD';
+  const monthly = new Map();
+  entries.filter(entry => (entry.loan.currency || 'USD') === currency).forEach(({ row }) => {
+    const dueDate = new Date(row.due_date);
+    if (Number.isNaN(dueDate.getTime())) return;
+    const key = `${dueDate.getFullYear()}-${String(dueDate.getMonth() + 1).padStart(2, '0')}`;
+    const values = monthly.get(key) || { total: 0, paid: 0 };
+    values.total += Number(row.total_due || 0);
+    values.paid += Number(row.paid_amount || 0);
+    monthly.set(key, values);
+  });
+  let months = [...monthly.keys()].sort();
+  if (customerChartRange !== 'all') {
+    months = months.slice(-Number(customerChartRange));
+  }
+  const values = months.map(month => monthly.get(month));
+  const maxValue = Math.max(0, ...values.map(value => value.total), ...values.map(value => value.paid));
+  const rangeTotal = values.reduce((sum, value) => sum + value.total, 0);
+  document.getElementById('chartTotalValue').textContent = money(rangeTotal, currency);
+  document.getElementById('chartLegendTotal').textContent = `${text('total')} (${currency})`;
+  document.getElementById('chartLegendPaid').textContent = `${text('paidLabel')} (${currency})`;
+
+  if (!months.length) {
+    container.innerHTML = `<div class="chart-empty">${esc(text('noLoanHistory'))}</div>`;
+  } else {
+    const width = 640, height = 220, left = 44, right = 12, top = 14, bottom = 36;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const y = value => top + plotHeight - (maxValue ? (value / maxValue) * plotHeight : 0);
+    const x = index => months.length === 1 ? left + plotWidth / 2 : left + (index * plotWidth) / (months.length - 1);
+    const totalPoints = values.map((value, index) => `${x(index)},${y(value.total)}`);
+    const paidPoints = values.map((value, index) => `${x(index)},${y(value.paid)}`);
+    const totalPath = totalPoints.map((point, index) => `${index ? 'L' : 'M'}${point}`).join(' ');
+    const paidPath = paidPoints.map((point, index) => `${index ? 'L' : 'M'}${point}`).join(' ');
+    const areaPath = `${totalPath} L${x(months.length - 1)},${height - bottom} L${x(0)},${height - bottom} Z`;
+    const paidAreaPath = `${paidPath} L${x(months.length - 1)},${height - bottom} L${x(0)},${height - bottom} Z`;
+    const gridLines = [0, 1, 2, 3].map(step => {
+      const lineY = top + (plotHeight * step) / 3;
+      return `<line x1="${left}" y1="${lineY}" x2="${width - right}" y2="${lineY}" class="chart-grid-line"/>`;
+    }).join('');
+    const labels = months.map((month, index) => {
+      const [year, monthNumber] = month.split('-').map(Number);
+      const label = new Date(year, monthNumber - 1, 15).toLocaleDateString(lang() === 'km' ? 'km-KH' : 'en-US', { month: 'short' });
+      return `<text x="${x(index)}" y="${height - 10}" class="chart-axis-label" text-anchor="middle">${esc(label)}</text>`;
+    }).join('');
+    const totalDots = values.map((value, index) => `<circle cx="${x(index)}" cy="${y(value.total)}" r="3.5" class="chart-total-dot"><title>${esc(months[index])}: ${esc(money(value.total, currency))}</title></circle>`).join('');
+    const paidDots = values.map((value, index) => `<circle cx="${x(index)}" cy="${y(value.paid)}" r="3.5" class="chart-paid-dot"><title>${esc(months[index])}: ${esc(money(value.paid, currency))}</title></circle>`).join('');
+    container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-label="${esc(text('totalVsPaid'))}">
+      <defs>
+        <linearGradient id="totalAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#1D63B8" stop-opacity=".24"/><stop offset="100%" stop-color="#1D63B8" stop-opacity=".01"/></linearGradient>
+        <linearGradient id="paidAreaGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#14B8A6" stop-opacity=".18"/><stop offset="100%" stop-color="#14B8A6" stop-opacity=".01"/></linearGradient>
+      </defs>
+      ${gridLines}<path d="${areaPath}" class="chart-total-area"/><path d="${paidAreaPath}" class="chart-paid-area"/>
+      <path d="${totalPath}" class="chart-total-line"/><path d="${paidPath}" class="chart-paid-line"/>
+      ${totalDots}${paidDots}${labels}
+    </svg>`;
+  }
+
+  document.querySelectorAll('[data-chart-range]').forEach(button => {
+    button.classList.toggle('active', button.dataset.chartRange === customerChartRange);
+    button.onclick = () => {
+      customerChartRange = button.dataset.chartRange;
+      renderCustomerLoanChart(getCustomerScheduleEntries());
+    };
+  });
+}
+
+function renderUpcomingPayments(entries) {
+  const container = document.getElementById('upcomingPayments');
+  if (!container) return;
+  const upcoming = entries.filter(({ row }) => row.status !== 'paid')
+    .sort((a, b) => {
+      const overdueOrder = Number(b.row.status === 'overdue') - Number(a.row.status === 'overdue');
+      return overdueOrder || new Date(a.row.due_date) - new Date(b.row.due_date);
+    }).slice(0, 4);
+  if (!upcoming.length) {
+    container.innerHTML = `<div class="customer-panel-empty">${esc(text('noUpcomingPayments'))}</div>`;
+    return;
+  }
+  container.innerHTML = upcoming.map(({ loan, loanIndex, row }) => {
+    const dueDate = new Date(row.due_date);
+    const month = Number.isNaN(dueDate.getTime()) ? '-' : dueDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    const day = Number.isNaN(dueDate.getTime()) ? '-' : String(dueDate.getDate()).padStart(2, '0');
+    const status = row.status === 'overdue' ? 'overdue' : row.status === 'due_soon' ? 'pending' : 'upcoming';
+    const actionLabel = row.status === 'overdue' ? text('overduePayments')
+      : row.status === 'due_soon' ? text('pendingLabel')
+        : text('payNow');
+    const title = `${loan.loan_code || text('loanCode')} — ${text('monthlyPayment')}`;
+    return `<div class="upcoming-payment-row">
+      <div class="payment-date-badge ${status}"><span>${esc(month)}</span><strong>${esc(day)}</strong></div>
+      <div class="upcoming-payment-copy"><strong>${esc(title)}</strong><span>${esc(formatDate(row.due_date))}</span></div>
+      <div class="upcoming-payment-action"><strong>${esc(money(row.unpaid_amount ?? row.total_due, loan.currency))}</strong>
+        <button type="button" class="payment-action-pill ${status}" data-upcoming-loan="${loanIndex}">${esc(actionLabel)}</button>
+      </div>
+    </div>`;
+  }).join('');
+  container.querySelectorAll('[data-upcoming-loan]').forEach(button => {
+    button.onclick = () => {
+      document.getElementById('loanSelect').value = button.dataset.upcomingLoan;
+      renderLoan();
+      openPaymentModal();
+    };
+  });
+}
+
+function renderCustomerTransactions(entries) {
+  const container = document.getElementById('recentTransactions');
+  if (!container) return;
+  const transactions = [];
+  allLoans.forEach(loan => (loan.payments || []).forEach(payment => {
+    transactions.push({
+      type: 'payment',
+      date: payment.payment_date,
+      title: text('paymentReceived'),
+      amount: Number(payment.amount || 0),
+      currency: loan.currency,
+      status: payment.status
+    });
+  }));
+  loanRequests.filter(request => request.status === 'approved').forEach(request => {
+    transactions.push({
+      type: 'approved',
+      date: request.updated_at || request.created_at,
+      title: text('newLoanApproved'),
+      amount: Number(request.amount ?? request.requested_amount ?? 0),
+      currency: request.currency
+    });
+  });
+  entries.filter(entry => entry.row.status === 'overdue').forEach(({ loan, row }) => {
+    transactions.push({
+      type: 'overdue',
+      date: row.due_date,
+      title: text('paymentOverdue'),
+      amount: Number(row.unpaid_amount ?? row.total_due ?? 0),
+      currency: loan.currency
+    });
+  });
+  transactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+  const recent = transactions.slice(0, 4);
+  if (!recent.length) {
+    container.innerHTML = `<div class="customer-panel-empty">${esc(text('noTransactions'))}</div>`;
+    return;
+  }
+  const icons = { payment: '↓', approved: '+', overdue: '!' };
+  container.innerHTML = recent.map(item => `<div class="recent-transaction-row">
+    <span class="transaction-icon ${item.type}">${icons[item.type]}</span>
+    <div class="transaction-copy"><strong>${esc(item.title)}</strong><span>${esc(formatDate(item.date))}</span></div>
+    <strong class="transaction-amount ${item.type}">${item.type === 'approved' ? '+' : '−'}${esc(money(item.amount, item.currency))}</strong>
+  </div>`).join('');
+}
+
+function renderCustomerStatus() {
+  const total = allLoans.length;
+  const categories = { paid: 0, pending: 0, overdue: 0 };
+  allLoans.forEach(loan => {
+    const remaining = loan.remaining == null
+      ? Number(loan.total_to_repay || 0) - Number(loan.total_paid || 0)
+      : Number(loan.remaining);
+    if (loan.status === 'paid' || (Number(loan.total_to_repay || 0) > 0 && remaining <= 0)) categories.paid++;
+    else if ((loan.schedule || []).some(row => row.status === 'overdue') || loan.status === 'overdue') categories.overdue++;
+    else categories.pending++;
+  });
+  const percent = key => total ? Math.round((categories[key] / total) * 100) : 0;
+  const paid = percent('paid'), pending = percent('pending'), overdue = percent('overdue');
+  document.getElementById('statusPaidPercent').textContent = `${paid}%`;
+  const donut = document.getElementById('statusDonut');
+  donut.style.setProperty('--paid-share', `${paid}%`);
+  donut.style.setProperty('--pending-share', `${paid + pending}%`);
+  donut.classList.toggle('empty', total === 0);
+  document.getElementById('statusLegend').innerHTML = [
+    ['paid', text('paidLabel'), paid],
+    ['pending', text('pendingLabel'), pending],
+    ['overdue', text('overdueLabel'), overdue]
+  ].map(([key, label, value]) => `<div class="status-legend-row"><i class="${key}"></i><span>${esc(label)}</span><strong>${value}%</strong></div>`).join('');
+}
+
+function renderLoan() {
+  const noLoans = document.getElementById('noLoansState');
+  const content = document.getElementById('loanContent');
+  const toolbar = document.getElementById('portalToolbar');
+  if (!allLoans.length) {
+    noLoans.hidden = false;
+    content.hidden = true;
+    toolbar.hidden = true;
+    renderRequestTable();
+    renderSchedule();
+    renderReceipts();
+    renderCustomerDashboard();
+    return;
+  }
+
+  noLoans.hidden = true;
+  content.hidden = false;
+  toolbar.hidden = false;
+
+  const selectedIndex = Number(document.getElementById('loanSelect').value || 0);
+  const loan = allLoans[selectedIndex] || allLoans[0];
+  const schedule = activeCustomerTab === 'schedule' || showContractSchedule
+    ? loan.schedule
+    : loan.schedule_12m;
+  const nextRow = schedule.find(row => row.status !== 'paid');
+  const percent = loan.total_to_repay > 0
+    ? Math.min(100, Math.round((loan.total_paid / loan.total_to_repay) * 100))
+    : 0;
+
+  document.getElementById('loanCode').textContent = `${text('loanCode')}: ${loan.loan_code}`;
+  document.getElementById('loanMeta').textContent = `${loan.status} • ${loan.interest_rate}% / ${loan.rate_period}`;
+  document.getElementById('loanStatus').textContent = loan.status;
+  document.getElementById('loanStatus').className = `badge-status st-${loan.status}`;
+  document.getElementById('principalValue').textContent = money(loan.principal, loan.currency);
+  document.getElementById('paidValue').textContent = money(loan.total_paid, loan.currency);
+  document.getElementById('remainingValue').textContent = money(loan.remaining, loan.currency);
+  document.getElementById('nextDueValue').textContent = nextRow ? formatDate(nextRow.due_date) : text('noDue');
+  document.getElementById('nextDueSub').textContent = nextRow
+    ? `${money(nextRow.unpaid_amount, loan.currency)} • ${statusLabel(nextRow.status)}`
+    : text('noDue');
+  document.getElementById('loanProgress').style.width = `${percent}%`;
+  document.getElementById('loanProgressLabel').textContent = `${percent}%`;
+
+  const reminder = document.getElementById('reminderBanner');
+  if (nextRow && nextRow.status === 'overdue') {
+    reminder.hidden = false;
+    reminder.className = 'reminder overdue';
+    reminder.textContent = `⚠ ${text('overdueNotice')}: ${formatDate(nextRow.due_date)}`;
+  } else if (nextRow && nextRow.status === 'due_soon') {
+    reminder.hidden = false;
+    reminder.className = 'reminder';
+    reminder.textContent = `⏰ ${text('dueSoonNotice')}: ${formatDate(nextRow.due_date)}`;
+  } else {
+    reminder.hidden = true;
+  }
+
+  document.getElementById('officerName').textContent = loan.co_name || '-';
+  document.getElementById('officerPhone').textContent = loan.co_phone || '';
+  document.getElementById('officerCall').href = `tel:${String(loan.co_phone || '').replace(/\s+/g, '')}`;
+
+  renderSchedule();
+  renderReceipts();
+  renderRequestTable();
+  renderCustomerDashboard();
+}
+
+function selectedLoan() {
+  return allLoans[Number(document.getElementById('loanSelect').value || 0)] || allLoans[0] || null;
+}
+
+function renderSchedule() {
+  const loan = selectedLoan();
+  const body = document.getElementById('scheduleBody');
+  const empty = document.getElementById('scheduleEmpty');
+  if (!loan) {
+    body.innerHTML = '';
+    empty.hidden = false;
+    return;
+  }
+
+  const schedule = activeCustomerTab === 'schedule' || showContractSchedule
+    ? loan.schedule
+    : loan.schedule_12m;
+  const nextRow = schedule.find(row => row.status !== 'paid');
+  empty.hidden = true;
+  body.innerHTML = schedule.map(row => `
+    <tr class="${nextRow && row.month_no === nextRow.month_no ? 'current-row' : ''}">
+      <td>${row.month_no}</td>
+      <td>${formatDate(row.due_date)}</td>
+      <td>${money(row.principal_due, loan.currency)}</td>
+      <td>${money(row.interest_due, loan.currency)}</td>
+      <td><strong>${money(row.total_due, loan.currency)}</strong></td>
+      <td>${money(row.paid_amount, loan.currency)}</td>
+      <td>${money(row.balance_after, loan.currency)}</td>
+      <td><span class="badge-status ${statusClass(row.status)}">${statusLabel(row.status)}</span></td>
+    </tr>
+  `).join('');
+}
+
+function renderReceipts() {
+  const loan = selectedLoan();
+  const container = document.getElementById('receiptsContainer');
+  const empty = document.getElementById('receiptsEmpty');
+  if (!loan || !loan.payments || !loan.payments.length) {
+    container.innerHTML = '';
+    empty.hidden = false;
+    empty.textContent = text('emptyReceipts');
+    return;
+  }
+
+  empty.hidden = true;
+  container.innerHTML = loan.payments.map(payment => {
+    const status = String(payment.status || 'approved').toLowerCase();
+    const pending = status === 'pending';
+    const rejected = status === 'rejected';
+    const receiptStatus = pending ? 'pending' : rejected ? 'rejected' : 'approved';
+    const receiptStatusClass = pending ? 'st-due_soon' : rejected ? 'st-overdue' : 'st-paid';
+    const proofImage = typeof payment.receipt_image === 'string'
+      && /^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(payment.receipt_image)
+      ? `<a href="${esc(payment.receipt_image)}" target="_blank" rel="noopener noreferrer">${text('viewProof')}</a>`
+      : '';
+    const reference = payment.transaction_ref
+      ? `<span>${text('paymentRef')}: ${esc(payment.transaction_ref)}</span>`
+      : '';
+    return `
+      <div class="payment-row">
+        <div class="payment-row-main">
+          <div class="payment-row-title">
+            <span>#${payment.payment_id || String(payment.id).slice(0, 8)}</span>
+            <span class="badge-status ${receiptStatusClass}">${text(receiptStatus)}</span>
+          </div>
+          <div class="payment-row-meta">${formatDate(payment.payment_date)} • ${payment.payment_method || 'Cash'}</div>
+          ${reference || proofImage ? `<div class="payment-row-meta">${[reference, proofImage].filter(Boolean).join(' • ')}</div>` : ''}
+        </div>
+        <div class="payment-row-amount">${money(payment.amount, loan.currency)}</div>
+        <button class="btn btn-secondary btn-sm" type="button" data-receipt="${encodeURIComponent(JSON.stringify({
+          payment_id: payment.payment_id || String(payment.id).slice(0, 8),
+          borrower_name: loan.borrower_name,
+          loan_code: loan.loan_code,
+          payment_date: payment.payment_date,
+          payment_method: payment.payment_method,
+          transaction_ref: payment.transaction_ref,
+          status: payment.status,
+          amount: money(payment.amount, loan.currency)
+        }))}">${text('print')}</button>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('[data-receipt]').forEach(button => {
+    button.onclick = () => printReceiptFromData(JSON.parse(decodeURIComponent(button.dataset.receipt)));
+  });
+}
+
+function printReceiptFromData(receipt) {
+  printReceipt(`
+    <div class="head"><div><h1>PAYMENT RECEIPT</h1><div class="sub">បង្កាន់ដៃទូទាត់ប្រាក់</div></div><strong>${receipt.payment_id}</strong></div>
+    <table>
+      <tr><td>Customer</td><td>${esc(receipt.borrower_name)}</td></tr>
+      <tr><td>Loan Code</td><td>${esc(receipt.loan_code)}</td></tr>
+      <tr><td>Date</td><td>${formatDate(receipt.payment_date)}</td></tr>
+      <tr><td>Method</td><td>${esc(receipt.payment_method || 'Cash')}</td></tr>
+      ${receipt.transaction_ref ? `<tr><td>${text('paymentRef')}</td><td>${esc(receipt.transaction_ref)}</td></tr>` : ''}
+      <tr><td>Status</td><td>${text(receiptStatusKey(receipt.status))}</td></tr>
+      <tr><td>Amount Paid</td><td class="amt">${receipt.amount}</td></tr>
+    </table>
+    <div class="foot">Loan Tracker • Customer Portal</div>
+  `);
+}
+
+function receiptStatusKey(status) {
+  const normalized = String(status || 'approved').toLowerCase();
+  if (normalized === 'pending' || normalized === 'rejected') return normalized;
+  return 'approved';
+}
+
+function requestStatusLabel(status) {
+  const labels = {
+    pending: lang() === 'km' ? 'កំពុងពិនិត្យ' : 'Pending',
+    approved: lang() === 'km' ? 'បានអនុម័ត' : 'Approved',
+    rejected: lang() === 'km' ? 'បដិសេធ' : 'Rejected',
+    cancelled: lang() === 'km' ? 'បានបោះបង់' : 'Cancelled'
+  };
+  return labels[status] || status;
+}
+
+function requestStatusClass(status) {
+  return {
+    pending: 'st-due_soon',
+    approved: 'st-paid',
+    rejected: 'st-overdue',
+    cancelled: 'st-pending'
+  }[status] || 'st-pending';
+}
+
+function renderRequestTable() {
+  const body = document.getElementById('requestTableBody');
+  if (!loanRequests.length) {
+    body.innerHTML = `<tr><td colspan="5" class="table-empty">${text('noRequests')}</td></tr>`;
+    return;
+  }
+  body.innerHTML = loanRequests.map(request => `
+    <tr>
+      <td><strong>${esc(request.request_id)}</strong></td>
+      <td>${money(request.amount ?? request.requested_amount, request.currency)}</td>
+      <td>${request.term_months} ${lang() === 'km' ? 'ខែ' : 'months'}</td>
+      <td><span class="badge-status ${requestStatusClass(request.status)}">${requestStatusLabel(request.status)}</span></td>
+      <td>${formatDate(request.created_at)}</td>
+    </tr>
+  `).join('');
+}
+
+function normalizeLocation(value) {
+  return String(value || '').trim().toLocaleLowerCase();
+}
+
+function locationMatches(candidate, selected) {
+  const candidateParts = String(candidate || '').split('/').map(normalizeLocation).filter(Boolean);
+  const selectedParts = String(selected || '').split('/').map(normalizeLocation).filter(Boolean);
+  return selectedParts.some(selectedPart => candidateParts.some(candidatePart =>
+    candidatePart === selectedPart || candidatePart.includes(selectedPart) || selectedPart.includes(candidatePart)
+  ));
+}
+
+function provinceLocationMatches(candidate, selected) {
+  const expandProvinceAliases = value => String(value || '').split('/').map(normalizeLocation).filter(Boolean)
+    .flatMap(part => {
+      const province = cambodianProvinces.find(item =>
+        normalizeLocation(item.km) === part || normalizeLocation(item.en) === part
+      );
+      return province ? [normalizeLocation(province.km), normalizeLocation(province.en)] : [part];
+    });
+  const candidateParts = expandProvinceAliases(candidate);
+  const selectedParts = expandProvinceAliases(selected);
+  return selectedParts.some(selectedPart => candidateParts.some(candidatePart =>
+    candidatePart === selectedPart || candidatePart.includes(selectedPart) || selectedPart.includes(candidatePart)
+  ));
+}
+
+function formatOfficerPhone(value) {
+  const phone = String(value || '').trim();
+  if (/^\d{9}$/.test(phone)) return `${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6)}`;
+  if (/^\d{10}$/.test(phone)) return `${phone.slice(0, 3)} ${phone.slice(3, 6)} ${phone.slice(6)}`;
+  return phone || (lang() === 'km' ? 'គ្មានលេខទូរស័ព្ទ' : 'No phone');
+}
+
+function officerLocation(co) {
+  const province = co.province || (lang() === 'km' ? 'មិនបានកំណត់ខេត្ត' : 'Province not set');
+  const district = co.district || (lang() === 'km' ? 'មិនបានកំណត់ស្រុក' : 'District not set');
+  const phone = formatOfficerPhone(co.phone || co.phone_number);
+  return `${province} (${district}) • ${phone}`;
+}
+
+function renderCreditOfficers() {
+  const select = document.getElementById('requestCo');
+  const province = document.getElementById('requestProvince').value;
+  const district = document.getElementById('requestDistrict').value;
+  const selected = select.value;
+  const rank = co => {
+    const sameProvince = province && provinceLocationMatches(co.province, province);
+    const sameDistrict = district && locationMatches(co.district, district);
+    if (sameProvince && sameDistrict) return 0;
+    if (sameProvince) return 1;
+    if (sameDistrict) return 2;
+    return 3;
+  };
+  const sorted = [...creditOfficers].sort((a, b) =>
+    rank(a) - rank(b) || String(a.full_name).localeCompare(String(b.full_name))
+  );
+  const provinceOfficers = province
+    ? sorted.filter(co => provinceLocationMatches(co.province, province))
+    : sorted;
+  select.innerHTML = `<option value="">${esc(text('autoAssign'))}</option>` + provinceOfficers.map(co =>
+    `<option value="${esc(co.id)}">${esc(co.full_name)} — 📍 ${esc(officerLocation(co))}</option>`
+  ).join('');
+  select.value = provinceOfficers.some(co => co.id === selected) ? selected : '';
+
+  const districtOptions = [...new Set(creditOfficers
+    .filter(co => !province || provinceLocationMatches(co.province, province))
+    .map(co => co.district).filter(Boolean))].sort();
+  document.getElementById('districtSuggestions').innerHTML = districtOptions
+    .map(value => `<option value="${esc(value)}"></option>`).join('');
+
+  const nearby = province || district
+    ? sorted.filter(co =>
+      (province && provinceLocationMatches(co.province, province))
+      || (district && locationMatches(co.district, district)))
+    : [];
+  const preview = document.getElementById('nearbyCoPreview');
+  if (!nearby.length) {
+    preview.innerHTML = `<div class="nearby-co-heading">${esc(text('nearbyCOs'))}</div><p>${esc(text('noNearbyCOs'))}</p>`;
+    return;
+  }
+  preview.innerHTML = `<div class="nearby-co-heading">${esc(text('nearbyCOs'))}</div>` +
+    nearby.slice(0, 5).map(co => `
+      <button class="nearby-co-item" type="button" data-nearby-co="${esc(co.id)}">
+        <strong>${esc(co.full_name)}</strong>
+        <span>📍 ${esc(officerLocation(co))}</span>
+        <span class="nearby-co-action">${esc(text('selectCO'))}</span>
+      </button>
+    `).join('');
+  preview.querySelectorAll('[data-nearby-co]').forEach(button => {
+    button.onclick = () => {
+      select.value = button.dataset.nearbyCo;
+      select.dispatchEvent(new Event('change'));
+    };
+  });
+}
+
+function switchCustomerTab(tab) {
+  if (!['overview', 'schedule', 'receipts', 'apply'].includes(tab)) return;
+  activeCustomerTab = tab;
+  document.querySelectorAll('[data-view]').forEach(view => {
+    view.hidden = view.dataset.view !== tab;
+  });
+  document.querySelectorAll('[data-customer-tab]').forEach(link => {
+    link.classList.toggle('active', link.dataset.customerTab === tab);
+  });
+  applyText();
+  renderLoan();
+  window.history.replaceState(null, '', `#${tab === 'apply' ? 'apply-loan' : tab === 'schedule' ? 'repayment-schedule' : tab === 'receipts' ? 'payment-receipts' : 'overview'}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+window.switchCustomerTab = switchCustomerTab;
+
+function populateLoanSelect() {
+  const select = document.getElementById('loanSelect');
+  select.innerHTML = allLoans.map((loan, index) =>
+    `<option value="${index}">${loan.loan_code} — ${money(loan.principal, loan.currency)} (${loan.status})</option>`
+  ).join('');
+}
+
+function openPaymentModal() {
+  const loan = allLoans[Number(document.getElementById('loanSelect').value || 0)];
+  if (!loan) return;
+  const nextRow = loan.schedule.find(row => row.status !== 'paid');
+  document.getElementById('paymentAmount').value = nextRow ? nextRow.unpaid_amount : loan.remaining;
+  openModal('paymentModal');
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve(null);
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error(text('error')));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function loadPortal() {
+  try {
+    const [portal] = await Promise.all([
+      apiRequest('/api/customer/me'),
+      loadNearbyCos(),
+      loadTierExchangeRate()
+    ]);
+    let requestResult = { data: [] };
+    try {
+      requestResult = await apiRequest('/api/customer/loan-requests');
+    } catch (error) {
+      toast(error.message, 'warning');
+    }
+    profile = portal.profile || profile;
+    const requestFullName = document.getElementById('requestFullName');
+    if (requestFullName && !requestFullName.value) {
+      requestFullName.value = profile.full_name || profile.name || '';
+    }
+    allLoans = Array.isArray(portal.loans) ? portal.loans : [];
+    loanRequests = requestResult.data || [];
+    localStorage.setItem('lt_user', JSON.stringify(profile));
+    localStorage.setItem('user', JSON.stringify(profile));
+    updateCustomerLayoutProfile(profile);
+    document.getElementById('requestPhone').value = profile.phone_number || '';
+    renderCreditOfficers();
+    populateLoanSelect();
+    applyText();
+    renderLoan();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+
+  async function loadNearbyCos() {
+    const result = await apiRequest('/api/customer/cos');
+    creditOfficers = Array.isArray(result.data) ? result.data : [];
+    renderCreditOfficers();
+  }
+}
+
+async function refreshCustomerPayments() {
+  if (document.hidden) return;
+  try {
+    const portal = await apiRequest('/api/customer/me');
+    const refreshedLoans = Array.isArray(portal.loans) ? portal.loans : [];
+    const snapshot = loans => JSON.stringify(loans.map(loan => [
+      loan.id,
+      loan.remaining,
+      (loan.payments || []).map(payment => [payment.id, payment.status, payment.amount])
+    ]));
+    if (snapshot(refreshedLoans) === snapshot(allLoans)) return;
+
+    const selectedLoanId = selectedLoan()?.id;
+    allLoans = refreshedLoans;
+    populateLoanSelect();
+    const selectedIndex = allLoans.findIndex(loan => String(loan.id) === String(selectedLoanId));
+    if (selectedIndex >= 0) document.getElementById('loanSelect').value = String(selectedIndex);
+    renderLoan();
+  } catch (error) {
+    console.error('Unable to refresh customer payment status:', error);
+  }
+}
+
+function bindEvents() {
+  document.querySelectorAll('[data-close-modal]').forEach(button => {
+    button.onclick = () => closeModal(button.dataset.closeModal);
+  });
+  document.getElementById('emptyRequestBtn').onclick = () => switchCustomerTab('apply');
+  document.getElementById('promoApplyLoanBtn').onclick = () => switchCustomerTab('apply');
+  document.getElementById('upcomingViewAll').onclick = () => switchCustomerTab('schedule');
+  document.getElementById('recentViewAll').onclick = () => switchCustomerTab('receipts');
+  document.getElementById('payNowBtn').onclick = openPaymentModal;
+  document.getElementById('loanSelect').onchange = renderLoan;
+  document.getElementById('requestAmount').addEventListener('input', updateLoanTierNotice);
+  document.getElementById('requestCurrency').addEventListener('change', updateLoanTierNotice);
+  document.getElementById('requestIdCardNumber').addEventListener('input', updateLoanTierNotice);
+  document.getElementById('requestIdCardFile').addEventListener('change', updateLoanTierNotice);
+  document.getElementById('requestGuarantorIdNumber').addEventListener('input', updateLoanTierNotice);
+  document.getElementById('requestGuarantorId').addEventListener('change', updateLoanTierNotice);
+  const borrowDateInput = document.getElementById('requestBorrowDate');
+  const repaymentDateInput = document.getElementById('requestRepaymentDate');
+  const validateRequestDates = () => {
+    repaymentDateInput.min = borrowDateInput.value;
+    repaymentDateInput.setCustomValidity(
+      borrowDateInput.value && repaymentDateInput.value && repaymentDateInput.value <= borrowDateInput.value
+        ? text('repaymentDateInvalid')
+        : ''
+    );
+  };
+  borrowDateInput.addEventListener('change', validateRequestDates);
+  repaymentDateInput.addEventListener('change', validateRequestDates);
+  document.getElementById('requestProvince').onchange = renderCreditOfficers;
+  document.getElementById('requestDistrict').oninput = renderCreditOfficers;
+  document.getElementById('toggleScheduleBtn').onclick = () => {
+    showContractSchedule = !showContractSchedule;
+    applyText();
+    renderLoan();
+  };
+
+  document.getElementById('loanRequestForm').onsubmit = async event => {
+    event.preventDefault();
+    const button = document.getElementById('submitLoanRequest');
+    button.disabled = true;
+    button.textContent = text('loading');
+    try {
+      const form = event.target;
+      const borrowDate = borrowDateInput.value;
+      const repaymentDate = repaymentDateInput.value;
+      if (!borrowDate || !repaymentDate || repaymentDate <= borrowDate) {
+        throw new Error(text('repaymentDateInvalid'));
+      }
+      const [idCardDoc, birthCertificateDoc, collateralDoc, guarantorIdDoc] = await Promise.all([
+        readOptionalUpload('requestIdCardFile'),
+        readOptionalUpload('requestBirthCertificate'),
+        readOptionalUpload('requestCollateralDoc'),
+        readOptionalUpload('requestGuarantorId')
+      ]);
+      const result = await apiRequest('/api/customer/loan-requests', {
+        method: 'POST',
+        body: JSON.stringify({
+          full_name: document.getElementById('requestFullName').value.trim(),
+          amount: document.getElementById('requestAmount').value,
+          requested_amount: document.getElementById('requestAmount').value,
+          duration: form.term_months.value,
+          currency: form.currency.value,
+          term_months: form.term_months.value,
+          reason: form.reason.value.trim(),
+          purpose: form.reason.value.trim(),
+          notes: form.notes.value,
+          phone: document.getElementById('requestPhone').value,
+          phone_number: document.getElementById('requestPhone').value,
+          borrow_date: borrowDate,
+          repayment_date: repaymentDate,
+          id_card_number: document.getElementById('requestIdCardNumber').value.trim(),
+          id_card_doc: idCardDoc,
+          birth_certificate_doc: birthCertificateDoc,
+          collateral_type: document.getElementById('requestCollateralType').value.trim(),
+          collateral_doc: collateralDoc,
+          guarantor_name: document.getElementById('requestGuarantorName').value.trim(),
+          guarantor_phone: document.getElementById('requestGuarantorPhone').value.trim(),
+          guarantor_id_card_number: document.getElementById('requestGuarantorIdNumber').value.trim(),
+          guarantor_id_card_doc: guarantorIdDoc,
+          co_id: document.getElementById('requestCo').value || null,
+          assigned_co_id: document.getElementById('requestCo').value || null,
+          province: document.getElementById('requestProvince').value,
+          customer_province: document.getElementById('requestProvince').value,
+          address: document.getElementById('requestDistrict').value.trim(),
+          customer_district: document.getElementById('requestDistrict').value.trim()
+        })
+      });
+      loanRequests.unshift(result.data);
+      form.reset();
+      const requestFullName = document.getElementById('requestFullName');
+      requestFullName.value = profile.full_name || profile.name || '';
+      updateLoanTierNotice();
+      validateRequestDates();
+      renderCreditOfficers();
+      renderRequestTable();
+      toast(text('requestSuccess'), 'success');
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = text('submitRequest');
+    }
+  };
+
+  document.getElementById('paymentForm').onsubmit = async event => {
+    event.preventDefault();
+    const button = document.getElementById('submitPayment');
+    button.disabled = true;
+    button.textContent = text('loading');
+    try {
+      const loan = allLoans[Number(document.getElementById('loanSelect').value || 0)];
+      const proofImage = await readFileAsDataUrl(document.getElementById('paymentProof').files[0]);
+      await apiRequest('/api/customer/repay', {
+        method: 'POST',
+        body: JSON.stringify({
+          loan_id: loan.id,
+          amount: document.getElementById('paymentAmount').value,
+          payment_method: document.getElementById('paymentMethod').value,
+          transaction_ref: document.getElementById('paymentReference').value.trim(),
+          proof_image: proofImage
+        })
+      });
+      closeModal('paymentModal');
+      event.target.reset();
+      toast(text('paymentSuccess'), 'success');
+      await loadPortal();
+    } catch (error) {
+      toast(error.message, 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = text('submitPayment');
+    }
+  };
+}
+
+window.onLanguageChanged = () => {
+  applyText();
+  renderLoan();
+};
+
+initTheme();
+renderCustomerLayout(profile);
+mountPortalContent();
+mountGlobals();
+bindEvents();
+I18n.setLang(I18n.lang);
+applyText();
+const initialTab = {
+  '#repayment-schedule': 'schedule',
+  '#payment-receipts': 'receipts',
+  '#apply-loan': 'apply'
+}[window.location.hash] || 'overview';
+switchCustomerTab(initialTab);
+loadPortal();
+window.addEventListener('focus', refreshCustomerPayments);
+window.setInterval(refreshCustomerPayments, 30000);
