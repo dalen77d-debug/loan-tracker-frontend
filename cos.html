@@ -2,11 +2,14 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="assets/loan-tracker-logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="documentTitle" data-i18n="co_management">CO Management</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+  <link rel="stylesheet" href="css/co-management.css">
+  <link rel="stylesheet" href="css/borrower-profile.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,19 +21,19 @@
   <!-- Summary Bar -->
   <div class="kpi-grid" style="gap:1rem;margin-bottom:1.5rem;">
     <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
-      <div style="width:44px;height:44px;border-radius:12px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">💰</div>
+      <div style="width:44px;height:44px;border-radius:12px;background:#EFF6FF;color:#2563EB;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
       <div><div id="lblCard1" data-i18n="co_remaining_limit" style="font-size:.82rem;color:var(--text-muted,#64748b);">កញ្ចប់ទុននៅសល់របស់ខ្ញុំ</div><div id="statCard1" style="font-size:1.35rem;font-weight:700;">.00</div></div>
     </div>
     <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
-      <div style="width:44px;height:44px;border-radius:12px;background:#f59e0b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">⏳</div>
+      <div style="width:44px;height:44px;border-radius:12px;background:#FEF3C7;color:#D97706;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
       <div><div data-i18n="co_pending_loans" style="font-size:.82rem;color:var(--text-muted,#64748b);">កម្ចីរង់ចាំអនុម័ត</div><div id="statPendingLoans" style="font-size:1.5rem;font-weight:700;color:#d97706;">0</div></div>
     </div>
     <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
-      <div style="width:44px;height:44px;border-radius:12px;background:#8b5cf6;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">🏦</div>
+      <div style="width:44px;height:44px;border-radius:12px;background:#F5F3FF;color:#7C3AED;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
       <div><div data-i18n="co_capital_requests" style="font-size:.82rem;color:var(--text-muted,#64748b);">សំណើសុំទុន</div><div id="statPendingCap" style="font-size:1.5rem;font-weight:700;color:#7c3aed;">0</div></div>
     </div>
     <div class="card" style="padding:1.25rem;display:flex;align-items:center;gap:1rem;">
-      <div style="width:44px;height:44px;border-radius:12px;background:#16a34a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">💵</div>
+      <div style="width:44px;height:44px;border-radius:12px;background:#ECFDF5;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
       <div><div data-i18n="co_collections_pending" style="font-size:.82rem;color:var(--text-muted,#64748b);">ប្រាក់ប្រមូលរង់ចាំផ្ទៀងផ្ទាត់</div><div id="statPendingHandover" style="font-size:1.4rem;font-weight:700;color:#16a34a;">0</div></div>
     </div>
   </div>
@@ -39,8 +42,8 @@
   <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;">
     <h3 id="sectionHeaderTitle" data-i18n="co_overview_title" style="margin:0;font-size:1.05rem;">តារាងតាមដានទុន និងស្នាដៃមន្ត្រីឥណទាន (CO)</h3>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
-      <a href="borrowers.html" class="btn btn-secondary" data-i18n="co_manage_customers">👥 គ្រប់គ្រងអតិថិជនខ្ញុំ</a>
-      <a href="loans.html" class="btn btn-secondary" data-i18n="co_submit_loan">💳 ស្នើបញ្ចេញកម្ចីថ្មី</a>
+      <a href="borrowers.html" class="btn btn-secondary" data-i18n="co_manage_customers">គ្រប់គ្រងអតិថិជនខ្ញុំ</a>
+      <a href="loans.html" class="btn btn-secondary" data-i18n="co_submit_loan">ស្នើបញ្ចេញកម្ចីថ្មី</a>
       <button class="btn btn-primary" id="btnRequestCapital" data-i18n="co_request_capital_owner" onclick="openCapReqModal()">+ ស្នើសុំទុនពី Owner</button>
       <button class="btn btn-secondary" data-i18n="co_submit_collection" onclick="openHandoverModal()">+ បញ្ជូនប្រាក់ប្រមូលប្រចាំថ្ងៃ</button>
       <button class="btn btn-primary" id="btnAddCO" data-i18n="co_create_new" onclick="openCOModal()">+ បង្កើតគណនី CO ថ្មី</button>
@@ -231,6 +234,7 @@
 <script src="js/i18n.js"></script>
 <script src="js/api.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/borrower-profile.js"></script>
 <script src="js/cambodia-provinces.js"></script>
 <script src="js/cos.js"></script>
 </body>

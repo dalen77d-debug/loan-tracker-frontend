@@ -1,8 +1,88 @@
-﻿const isOwnerUser = () => ['owner', 'admin'].includes((Api.user || {}).role);
+const isOwnerUser = () => ['owner', 'admin'].includes((Api.user || {}).role);
 let loadedCOs = [];
 let loadedCapitalRequests = [];
 let loadedPendingLoans = [];
 let loadedHandovers = [];
+let coSearchTerm = '';
+let coProvince = '';
+let coPage = 1;
+const CO_PAGE_SIZE = 5;
+
+function prepareCOManagementUI() {
+  const grid = document.querySelector('.kpi-grid');
+  grid?.classList.add('co-kpi-grid');
+  grid?.querySelectorAll(':scope > .card').forEach((card, index) => {
+    card.classList.add('kpi-card', 'co-kpi-card');
+    card.style.setProperty('--kpi-accent', ['#2563EB', '#D97706', '#7C3AED', '#059669'][index] || '#4F46E5');
+    card.querySelector(':scope > div:first-child')?.classList.add('co-kpi-icon');
+  });
+  const dailyCollectionsLabel = document.getElementById('statPendingHandover')?.previousElementSibling;
+  if (dailyCollectionsLabel) {
+    dailyCollectionsLabel.dataset.i18n = 'daily_collections';
+    dailyCollectionsLabel.textContent = t('daily_collections');
+  }
+
+  const toolbar = document.querySelector('#sectionHeaderTitle')?.parentElement;
+  if (toolbar) {
+    toolbar.classList.add('co-toolbar-shell');
+    const actions = toolbar.querySelector(':scope > div');
+    actions?.classList.add('co-toolbar');
+    const count = document.createElement('span');
+    count.id = 'coCountBadge';
+    count.className = 'co-count-badge';
+    count.textContent = 'សរុប 0 នាក់';
+    toolbar.querySelector('#sectionHeaderTitle')?.after(count);
+
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.id = 'coSearch';
+    search.className = 'co-search';
+    search.placeholder = 'ស្វែងរកឈ្មោះ ឬកូដ CO...';
+    search.setAttribute('aria-label', 'ស្វែងរកឈ្មោះ ឬកូដ CO');
+    const province = document.createElement('select');
+    province.id = 'coProvinceFilter';
+    province.className = 'co-province-filter';
+    province.setAttribute('aria-label', 'ត្រងតាមខេត្ត');
+    province.innerHTML = '<option value="">គ្រប់ខេត្ត • All Provinces</option>';
+    actions?.prepend(province, search);
+    search.addEventListener('input', () => { coSearchTerm = search.value.trim().toLocaleLowerCase(); coPage = 1; renderCOData(); });
+    province.addEventListener('change', () => { coProvince = province.value; coPage = 1; renderCOData(); });
+
+    const createButton = document.getElementById('btnAddCO');
+    createButton?.classList.add('co-primary-action');
+    document.getElementById('btnRequestCapital')?.remove();
+  }
+
+  const tableCard = document.getElementById('coTableBody')?.closest('.card');
+  if (tableCard) {
+    tableCard.classList.add('co-table-card');
+    const table = tableCard.querySelector('table');
+    table?.classList.add('co-performance-table');
+    const wrap = document.createElement('div');
+    wrap.className = 'co-table-wrap';
+    table?.before(wrap);
+    if (table) wrap.appendChild(table);
+    const mobileList = document.createElement('div');
+    mobileList.id = 'coMobileCardList';
+    mobileList.className = 'co-mobile-card-list';
+    wrap.before(mobileList);
+    const footer = document.createElement('footer');
+    footer.className = 'co-pagination';
+    footer.innerHTML = '<span id="coPaginationSummary"></span><nav id="coPaginationControls" aria-label="CO table pages"></nav>';
+    tableCard.appendChild(footer);
+  }
+
+  document.getElementById('coPaginationControls')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-co-page]');
+    if (!button) return;
+    coPage = Number(button.dataset.coPage) || 1;
+    renderCOData();
+  });
+}
+
+function coInitials(name) {
+  return String(name || 'CO').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase();
+}
 
 function openCOModal() { document.getElementById('coModal').style.display = 'flex'; }
 function openEditCOModal(id) {
@@ -62,7 +142,7 @@ function localizedCOValue(value) {
   return raw;
 }
 
-function renderCOData() {
+function renderCODataBase() {
   if (!document.getElementById('coTableBody')) return;
   const cos = loadedCOs;
   const capReqs = loadedCapitalRequests;
@@ -83,7 +163,7 @@ function renderCOData() {
 
   document.getElementById('statPendingLoans').textContent = pending.length;
   document.getElementById('statPendingCap').textContent = capReqs.filter(r => r.status === 'pending').length;
-  document.getElementById('statPendingHandover').textContent = handovers.filter(h => h.status === 'pending').length;
+  document.getElementById('statPendingHandover').textContent = handovers.length;
 
   const coBody = document.getElementById('coTableBody');
   const coTableCard = coBody.closest('.card');
@@ -94,7 +174,7 @@ function renderCOData() {
     coBody.innerHTML = cos.length ? cos.map(c => `
       <tr style="border-bottom:1px solid var(--border,#e2e8f0);">
         <td style="padding:.85rem;"><strong>${esc(c.full_name)}</strong><div style="font-size:.8rem;color:var(--text-muted);">${esc(c.phone_number || c.email || '')}</div></td>
-        <td style="padding:.85rem;"><span style="display:inline-block;padding:.25rem .5rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:.8rem;">📍 ${esc(localizedCOValue(c.province))} • ${esc(localizedCOValue(c.district))}</span><div style="font-size:.8rem;color:var(--text-muted);margin-top:.25rem;">${esc(c.zone_area || '')}</div></td>
+        <td style="padding:.85rem;"><span style="display:inline-flex;align-items:center;gap:5px;padding:.25rem .6rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:var(--fs-meta,.8125rem);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(localizedCOValue(c.province))} • ${esc(localizedCOValue(c.district))}</span><div style="font-size:var(--fs-meta,.8125rem);color:var(--text-muted);margin-top:.25rem;">${esc(c.zone_area || '')}</div></td>
         <td style="padding:.85rem;">$${Number(c.capital_limit_usd || 0).toLocaleString()}<div style="font-size:.8rem;color:var(--text-muted);">៛${Number(c.capital_limit_khr || 0).toLocaleString()}</div></td>
         <td style="padding:.85rem;">${Number(c.total_borrowers || 0)}${I18n.lang === 'km' ? ` ${t('people')}` : ''}</td>
         <td style="padding:.85rem;"><span style="color:#2563eb;font-weight:600;">${Number(c.active_loans || 0)} ${t('co_active')}</span> / <span style="color:#dc2626;font-weight:600;">${Number(c.overdue_loans || 0)} ${t('co_overdue')}</span></td>
@@ -165,6 +245,107 @@ function renderCOData() {
   `).join('') : `<tr><td colspan="7" style="padding:1rem;text-align:center;color:var(--text-muted);">${t('co_no_handovers')}</td></tr>`;
 }
 
+function renderCOData() {
+  renderCODataBase();
+  if (!isOwnerUser()) return;
+
+  const provinceSelect = document.getElementById('coProvinceFilter');
+  if (provinceSelect) {
+    const selected = coProvince;
+    const provinces = [...new Set(loadedCOs.map(co => String(co.province || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    provinceSelect.innerHTML = '<option value="">គ្រប់ខេត្ត • All Provinces</option>' + provinces.map(value => `<option value="${esc(value)}">${esc(localizedCOValue(value))}</option>`).join('');
+    provinceSelect.value = provinces.includes(selected) ? selected : '';
+    coProvince = provinceSelect.value;
+  }
+
+  const normalizedProvince = value => String(value || '').trim().toLocaleLowerCase();
+  const filtered = loadedCOs.filter(co => {
+    const haystack = [co.full_name, co.employee_id, co.username, co.phone, co.phone_number, co.email].join(' ').toLocaleLowerCase();
+    return (!coSearchTerm || haystack.includes(coSearchTerm)) && (!coProvince || normalizedProvince(co.province) === normalizedProvince(coProvince));
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / CO_PAGE_SIZE));
+  coPage = Math.min(coPage, pageCount);
+  const first = (coPage - 1) * CO_PAGE_SIZE;
+  const pageItems = filtered.slice(first, first + CO_PAGE_SIZE);
+  const countBadge = document.getElementById('coCountBadge');
+  if (countBadge) countBadge.textContent = `សរុប ${filtered.length} នាក់`;
+
+  const tbody = document.getElementById('coTableBody');
+  if (tbody) tbody.innerHTML = pageItems.length ? pageItems.map(co => {
+    const code = co.employee_id || co.username || 'CO';
+    const province = localizedCOValue(co.province);
+    const contactDetails = [co.email || co.username, co.phone || co.phone_number].filter(Boolean).join(' · ');
+    const locationDetails = [localizedCOValue(co.district), co.zone_area].filter(value => value && value !== '-').join(' · ');
+    return `<tr>
+      <td data-label="ឈ្មោះ"><div class="co-name-cell"><span class="co-avatar" aria-hidden="true">${esc(coInitials(co.full_name))}</span><span class="co-name-copy"><strong title="${esc(co.full_name || '')}">${esc(co.full_name || '-')} <span class="co-name-code">(${esc(code)})</span></strong><small class="co-meta">${esc(contactDetails || code)}</small></span></div></td>
+      <td data-label="ខេត្ត"><span class="co-location"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.75" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span title="${esc(province)}">${esc(province)}</span></span>${locationDetails ? `<small class="co-location-detail">${esc(locationDetails)}</small>` : ''}</td>
+      <td data-label="ទុនកំណត់"><span class="co-usd">$${Number(co.capital_limit_usd || 0).toLocaleString()}</span><small class="co-khr">៛${Number(co.capital_limit_khr || 0).toLocaleString()}</small></td>
+      <td data-label="អតិថិជន">${Number(co.total_borrowers || 0).toLocaleString()}</td>
+      <td data-label="ប្រាក់កម្ចី"><span class="co-loan-active">${Number(co.active_loans || 0)} ${esc(t('co_active'))}</span> / <span class="co-loan-late">${Number(co.overdue_loans || 0)} ${esc(t('co_overdue'))}</span></td>
+      <td data-label="ទុនសកម្ម"><span class="co-usd">$${Number(co.active_principal_usd || 0).toLocaleString()}</span><small class="co-khr">៛${Number(co.active_principal_khr || 0).toLocaleString()}</small></td>
+      <td data-label="ស្ថានភាព"><span class="co-status ${co.is_active ? 'active' : 'inactive'}"><i aria-hidden="true"></i>${co.is_active ? esc(t('co_active')) : esc(t('co_disabled'))}</span></td>
+      <td data-label="សកម្មភាព"><div class="co-actions"><button class="co-row-button" type="button" onclick="openEditCOModal('${esc(co.id)}')">${esc(t('edit'))}</button><button class="co-row-button ${co.is_active ? 'is-disable' : 'is-enable'}" type="button" onclick="toggleCOStatus('${esc(co.id)}', ${!co.is_active})">${co.is_active ? esc(t('co_disable')) : esc(t('co_enable'))}</button></div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" class="co-empty-state">${esc(t('co_no_records'))}</td></tr>`;
+
+  const mobileList = document.getElementById('coMobileCardList');
+  if (mobileList) mobileList.innerHTML = pageItems.length ? pageItems.map(co => {
+    const employeeCode = co.employee_id || co.username || 'CO';
+    const accountCode = co.username || employeeCode;
+    const email = co.email || co.username || '-';
+    const phone = co.phone || co.phone_number || '-';
+    const capitalUsd = Number(co.capital_limit_usd || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const capitalKhr = Number(co.capital_limit_khr || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return `<article class="co-mobile-card">
+      <header class="co-mobile-card-header">
+        <div class="co-mobile-card-identity">
+          <span class="co-mobile-avatar" aria-hidden="true">${esc(coInitials(co.full_name))}</span>
+          <span class="co-mobile-card-copy">
+            <strong>${esc(co.full_name || '-')} (${esc(employeeCode)})</strong>
+            <small>${esc(accountCode)}</small>
+          </span>
+        </div>
+        <span class="co-mobile-status ${co.is_active ? 'active' : 'inactive'}"><i aria-hidden="true"></i>${co.is_active ? esc(t('co_active')) : esc(t('co_disabled'))}</span>
+      </header>
+      <div class="co-mobile-card-details">
+        <div class="co-mobile-detail"><span>អ៊ីមែល</span><strong>${esc(email)}</strong></div>
+        <div class="co-mobile-detail"><span>ទូរស័ព្ទ</span><strong>${esc(phone)}</strong></div>
+        <div class="co-mobile-detail co-mobile-capital"><span>ផែនកំណត់ទុន</span><strong><span>$${capitalUsd} USD</span><small>៛${capitalKhr} KHR</small></strong></div>
+      </div>
+      <div class="co-mobile-card-actions">
+        <button class="co-mobile-action edit" type="button" onclick="openEditCOModal('${esc(co.id)}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>${esc(t('edit'))}</button>
+        <button class="co-mobile-action ${co.is_active ? 'disable' : 'enable'}" type="button" onclick="toggleCOStatus('${esc(co.id)}', ${!co.is_active})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>${co.is_active ? esc(t('co_disable')) : esc(t('co_enable'))}</button>
+      </div>
+    </article>`;
+  }).join('') : `<div class="co-mobile-empty">${esc(t('co_no_records'))}</div>`;
+
+  const summary = document.getElementById('coPaginationSummary');
+  if (summary) summary.textContent = `បង្ហាញ ${filtered.length ? first + 1 : 0}-${Math.min(first + CO_PAGE_SIZE, filtered.length)} នៃ ${filtered.length} មន្ត្រី CO`;
+  const controls = document.getElementById('coPaginationControls');
+  if (controls) {
+    let pages;
+    if (pageCount <= 5) {
+      pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+    } else if (coPage <= 2) {
+      pages = [1, 2, 3, 'ellipsis', pageCount];
+    } else if (coPage >= pageCount - 1) {
+      pages = [1, 'ellipsis', pageCount - 2, pageCount - 1, pageCount];
+    } else {
+      const firstWindowPage = Math.max(2, coPage - 1);
+      const lastWindowPage = Math.min(pageCount - 1, coPage + 1);
+      pages = [1];
+      if (firstWindowPage > 2) pages.push('ellipsis');
+      for (let page = firstWindowPage; page <= lastWindowPage; page += 1) pages.push(page);
+      if (lastWindowPage < pageCount - 1) pages.push('ellipsis');
+      pages.push(pageCount);
+    }
+
+    controls.innerHTML = `<button type="button" data-co-page="${Math.max(1, coPage - 1)}" aria-label="Previous page" ${coPage === 1 ? 'disabled' : ''}>‹</button>${pages.map(page => page === 'ellipsis'
+      ? '<span class="co-page-ellipsis">…</span>'
+      : `<button type="button" data-co-page="${page}" class="${page === coPage ? 'is-current' : ''}" aria-current="${page === coPage ? 'page' : 'false'}">${page}</button>`).join('')}<button type="button" data-co-page="${Math.min(pageCount, coPage + 1)}" aria-label="Next page" ${coPage === pageCount ? 'disabled' : ''}>›</button>`;
+  }
+}
+
 function onLanguageChanged() {
   I18n.apply();
   const titleKey = isOwnerUser() ? 'co_management' : 'co_workspace';
@@ -225,6 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const content = document.getElementById('pageContent');
   const tpl = document.getElementById('cosPageTemplate');
   if (content && tpl) content.appendChild(tpl.content.cloneNode(true));
+  prepareCOManagementUI();
 
   if (!isOwnerUser()) {
     const btnAdd = document.getElementById('btnAddCO');

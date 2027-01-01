@@ -2,6 +2,7 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="assets/loan-tracker-logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="app_name">Loan Tracker</title>
   <link rel="stylesheet" href="css/loan-modal-upgrade.css">
@@ -12,13 +13,20 @@
 <body>
   <script>
     // Check auth and redirect
-    const token = localStorage.getItem('lt_token');
+    const token = localStorage.getItem('loan_tracker_token') || localStorage.getItem('lt_token')
+      || sessionStorage.getItem('loan_tracker_token') || sessionStorage.getItem('lt_token');
     if (token) {
       let user = {};
-      try { user = JSON.parse(localStorage.getItem('lt_user') || localStorage.getItem('user') || '{}'); } catch (_) {}
-      location.href = String(user.role || '').toLowerCase() === 'accountant'
+      try {
+        user = JSON.parse(localStorage.getItem('lt_user') || localStorage.getItem('user')
+          || sessionStorage.getItem('lt_user') || sessionStorage.getItem('user') || '{}');
+      } catch (_) {}
+      const role = String(user.role || '').toLowerCase();
+      location.href = role === 'accountant'
         ? 'accountant-dashboard.html'
-        : 'dashboard.html';
+        : ['co', 'staff', 'credit_officer'].includes(role)
+          ? 'co-dashboard.html'
+          : 'dashboard.html';
     } else {
       location.href = 'login.html';
     }

@@ -3,7 +3,8 @@ let borrowersPage = 1, borrowersLimit = 20;
 let borrowersSearch = '', borrowersSortBy = 'created_at', borrowersSortOrder = 'desc';
 let borrowerCoOptionsPromise = Promise.resolve();
 
-const isOwnerUser = () => ['owner', 'admin'].includes((Api.user || {}).role);
+const isOwnerUser = () => ['owner', 'admin'].includes(String((Api.user || {}).role || '').toLowerCase());
+const canEditBorrowers = () => ['owner', 'admin', 'co', 'staff', 'credit_officer'].includes(String((Api.user || {}).role || '').toLowerCase());
 
 async function loadBorrowerCoOptions() {
   const select = document.getElementById('bCoId');
@@ -51,10 +52,19 @@ function buildBorrowersLayout() {
           <button class="btn" onclick="saveBorrower()">${t('save')}</button>
         </div>
       </div>
-    </div>`;
+    </div>
+
+  `;
 
   document.getElementById('bSearch').oninput = debounce(() => { borrowersSearch = document.getElementById('bSearch').value; borrowersPage = 1; loadBorrowers(); }, 300);
   document.getElementById('bSort').onchange = () => { const [f, o] = document.getElementById('bSort').value.split('_'); borrowersSortBy = f; borrowersSortOrder = o; borrowersPage = 1; loadBorrowers(); };
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('.borrower-history-trigger');
+    if (trigger) {
+      const id = trigger.dataset.borrowerId;
+      window.openBorrowerProfile(id);
+    }
+  });
   if (isOwnerUser()) {
     borrowerCoOptionsPromise = loadBorrowerCoOptions().catch(error => {
       toast(error.message, 'error');
@@ -72,14 +82,14 @@ async function loadBorrowers() {
     if (!rows.length) { if (body) body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon('users')}<h4>${t('no_data')}</h4></div></td></tr>`; }
     else if (body) body.innerHTML = rows.map(r => `
       <tr>
-        <td><span class="cell-name">${esc(r.full_name)}</span></td>
-        <td>${esc(r.phone_number)}</td>
-        <td>${esc(r.email || '-')}</td>
-        <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.address || '-')}</td>
-        <td>${esc(r.national_id || '-')}</td>
-        <td>${fmtDate(r.created_at)}</td>
-        <td><div class="row-actions">
-          <button class="action-btn" onclick="openBorrowerModal('${esc(r.id)}')" title="${t('edit')}">${icon('edit')}</button>
+        <td data-label="ឈ្មោះ"><button class="cell-name borrower-history-trigger" type="button" data-borrower-id="${esc(r.id)}">${esc(r.full_name)}</button></td>
+        <td data-label="ទូរស័ព្ទ">${esc(r.phone_number)}</td>
+        <td data-label="អ៊ីមែល">${esc(r.email || '-')}</td>
+        <td data-label="អាសយដ្ឋាន" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.address || '-')}</td>
+        <td data-label="អត្តសញ្ញាណ">${esc(r.national_id || '-')}</td>
+        <td data-label="កាលបរិច្ឆេទ">${fmtDate(r.created_at)}</td>
+        <td data-label="សកម្មភាព"><div class="row-actions">
+          ${canEditBorrowers() ? `<button class="action-btn" onclick="openBorrowerModal('${esc(r.id)}')" title="${t('edit')}">${icon('edit')}</button>` : ''}
           ${isOwnerUser() ? `<button class="action-btn danger" onclick="deleteBorrower('${esc(r.id)}', '${esc(r.full_name)}')" title="${t('delete')}">${icon('trash')}</button>` : ''}
         </div></td>
       </tr>`).join('');
