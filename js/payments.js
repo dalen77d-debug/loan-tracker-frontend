@@ -1,6 +1,7 @@
 /* Payments page */
 let payPage = 1, payLimit = 20;
 let paySearch = '', payLoan = new URLSearchParams(location.search).get('loan_id') || '', payMethod = '', payFrom = '', payTo = '';
+let payTargetPaymentId = new URLSearchParams(location.search).get('payment_id') || '';
 let paymentById = new Map();
 
 function buildPaymentsLayout() {
@@ -37,7 +38,7 @@ async function loadPayments() {
     paymentById = new Map(rows.map(row => [String(row.id), row]));
     if (!rows.length) { body.innerHTML = `<tr><td colspan="9"><div class="empty-state">${icon('card')}<h4>${t('no_data')}</h4></div></td></tr>`; }
     else body.innerHTML = rows.map(r => `
-      <tr>
+      <tr${String(r.id) === String(payTargetPaymentId) ? ' class="notification-target-highlight"' : ''} data-payment-id="${esc(r.id)}">
         <td><span class="cell-name">${esc(r.receipt_number || r.payment_id)}</span></td>
         <td>${esc(r.loan_number)}</td>
         <td>${esc(r.customer_name || r.borrower_name)}</td>
@@ -48,6 +49,14 @@ async function loadPayments() {
         <td>${paymentStatusBadge(r.status)}</td>
         <td><div class="row-actions">${paymentActions(r)}</div></td>
       </tr>`).join('');
+    if (payTargetPaymentId) {
+      const targetRow = body.querySelector(`[data-payment-id="${payTargetPaymentId}"]`);
+      if (targetRow) {
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        viewPaymentProof(payTargetPaymentId);
+        payTargetPaymentId = '';
+      }
+    }
     renderPagination('pPagination', res.pagination, loadPayments);
   } catch (e) {
     body.innerHTML = `<tr><td colspan="9"><div class="empty-state">${icon('alert')}<h4>${esc(e.message)}</h4></div></td></tr>`;

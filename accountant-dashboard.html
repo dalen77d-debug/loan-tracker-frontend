@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="accountant_dashboard">Accountant Dashboard</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
 <style>.YOUR_NAVBAR_CLASS { display: none !important; }</style>
@@ -48,8 +45,10 @@
   }
   /* 2. Cleaner Hero Welcome Banner */
   .hero-banner, .welcome-banner {
+    min-height: 120px !important;
+    border: 1px solid rgba(56, 189, 248, 0.16) !important;
     border-radius: 18px !important;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 12px 30px rgba(8, 13, 25, 0.22) !important;
     overflow: hidden !important;
   }
   /* 3. Crisp Filter Bar Pills & Action Button */
@@ -68,6 +67,9 @@
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
   }
 </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="km">
   <div id="appShell" class="app-shell"></div>

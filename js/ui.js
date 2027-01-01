@@ -3,10 +3,12 @@ const ICONS = {
   wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
   dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
   mapPin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
   money: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>',
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
   chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-4 4 3 5-6"/></svg>',
+  calculator: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
   logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
   sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
@@ -19,6 +21,7 @@ const ICONS = {
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  doubleCheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-7 7-3-3"/><path d="m22 10-7 7-3-3"/><path d="m2 12 4 4 6-6"/></svg>',
   alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
   info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
@@ -190,8 +193,8 @@ function renderLayout(activePage) {
   const roleName = t(user.role || 'staff');
   const navItem = (href, ic, key, badgeId) =>
     `<a class="nav-link ${activePage === key ? 'active' : ''}" href="${href}">${icon(ic)}<span data-i18n="${key}">${t(key)}</span>${badgeId ? `<span class="badge" id="${badgeId}" style="display:none"></span>` : ''}</a>`;
-  const accountantTabItem = (section, ic, key) =>
-    `<button class="nav-link${section === 'dashboard' ? ' active' : ''}" type="button" data-accountant-sidebar-section="${section}" onclick="switchAccountantSection('${section}')">${icon(ic)}<span data-i18n="${key}">${t(key)}</span></button>`;
+  const accountantTabItem = (section, ic, key, badgeId) =>
+    `<button class="nav-link${section === 'dashboard' ? ' active' : ''}" type="button" data-accountant-sidebar-section="${section}" onclick="switchAccountantSection('${section}')">${icon(ic)}<span data-i18n="${key}">${t(key)}</span>${badgeId ? `<span class="badge" id="${badgeId}" style="display:none"></span>` : ''}</button>`;
   const profileNavItem = isAccountant
     ? `<button class="nav-link" type="button" onclick="openAccountantProfile()">${icon('users')}<span data-i18n="my_profile">${t('my_profile')}</span></button>`
     : '';
@@ -224,6 +227,7 @@ function renderLayout(activePage) {
         ${isAccountant ? accountantTabItem('co_management', 'users', 'co_management') : ''}
         ${isAccountant ? accountantTabItem('borrowers', 'users', 'borrowers') : ''}
         ${isAccountant ? accountantTabItem('loan_requests', 'card', 'customer_requests') : ''}
+        ${isAccountant ? accountantTabItem('payoff_requests', 'calculator', 'payoff_requests', 'accountantPayoffBadge') : ''}
         ${isAccountant || isOwnerOrAdmin ? '' : navItem('borrowers.html', 'users', 'borrowers')}
         ${isAccountant || isOwnerOrAdmin ? '' : navItem('loans.html', 'money', 'loans')}
         ${!isAccountant && !isOwnerOrAdmin && ['co','staff'].includes(user.role) ? navItem('loans.html#requests', 'card', 'customer_requests', 'navLoanRequestsBadge') : ''}
@@ -239,11 +243,12 @@ function renderLayout(activePage) {
         ${isAccountant ? accountantTabItem('reports', 'chart', 'accountant_reports') : ''}
         ${isAccountant ? '' : navItem('reports.html', 'chart', 'reports')}
         <div class="nav-section" data-i18n="menu_system">${t('menu_system')}</div>
+        ${isOwnerOrAdmin ? navItem('staff-activity.html', 'activity', 'staff_activity') : ''}
         ${profileNavItem}
         ${isAccountant ? '' : navItem('settings.html', 'gear', 'settings')}
       </nav>
       <div class="side-footer">
-        <div class="sidebar-promo"><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
+        <div class="sidebar-promo"><div class="sidebar-promo-moon">&#x1F319;</div><div class="sidebar-promo-tree">&#x1F384;</div><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
         <button class="sidebar-logout" type="button" id="logoutBtn">${icon('logout')}<span data-i18n="logout">${t('logout')}</span></button>
       </div>
     </aside>
@@ -251,8 +256,7 @@ function renderLayout(activePage) {
       <header class="topbar">
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
         <div class="page-title" id="pageTitle"></div>
-        ${['co', 'staff'].includes(user.role) ? `<span class="badge" style="background:#dbeafe;color:#1d4ed8;padding:.35rem .65rem;border-radius:999px;font-size:.75rem;font-weight:700;">${t('co_portfolio_only')}</span>` : ''}
-        <label class="topbar-search">${icon('search')}<input id="globalSearch" type="search" name="dashboard-search" autocomplete="off" data-i18n-ph="global_search" placeholder="${esc(t('global_search'))}" aria-label="${esc(t('global_search'))}"></label>
+        ${['co', 'staff'].includes(user.role) ? `<span class="badge" data-i18n="co_portfolio_only" style="background:#dbeafe;color:#1d4ed8;padding:.35rem .65rem;border-radius:999px;font-size:.75rem;font-weight:700;">${t('co_portfolio_only')}</span>` : ''}
         <div class="topbar-spacer"></div>
         <div class="notification-menu">
           <button class="icon-btn notification-button" type="button" id="notificationBtn" aria-label="${esc(t('notifications'))}" title="${esc(t('notifications'))}" aria-expanded="false" aria-controls="appNotificationDropdown">
@@ -261,7 +265,7 @@ function renderLayout(activePage) {
           <section class="app-notification-dropdown" id="appNotificationDropdown" aria-label="${esc(t('notifications'))}" hidden>
             <div class="app-notification-heading">
               <strong>${esc(t('notifications'))}</strong>
-              <button type="button" id="markAllNotificationsRead" hidden>${esc(t('notifications_mark_all'))}</button>
+              <button type="button" id="markAllNotificationsRead" hidden>${icon('doubleCheck')}${esc(t('notifications_mark_all'))}</button>
             </div>
             <div class="app-notification-list" id="appNotificationList"></div>
           </section>
@@ -307,6 +311,44 @@ function renderLayout(activePage) {
   startAppNotificationPolling();
 }
 
+function makeTablesResponsive(root = document) {
+  const tables = root.matches && root.matches('table')
+    ? [root]
+    : Array.from(root.querySelectorAll('table'));
+
+  tables.forEach(table => {
+    if (table.closest('.table-responsive')) return;
+    const existingWrapper = table.closest('.table-wrap');
+    if (existingWrapper) {
+      existingWrapper.classList.add('table-responsive');
+      return;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'table-responsive';
+    table.parentNode.insertBefore(wrapper, table);
+    wrapper.appendChild(table);
+  });
+}
+
+function observeResponsiveTables() {
+  makeTablesResponsive(document.body);
+  const observer = new MutationObserver(records => {
+    records.forEach(record => {
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === Node.ELEMENT_NODE) makeTablesResponsive(node);
+      });
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', observeResponsiveTables, { once: true });
+} else {
+  observeResponsiveTables();
+}
+
 function renderCustomerLayout(user) {
   const shell = document.getElementById('appShell');
   if (!shell) return;
@@ -337,11 +379,12 @@ function renderCustomerLayout(user) {
         <div class="nav-section" data-i18n="menu_main">${t('menu_main')}</div>
         <a class="nav-link active" href="#overview" data-customer-tab="overview">${icon('dashboard')}<span data-i18n="customer_overview">${t('customer_overview')}</span></a>
         <a class="nav-link" href="#repayment-schedule" data-customer-tab="schedule">${icon('calendar')}<span data-i18n="repayment_schedule">${t('repayment_schedule')}</span></a>
+        <a class="nav-link" href="#payoff-calculator" data-customer-tab="calculator">${icon('calculator')}<span data-i18n="payoff_calculator">${t('payoff_calculator')}</span></a>
         <a class="nav-link" href="#payment-receipts" data-customer-tab="receipts">${icon('card')}<span data-i18n="payment_receipts">${t('payment_receipts')}</span></a>
         <a class="nav-link" href="#apply-loan" data-customer-tab="apply">${icon('plus')}<span data-i18n="apply_loan">${t('apply_loan')}</span></a>
       </nav>
       <div class="side-footer">
-        <div class="sidebar-promo"><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
+        <div class="sidebar-promo"><div class="sidebar-promo-moon">&#x1F319;</div><div class="sidebar-promo-tree">&#x1F384;</div><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
         <button class="sidebar-logout" type="button" id="logoutBtn">${icon('logout')}<span data-i18n="logout">${t('logout')}</span></button>
       </div>
     </aside>
@@ -349,7 +392,6 @@ function renderCustomerLayout(user) {
       <header class="topbar">
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
         <div class="page-title" id="pageTitle">${t('customer_overview')}</div>
-        <label class="topbar-search">${icon('search')}<input id="globalSearch" type="search" name="dashboard-search" autocomplete="off" data-i18n-ph="global_search" placeholder="${esc(t('global_search'))}" aria-label="${esc(t('global_search'))}"></label>
         <div class="topbar-spacer"></div>
         <div class="customer-notification-menu">
           <button class="icon-btn notification-button" type="button" id="notificationBtn" aria-label="${esc(t('notifications'))}" title="${esc(t('notifications'))}" aria-expanded="false" aria-controls="customerNotificationDropdown">
@@ -443,17 +485,17 @@ function notificationTimeAgo(value) {
   if (Number.isNaN(date.getTime())) return '';
   const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
   const khmer = I18n.lang === 'km';
-  if (seconds < 60) return khmer ? '???????' : 'just now';
+  if (seconds < 60) return khmer ? 'ថ្មីៗនេះ' : 'just now';
   if (seconds < 3600) {
     const minutes = Math.floor(seconds / 60);
-    return khmer ? `${minutes} ???????` : `${minutes} mins ago`;
+    return khmer ? `${minutes} នាទីមុន` : `${minutes} mins ago`;
   }
   if (seconds < 86400) {
     const hours = Math.floor(seconds / 3600);
-    return khmer ? `${hours} ???????` : `${hours} hrs ago`;
+    return khmer ? `${hours} ម៉ោងមុន` : `${hours} hrs ago`;
   }
   const days = Math.floor(seconds / 86400);
-  return khmer ? `${days} ???????` : `${days} days ago`;
+  return khmer ? `${days} ថ្ងៃមុន` : `${days} days ago`;
 }
 
 function notificationCategoryIcon(category) {
@@ -463,22 +505,33 @@ function notificationCategoryIcon(category) {
   return icon('money');
 }
 
+function notificationTone(item, title, message) {
+  const identity = `${item.type || item.entity_type || item.category || ''} ${title || ''} ${message || ''}`.toLowerCase();
+  if (/reject|overdue|past.due/.test(identity)) return 'category-rose';
+  if (/payoff|interest.only/.test(identity)) return 'category-amber';
+  if (/approv|disburs|paid|confirm/.test(identity)) return 'category-green';
+  return 'category-blue';
+}
+
 function renderAppNotifications() {
   const list = document.getElementById('appNotificationList');
   const markAllButton = document.getElementById('markAllNotificationsRead');
   if (!list || !markAllButton) return;
+  const heading = document.querySelector('.app-notification-heading strong');
+  if (heading) heading.textContent = `${t('notifications')} (${appUnreadNotificationCount})`;
   markAllButton.hidden = appUnreadNotificationCount === 0;
   list.innerHTML = appNotifications.length
     ? appNotifications.map(item => {
       const title = I18n.lang === 'km' ? item.title_km : item.title_en;
       const message = I18n.lang === 'km' ? item.message_km : item.message_en;
-      return `<button type="button" class="app-notification-item${item.is_read ? '' : ' unread'}" data-open-app-notification="${esc(item.id)}">
-        <span class="app-notification-icon">${notificationCategoryIcon(item.category)}</span>
+      return `<button type="button" class="app-notification-item${item.is_read ? '' : ' unread'}" data-open-app-notification="${esc(item.id)}" ${item.opening ? 'disabled' : ''}>
+        <span class="app-notification-icon ${notificationTone(item, title, message)}">${notificationCategoryIcon(item.category)}</span>
         <span class="app-notification-copy">
           <strong>${esc(title)}</strong>
           <span>${esc(message)}</span>
           <time datetime="${esc(item.created_at)}">${esc(notificationTimeAgo(item.created_at))}</time>
         </span>
+        ${item.is_read ? '' : '<span class="app-notification-unread-dot" aria-label="Unread"></span>'}
       </button>`;
     }).join('')
     : `<p class="app-notification-empty">${esc(t('notifications_empty'))}</p>`;
@@ -521,26 +574,41 @@ async function openAppNotification(id, button) {
   const notification = appNotifications.find(item => item.id === id);
   if (!notification) return;
   button.disabled = true;
+  notification.opening = true;
+  const wasUnread = !notification.is_read;
+  notification.is_read = true;
+  if (wasUnread) appUnreadNotificationCount = Math.max(0, appUnreadNotificationCount - 1);
+  updateAppNotificationBadge();
+  renderAppNotifications();
   try {
     await Api.request(`/api/notifications/${encodeURIComponent(id)}/read`, { method: 'PATCH' });
-    const wasUnread = !notification.is_read;
-    notification.is_read = true;
-    if (wasUnread) appUnreadNotificationCount = Math.max(0, appUnreadNotificationCount - 1);
-    const badge = document.getElementById('headerNotificationBadge');
-    if (badge) {
-      badge.textContent = appUnreadNotificationCount > 9 ? '9+' : String(appUnreadNotificationCount);
-      badge.hidden = appUnreadNotificationCount === 0;
-    }
+    const dropdown = document.getElementById('appNotificationDropdown');
+    const toggle = document.getElementById('notificationBtn');
+    if (dropdown) dropdown.hidden = true;
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
     if (notification.target_path
       && !notification.target_path.startsWith('//')
       && !/^[a-z][a-z\d+.-]*:/i.test(notification.target_path)) {
       location.href = notification.target_path;
+      return;
     }
+    notification.opening = false;
     renderAppNotifications();
   } catch (error) {
-    button.disabled = false;
+    notification.opening = false;
+    notification.is_read = !wasUnread;
+    if (wasUnread) appUnreadNotificationCount += 1;
+    updateAppNotificationBadge();
+    renderAppNotifications();
     toast(error.message, 'error');
   }
+}
+
+function updateAppNotificationBadge() {
+  const badge = document.getElementById('headerNotificationBadge');
+  if (!badge) return;
+  badge.textContent = appUnreadNotificationCount > 9 ? '9+' : String(appUnreadNotificationCount);
+  badge.hidden = appUnreadNotificationCount === 0;
 }
 
 async function markAllAppNotificationsRead() {
@@ -591,7 +659,7 @@ async function loadNavBadge() {
     try {
       const requests = await Api.get('/api/loan-requests');
       const list = requests.data || requests.requests || (Array.isArray(requests) ? requests : []);
-      const pending = list.filter(request => ['pending', 'pending_co_review'].includes(request.status)).length;
+      const pending = list.filter(request => ['pending', 'pending_co'].includes(request.status)).length;
       const requestBadge = document.getElementById('navLoanRequestsBadge');
       if (requestBadge) {
         requestBadge.textContent = pending;

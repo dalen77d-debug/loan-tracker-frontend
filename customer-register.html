@@ -1,83 +1,684 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#041536">
-  <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
-  <title>Customer Registration | Loan Tracker</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1D42" />
+  <link rel="icon" type="image/svg+xml" href="./assets/loan-tracker-logo.svg" />
+  <title>Customer Sign Up — Loan Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{min-height:100vh;font-family:'Plus Jakarta Sans','Kantumruy Pro',sans-serif;background:#041536 url('./assets/login-bg.jpg') center/cover fixed;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
-    body::before{content:'';position:fixed;inset:0;background:linear-gradient(105deg,rgba(3,19,52,.88),rgba(4,26,68,.46) 70%,rgba(4,26,68,.18));z-index:0}
-    .card{position:relative;z-index:1;width:min(440px,100%);padding:34px;background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-radius:24px;color:#0f172a;box-shadow:0 24px 60px rgba(2,12,36,.48)}
-    .logo{width:66px;height:66px;margin:0 auto 14px}
-    .logo svg{width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(56,189,248,.4))}
-    h1{text-align:center;font-size:1.55rem;margin-bottom:4px}
-    .sub{text-align:center;color:#64748b;font-size:.88rem;margin-bottom:18px}
-    .field{margin-bottom:12px}
-    .field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;color:#334155}
-    .field input{width:100%;height:46px;border:1.5px solid #e2e8f0;border-radius:11px;background:#f1f5f9;padding:0 12px;font-family:inherit;color:#0f172a}
-    .field input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12);background:#fff}
-    .submit{width:100%;height:48px;border:none;border-radius:12px;background:linear-gradient(90deg,#1d4ed8,#2563eb,#0ea5e9);color:#fff;font-family:inherit;font-weight:700;cursor:pointer;margin-top:4px}
-    .back{text-align:center;margin-top:14px;font-size:.84rem;color:#64748b}
-    .back a{color:#2563eb;font-weight:700;text-decoration:none}
-    .message{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#b91c1c;font-size:.82rem;font-weight:700}
-    .message.show{display:block}
+    :root {
+      --navy-deep: #06142E;
+      --navy: #0A1D42;
+      --sapphire: #19448A;
+      --cobalt: #2563EB;
+      --sky-glow: #60A5FA;
+      --ice: #C7DEF7;
+      --white: #FFFFFF;
+      --gold: #F5C242;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans Khmer', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 24% 38%, rgba(37, 99, 235, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 72% 45%, rgba(25, 68, 138, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.16) 0%, transparent 32%),
+        linear-gradient(135deg, #051126 0%, #091B3D 45%, #0D2757 100%);
+    }
+
+    body {
+      height: 100vh;
+      max-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 32px;
+      position: relative;
+    }
+
+    .clouds-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .clouds-layer svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .auth-shell {
+      position: relative;
+      z-index: 1;
+      width: min(1220px, 100%);
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
+      align-items: center;
+      gap: 36px;
+    }
+
+    .register-card-wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 470px;
+    }
+
+    .card-cloud {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(2px);
+      background: radial-gradient(circle at 35% 30%, rgba(125, 185, 255, 0.42), rgba(29, 78, 216, 0.25) 55%, rgba(10, 29, 66, 0.1) 100%);
+    }
+    .card-cloud.c1 { width: 170px; height: 170px; top: -28px; left: 48%; }
+    .card-cloud.c2 { width: 190px; height: 190px; top: 150px; right: -46px; }
+    .card-cloud.c3 { width: 150px; height: 150px; bottom: 40px; right: -38px; opacity: 0.75; }
+    .card-cloud.c4 { width: 220px; height: 160px; bottom: -46px; left: -34px; opacity: 0.65; }
+
+    .register-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 24px 30px 20px;
+      max-height: calc(100vh - 32px);
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(199, 222, 247, 0.16) 0%, rgba(25, 68, 138, 0.28) 45%, rgba(10, 29, 66, 0.56) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(199, 222, 247, 0.36);
+      box-shadow:
+        0 30px 70px rgba(3, 9, 24, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -1px 0 rgba(96, 165, 250, 0.18),
+        0 0 36px rgba(56, 139, 255, 0.14);
+    }
+
+    .lang-pill {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 4px;
+      border-radius: 999px;
+      background: rgba(199, 222, 247, 0.14);
+      border: 1px solid rgba(199, 222, 247, 0.3);
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ice);
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: inherit;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 2px 0 14px;
+      padding-right: 76px;
+    }
+    .brand-icon {
+      width: 56px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.78rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+    .brand-text h1 span {
+      color: #60A5FA;
+    }
+    .brand-tagline {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #DCEBFF;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.68rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+    .card-subtitle {
+      margin: 3px 0 12px;
+      font-size: 0.88rem;
+      color: #E2EEFF;
+      font-weight: 400;
+    }
+
+    .message {
+      display: none;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(252, 165, 165, 0.55);
+      color: #FEE2E2;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .message.show { display: block; }
+
+    .field {
+      margin-bottom: 9px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #DCEBFF;
+      margin: 0 0 3px 8px;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.4px solid rgba(147, 197, 253, 0.55);
+      background: rgba(15, 38, 82, 0.34);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-group:focus-within {
+      border-color: #93C5FD;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.32);
+    }
+    .input-icon {
+      width: 46px;
+      height: 43px;
+      background: linear-gradient(135deg, rgba(125, 175, 245, 0.42), rgba(59, 110, 200, 0.35));
+      border-right: 1px solid rgba(199, 222, 247, 0.28);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .form-input {
+      flex: 1;
+      height: 43px;
+      padding: 0 42px 0 14px;
+      border: 0;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-input::placeholder {
+      color: rgba(219, 234, 254, 0.68);
+      font-weight: 400;
+    }
+    .form-input:-webkit-autofill,
+    .form-input:-webkit-autofill:hover,
+    .form-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #FFFFFF;
+      -webkit-box-shadow: 0 0 0 1000px #153166 inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .toggle-pw {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: rgba(219, 234, 254, 0.85);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .toggle-pw:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .submit {
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563EB 0%, #3B82F6 55%, #2563EB 100%);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow: 0 18px 36px rgba(37, 99, 235, 0.58);
+    }
+    .submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+    .btn-arrow-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #2563EB;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(10, 29, 66, 0.2);
+    }
+
+    .back {
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 0.86rem;
+      color: rgba(226, 238, 255, 0.9);
+    }
+    .back a {
+      color: #3B82F6;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .back a:hover {
+      color: #60A5FA;
+      text-decoration: underline;
+    }
+
+    /* Right Column: Glowing Neon Icons Arc + 3D Hero Illustration */
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: calc(100vh - 48px);
+      max-height: 680px;
+      padding: 0 10px;
+    }
+
+    .neon-icons-arc {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 150px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .neon-icon {
+      position: absolute;
+      color: #7DD3FC;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 22px rgba(37, 99, 235, 0.7));
+      animation: iconFloat 4.8s ease-in-out infinite;
+    }
+    .neon-icon.i1 { top: 4px; left: 4%; animation-delay: 0s; }
+    .neon-icon.i2 { top: 10px; left: 26%; animation-delay: 0.7s; }
+    .neon-icon.i3 { top: 18px; left: 46%; animation-delay: 1.3s; }
+    .neon-icon.i4 { top: 12px; left: 66%; animation-delay: 0.4s; }
+    .neon-icon.i5 { top: 68px; right: 2%; animation-delay: 1.1s; }
+    .neon-gold {
+      position: absolute;
+      color: #F5C242;
+      font-weight: 800;
+      text-shadow: 0 0 14px rgba(245, 194, 66, 0.85);
+      animation: iconFloat 5.2s ease-in-out infinite;
+    }
+    .neon-gold.g1 { top: 88px; left: 43%; font-size: 2rem; }
+    .neon-gold.g2 { top: 132px; left: 73%; font-size: 1.2rem; }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0) rotate(-6deg); }
+      50% { transform: translateY(-7px) rotate(-2deg); }
+    }
+
+    .hero-visual-glow {
+      position: absolute;
+      width: 78%;
+      aspect-ratio: 1;
+      bottom: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(37, 99, 235, 0.22) 45%, transparent 72%);
+      filter: blur(28px);
+      z-index: 0;
+    }
+
+    .hero-visual img {
+      position: relative;
+      z-index: 1;
+      width: auto;
+      max-width: min(560px, 100%);
+      max-height: calc(100vh - 185px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 28px 46px rgba(3, 10, 26, 0.65));
+      animation: heroFloat 5.8s ease-in-out infinite;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 980px) {
+      html, body {
+        height: auto;
+        min-height: 100%;
+        overflow-y: auto;
+      }
+      body {
+        height: auto;
+        max-height: none;
+      }
+      .auth-shell {
+        grid-template-columns: 1fr;
+        max-width: 470px;
+      }
+      .hero-visual {
+        display: none;
+      }
+    }
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .register-card { padding: 22px 18px 20px; }
+    }
   </style>
-  <link rel="stylesheet" href="css/loan-modal-upgrade.css">
 </head>
 <body>
-  <main class="card">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 100 100">
-        <defs>
-          <linearGradient id="register-rim" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#A5F3FC"/><stop offset=".24" stop-color="#38BDF8"/><stop offset=".62" stop-color="#2563EB"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
-          <linearGradient id="register-shield" x1="24" y1="14" x2="78" y2="87" gradientUnits="userSpaceOnUse"><stop stop-color="#174E9B"/><stop offset=".45" stop-color="#0B2B61"/><stop offset="1" stop-color="#061631"/></linearGradient>
-          <linearGradient id="register-bank" x1="30" y1="26" x2="69" y2="75" gradientUnits="userSpaceOnUse"><stop stop-color="#E0F7FF"/><stop offset=".3" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient>
-        </defs>
-        <path d="M50 6 86 19v27c0 23-13 39-36 49C27 85 14 69 14 46V19L50 6Z" fill="#061631" stroke="url(#register-rim)" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M50 13 79 24v22c0 18-10 31-29 40-19-9-29-22-29-40V24l29-11Z" fill="url(#register-shield)" stroke="#7DD3FC" stroke-opacity=".48" stroke-width="1.5"/>
-        <path d="m50 24 24 13v4H26v-4l24-13Z" fill="url(#register-bank)" stroke="#DDF7FF" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M28 44h44v5H28z" fill="#DDF7FF"/>
-        <path d="M33 51h6v17h-6zM47 51h6v17h-6zM61 51h6v17h-6z" fill="url(#register-bank)" stroke="#BAE6FD" stroke-width="1"/>
-        <path d="M29 69h42v5H29zM26 76h48v4H26z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1"/>
-        <path d="m31 63 12-6 8 3 16-14" fill="none" stroke="#A5F3FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="m64 45 9-2-2 9" fill="#A5F3FC" stroke="#A5F3FC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M22 22 49 12" fill="none" stroke="#fff" stroke-opacity=".48" stroke-width="3" stroke-linecap="round"/>
-      </svg>
+  <!-- Layered Dark-Blue Fluffy Clouds (ពពក) -->
+  <div class="clouds-layer" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="20"/>
+        </filter>
+        <linearGradient id="cloudBack" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.34"/>
+          <stop offset="45%" stop-color="#19448A" stop-opacity="0.62"/>
+          <stop offset="100%" stop-color="#0D2A66" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="cloudMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.45"/>
+          <stop offset="50%" stop-color="#133A85" stop-opacity="0.86"/>
+          <stop offset="100%" stop-color="#0A1D42" stop-opacity="0.96"/>
+        </linearGradient>
+        <linearGradient id="cloudFront" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#06142E" stop-opacity="0.98"/>
+        </linearGradient>
+      </defs>
+      <circle cx="980" cy="240" r="2" fill="#93C5FD" opacity="0.65"/>
+      <circle cx="1140" cy="195" r="2.5" fill="#FDE68A" opacity="0.7"/>
+      <circle cx="845" cy="175" r="1.8" fill="#7DD3FC" opacity="0.6"/>
+      <circle cx="1320" cy="310" r="2.2" fill="#93C5FD" opacity="0.5"/>
+      <circle cx="715" cy="310" r="2" fill="#60A5FA" opacity="0.55"/>
+      <path filter="url(#softGlow)" fill="#2563EB" fill-opacity="0.28"
+        d="M120,900 C95,700 185,550 320,560 C350,410 470,320 570,380 C645,425 655,545 615,640 C695,675 725,790 680,900 Z"/>
+      <path fill="url(#cloudBack)"
+        d="M-40,780 C55,690 190,695 270,760 C350,655 505,660 580,745
+           C675,650 830,660 915,740 C990,645 1140,635 1230,715
+           C1305,610 1425,600 1500,660 L1500,940 L-40,940 Z"/>
+      <path fill="url(#cloudMid)"
+        d="M-40,840 C70,765 205,770 285,828 C375,740 520,742 605,815
+           C700,735 845,740 935,812 C1025,720 1170,715 1265,785
+           C1335,710 1435,700 1500,745 L1500,940 L-40,940 Z"/>
+      <path fill="url(#cloudFront)"
+        d="M-40,880 C85,820 220,828 310,872 C405,800 545,805 640,862
+           C745,795 890,800 985,858 C1085,785 1225,785 1320,842
+           C1385,792 1455,788 1500,815 L1500,940 L-40,940 Z"/>
+    </svg>
+  </div>
+
+  <main class="auth-shell">
+    <!-- Left Column: Frosted Glass Sign Up Card -->
+    <div class="register-card-wrap">
+      <div class="card-cloud c1" aria-hidden="true"></div>
+      <div class="card-cloud c2" aria-hidden="true"></div>
+      <div class="card-cloud c3" aria-hidden="true"></div>
+      <div class="card-cloud c4" aria-hidden="true"></div>
+
+      <section class="register-card">
+        <div class="lang-pill" role="group" aria-label="Language toggle">
+          <button type="button" class="lang-btn active" id="btnEn">EN</button>
+          <button type="button" class="lang-btn" id="btnKm">KH</button>
+        </div>
+
+        <div class="brand-row">
+          <div class="brand-icon" aria-hidden="true">
+            <img src="./assets/loan-tracker-logo.svg" alt="Loan Tracker logo" style="width:100%;height:100%;object-fit:contain;" />
+          </div>
+          <div class="brand-text">
+            <h1>Loan <span>Tracker</span></h1>
+            <p class="brand-tagline">Track &bull; Manage &bull; Achieve</p>
+          </div>
+        </div>
+
+        <h2 class="card-title" id="regTitle">Customer Sign Up</h2>
+        <p class="card-subtitle" id="regSub">ចុះឈ្មោះគណនីអតិថិជន</p>
+
+        <div class="message" id="message" role="alert"></div>
+
+        <form id="registerForm" autocomplete="off">
+          <div class="field">
+            <label for="fullName" id="lblFullName">Full name / ឈ្មោះពេញ</label>
+            <div class="input-group">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <input id="fullName" name="full_name" class="form-input" type="text" placeholder="Enter your full name" autocomplete="name" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="phone" id="lblPhone">Phone number / លេខទូរស័ព្ទ</label>
+            <div class="input-group">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </span>
+              <input id="phone" name="phone_number" class="form-input" type="tel" placeholder="Enter your phone number" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email" id="lblEmail">Email address / អ៊ីមែល</label>
+            <div class="input-group">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+              </span>
+              <input id="email" name="email" class="form-input" type="email" placeholder="Enter your email" autocomplete="email" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password" id="lblPassword">Password / ពាក្យសម្ងាត់</label>
+            <div class="input-group">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+              </span>
+              <input id="password" name="password" class="form-input" type="password" minlength="6" placeholder="Create a password (min. 6 chars)" autocomplete="new-password" required />
+              <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password">
+                <svg id="eyeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="submit" type="submit" id="submitBtn">
+            <span class="btn-arrow-circle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+            <span id="submitLabel">Create Account</span>
+          </button>
+        </form>
+
+        <p class="back">
+          <span id="backText">Already have an account?</span>
+          <a href="login.html" id="backLink">Sign in &rarr;</a>
+        </p>
+      </section>
     </div>
-    <h1>Customer Sign Up</h1>
-    <p class="sub">ចុះឈ្មោះគណនីអតិថិជន</p>
-    <div class="message" id="message"></div>
-    <form id="registerForm">
-      <div class="field"><label for="fullName">Full name / ឈ្មោះពេញ</label><input id="fullName" name="full_name" required></div>
-      <div class="field"><label for="phone">Phone number / លេខទូរស័ព្ទ</label><input id="phone" name="phone_number"></div>
-      <div class="field"><label for="email">Email address / អ៊ីមែល</label><input id="email" name="email" type="email" required></div>
-      <div class="field"><label for="password">Password / ពាក្យសម្ងាត់</label><input id="password" name="password" type="password" minlength="6" required></div>
-      <button class="submit" type="submit" id="submitBtn">Create Account</button>
-    </form>
-    <p class="back">Already have an account? <a href="login.html">Sign in</a></p>
+
+    <!-- Right Column: Glowing Neon Icons Arc + 3D Hero Illustration -->
+    <aside class="hero-visual" aria-label="Loan Tracker 3D Illustration">
+      <div class="neon-icons-arc" aria-hidden="true">
+        <svg class="neon-icon i1" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <svg class="neon-icon i2" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/><rect x="4" y="17" width="3" height="4" rx="1"/><rect x="10.5" y="14" width="3" height="7" rx="1"/><rect x="17" y="12" width="3" height="9" rx="1"/>
+        </svg>
+        <svg class="neon-icon i3" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          <circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/>
+          <circle cx="8" cy="18" r="1" fill="currentColor"/><circle cx="12" cy="18" r="1" fill="currentColor"/>
+        </svg>
+        <svg class="neon-icon i4" width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
+          <path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>
+        </svg>
+        <svg class="neon-icon i5" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>
+        </svg>
+        <span class="neon-gold g1">$</span>
+        <span class="neon-gold g2">$</span>
+      </div>
+
+      <div class="hero-visual-glow" aria-hidden="true"></div>
+      <img src="./assets/login-hero-3d.png" alt="Loan Tracker 3D house, calculator, and coins illustration" />
+    </aside>
   </main>
+
   <script>
-    const form=document.getElementById('registerForm');
-    const message=document.getElementById('message');
-    form.addEventListener('submit',async e=>{
+    const form = document.getElementById('registerForm');
+    const message = document.getElementById('message');
+
+    document.getElementById('togglePw').addEventListener('click', () => {
+      const pwInput = document.getElementById('password');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+      eyeIcon.innerHTML = isHidden
+        ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+        : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    });
+
+    function applyLang(lang) {
+      localStorage.setItem('lt_lang', lang);
+      document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+      document.getElementById('btnKm').classList.toggle('active', lang === 'km');
+      const isKm = lang === 'km';
+      document.getElementById('regTitle').textContent = isKm ? 'ចុះឈ្មោះគណនីអតិថិជន' : 'Customer Sign Up';
+      document.getElementById('regSub').textContent = isKm ? 'Customer Sign Up' : 'ចុះឈ្មោះគណនីអតិថិជន';
+      document.getElementById('lblFullName').textContent = isKm ? 'ឈ្មោះពេញ / Full name' : 'Full name / ឈ្មោះពេញ';
+      document.getElementById('lblPhone').textContent = isKm ? 'លេខទូរស័ព្ទ / Phone number' : 'Phone number / លេខទូរស័ព្ទ';
+      document.getElementById('lblEmail').textContent = isKm ? 'អ៊ីមែល / Email address' : 'Email address / អ៊ីមែល';
+      document.getElementById('lblPassword').textContent = isKm ? 'ពាក្យសម្ងាត់ / Password' : 'Password / ពាក្យសម្ងាត់';
+      document.getElementById('submitLabel').textContent = isKm ? 'បង្កើតគណនី' : 'Create Account';
+      document.getElementById('backText').textContent = isKm ? 'មានគណនីរួចហើយមែនទេ?' : 'Already have an account?';
+      document.getElementById('backLink').textContent = isKm ? 'ចូលប្រព័ន្ធ →' : 'Sign in →';
+    }
+    document.getElementById('btnEn').onclick = () => applyLang('en');
+    document.getElementById('btnKm').onclick = () => applyLang('km');
+    applyLang(localStorage.getItem('lt_lang') === 'km' ? 'km' : 'en');
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn=document.getElementById('submitBtn');
-      btn.disabled=true;
-      try{
-        const body=Object.fromEntries(new FormData(form).entries());
-        const res=await fetch('/api/customer/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-        const data=await res.json();
-        if(!res.ok)throw new Error(data.message||'Registration failed');
-        localStorage.setItem('lt_token',data.token);localStorage.setItem('token',data.token);
-        localStorage.setItem('lt_user',JSON.stringify(data.user));localStorage.setItem('user',JSON.stringify(data.user));
-        location.href='customer-portal.html';
-      }catch(err){message.textContent=err.message;message.classList.add('show')}finally{btn.disabled=false}
+      const btn = document.getElementById('submitBtn');
+      message.className = 'message';
+      message.textContent = '';
+      btn.disabled = true;
+      try {
+        const body = Object.fromEntries(new FormData(form).entries());
+        const res = await fetch('/api/customer/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Registration failed');
+        localStorage.setItem('lt_token', data.token);
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('lt_user', JSON.stringify(data.user));
+        localStorage.setItem('user', JSON.stringify(data.user));
+        location.href = 'customer-portal.html';
+      } catch (err) {
+        message.textContent = err.message;
+        message.classList.add('show');
+      } finally {
+        btn.disabled = false;
+      }
     });
   </script>
 </body>

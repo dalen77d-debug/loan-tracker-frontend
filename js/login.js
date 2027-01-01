@@ -9,11 +9,11 @@
     feat4: 'Secure & Reliable',
     welcomeTitle: 'Welcome Back!',
     welcomeSub: 'Sign in to your Loan Tracker account',
-    emailPh: 'Email address',
-    pwPh: 'Password',
+    emailPh: 'Enter your email',
+    pwPh: 'Enter your password',
     rememberMe: 'Remember me',
     forgotPw: 'Forgot password?',
-    signInBtn: 'Sign In',
+    signInBtn: 'Login',
     quickDemo: 'or quick demo login',
     customerSignup: '👤 Customer Sign Up',
     noAccount: "Don't have an account?",
@@ -148,7 +148,7 @@ function quickLogin(email, password) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  setLang(localStorage.getItem('lt_lang') || 'km');
+  setLang(localStorage.getItem('lt_lang') || 'en');
 
   document.getElementById('togglePw')?.addEventListener('click', () => {
     const pwInput = document.getElementById('password');

@@ -13,6 +13,19 @@ let accountantCapitalCos = [];
 let accountantCOs = [];
 let accountantPeriod = 'month';
 let accountantCharts = {};
+let accountantNotificationRequestId = null;
+
+function accountantGoogleMapsButton(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value.trim());
+    if (!['http:', 'https:'].includes(url.protocol)) return '';
+    const label = I18n.lang === 'km' ? '📍 បើកមើលលើ Google Maps' : '📍 Open in Google Maps';
+    return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;margin-top:.25rem;padding:.25rem .5rem;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:.74rem;font-weight:700;text-decoration:none;">${esc(label)}</a>`;
+  } catch {
+    return '';
+  }
+}
 
 function debounce(fn, delay = 300) {
   let timer;
@@ -32,9 +45,9 @@ function buildAccountantDashboardLayout() {
         <div class="welcome-hero-copy welcome-hero-banner-copy">
           <span class="welcome-accent"></span>
           <div>
+            <span class="welcome-hero-badge">LOAN TRACKER</span>
             <h1 id="accountantWelcomeTitle">${esc(t('welcome_back').replace('{name}', (Api.user || {}).full_name || 'Accountant'))}</h1>
             <p id="accountantWelcomeSubtitle">${esc(t('branches'))}</p>
-            <span class="accountant-banner-brand">LOAN TRACKER • SMART FINTECH</span>
           </div>
         </div>
       </section>
@@ -83,8 +96,15 @@ function buildAccountantDashboardLayout() {
     <section id="accountantLoanRequestsSection" data-accountant-panel="loan_requests" hidden>
       <div class="table-wrap"><table><thead><tr>
         <th>${t('request')}</th><th>${t('borrower')}</th><th>${t('amount')}</th><th>${t('province')}</th>
-        <th>${t('status')}</th><th>${t('created_date')}</th><th>${t('actions')}</th>
+        <th>${I18n.lang === 'km' ? 'ទីតាំងជួប' : 'Meetup Location'}</th><th>${t('status')}</th><th>${t('created_date')}</th><th>${t('actions')}</th>
       </tr></thead><tbody id="accountantLoanRequestTable"></tbody></table></div>
+    </section>
+
+    <section id="accountantPayoffRequestsSection" data-accountant-panel="payoff_requests" hidden>
+      <div class="table-wrap"><table><thead><tr>
+        <th>${t('loan_id')}</th><th>${t('borrower')}</th><th>${t('request_type') || 'Request Type'}</th>
+        <th>${t('request_date') || 'Requested Date'}</th><th>${t('amount')}</th><th>${t('status')}</th><th>${t('actions')}</th>
+      </tr></thead><tbody id="accountantPayoffRequestTable"></tbody></table></div>
     </section>
 
     <section id="accountantPaymentsSection" data-accountant-panel="payments" hidden>
@@ -156,11 +176,28 @@ function buildAccountantDashboardLayout() {
         <div class="modal-header"><h3>${t('reject_payment')}</h3><button class="icon-btn" type="button" onclick="closeModal('accountantLoanRejectModal')">${icon('x')}</button></div>
         <div class="modal-body">
           <input type="hidden" id="accountantLoanRejectId">
-          <div class="form-group"><label>${t('rejection_reason')} <span class="req">*</span></label><textarea id="accountantLoanRejectReason" class="form-control" rows="4" required></textarea></div>
+          <div class="form-group"><label>${t('rejection_reason')} (${I18n.lang === 'km' ? 'ជាជម្រើស' : 'Optional'})</label><textarea id="accountantLoanRejectReason" class="form-control" rows="4"></textarea></div>
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" type="button" onclick="closeModal('accountantLoanRejectModal')">${t('cancel')}</button>
           <button class="btn btn-danger" type="button" onclick="submitAccountantLoanRequestRejection()">${t('reject_payment')}</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="accountantLoanReviewModal">
+      <div class="modal" style="display:flex;flex-direction:column;width:min(94vw,760px);max-width:760px;max-height:90vh;overflow:hidden;">
+        <div class="modal-header" style="position:sticky;top:0;z-index:5;flex:0 0 auto;background:inherit;">
+          <h3 id="accountantLoanReviewTitle">${t('accountant_loan_requests')}</h3>
+          <button class="icon-btn" type="button" onclick="closeModal('accountantLoanReviewModal')">${icon('x')}</button>
+        </div>
+        <div class="modal-body" style="min-height:0;overflow-y:auto;flex:1 1 auto;">
+          <input type="hidden" id="accountantLoanReviewId">
+          <div id="accountantLoanReviewDetails"></div>
+        </div>
+        <div class="modal-footer" style="position:sticky;bottom:0;z-index:5;flex:0 0 auto;background:inherit;">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('accountantLoanReviewModal')">${t('cancel')}</button>
+          <button class="btn btn-danger" id="accountantLoanReviewReject" type="button" onclick="openAccountantLoanRejectModal(document.getElementById('accountantLoanReviewId').value)">${t('reject_payment')}</button>
+          <button class="btn" id="accountantLoanReviewApprove" type="button" style="background:#16a34a;border-color:#16a34a;color:#fff;" onclick="approveAccountantLoanRequest(document.getElementById('accountantLoanReviewId').value)">${t('approve')}</button>
         </div>
       </div>
     </div>
@@ -240,15 +277,18 @@ function buildAccountantDashboardLayout() {
   };
   document.getElementById('accountantDailyDate').value = new Date().toISOString().slice(0, 10);
   document.getElementById('accountantMonthlyMonth').value = new Date().toISOString().slice(0, 7);
+  const hashParts = window.location.hash.split('&');
+  accountantNotificationRequestId = new URLSearchParams(hashParts.slice(1).join('&')).get('request');
   switchAccountantSection({
     '#loan-requests': 'loan_requests',
+    '#payoff-requests': 'payoff_requests',
     '#co-management': 'co_management',
     '#borrowers': 'borrowers',
     '#payments': 'payments',
     '#loans': 'loans',
     '#reports': 'reports',
     '#capital-requests': 'capital_requests'
-  }[window.location.hash] || 'dashboard');
+  }[hashParts[0]] || 'dashboard');
 }
 
 function switchAccountantSection(section) {
@@ -263,18 +303,22 @@ function switchAccountantSection(section) {
     co_management: '#co-management',
     borrowers: '#borrowers',
     loan_requests: '#loan-requests',
+    payoff_requests: '#payoff-requests',
     capital_requests: '#capital-requests',
     payments: '#payments',
     loans: '#loans',
     reports: '#reports'
   }[section] || '';
-  if (window.location.hash !== hash) {
-    history.replaceState(null, '', `${window.location.pathname}${hash}`);
+  const hashParams = window.location.hash.split('&').slice(1).join('&');
+  const targetHash = `${hash}${hashParams ? `&${hashParams}` : ''}`;
+  if (window.location.hash !== targetHash) {
+    history.replaceState(null, '', `${window.location.pathname}${targetHash}`);
   }
   if (section === 'dashboard') loadAccountantDashboard();
   if (section === 'co_management') loadAccountantCOs();
   if (section === 'borrowers') loadAccountantBorrowers();
   if (section === 'loan_requests') loadAccountantLoanRequests();
+  if (section === 'payoff_requests') loadAccountantPayoffRequests();
   if (section === 'payments') loadAccountantPayments();
   if (section === 'loans') loadAccountantLoans();
   if (section === 'reports') {
@@ -435,17 +479,14 @@ function renderAccountantDashboard() {
   const data = accountantDashboardData;
   if (!data) return;
   renderAccountantSummary(data.summary);
-  const branch = data.branch || {};
   const displayName = (Api.user || {}).full_name || (Api.user || {}).name || 'Accountant';
-  const branchName = branch.province_km || branch.province_en || branch.name || '-';
   const welcomeTitle = document.getElementById('accountantWelcomeTitle');
   const welcomeSubtitle = document.getElementById('accountantWelcomeSubtitle');
   if (welcomeTitle) {
     welcomeTitle.textContent = t('welcome_back').replace('{name}', displayName);
   }
   if (welcomeSubtitle) {
-    welcomeSubtitle.textContent =
-      `សាខា ${branchName} (${branch.code || '-'}) • គ្រប់គ្រង CO និងអតិថិជនក្នុងសាខា`;
+    welcomeSubtitle.textContent = t('welcome_back_subtitle');
   }
   renderAccountantCharts(data);
 }
@@ -606,11 +647,94 @@ async function loadAccountantLoans() {
 
 function loanRequestStatusBadge(status) {
   const normalized = String(status || '').toLowerCase();
-  if (normalized === 'pending_accountant_review') return `<span class="badge-status st-due_soon">${t('pending_accountant_review')}</span>`;
+  if (normalized === 'pending_accountant') return `<span class="badge-status st-due_soon">${t('pending_accountant')}</span>`;
   if (normalized === 'accountant_approved') return `<span class="badge-status st-pending">${t('accountant_approved')}</span>`;
   if (normalized === 'rejected') return `<span class="badge-status st-overdue">${t('payment_rejected')}</span>`;
   if (normalized === 'disbursed' || normalized === 'approved') return `<span class="badge-status st-paid">${t('payment_approved')}</span>`;
   return `<span class="badge-status st-pending">${esc(status || '-')}</span>`;
+}
+
+function accountantLoanRequestDocument(label, value) {
+  const isKhmer = I18n.lang === 'km';
+  if (!value) {
+    return `<div><strong>${esc(label)}:</strong> ${isKhmer ? 'មិនទាន់បញ្ចូលឯកសារ' : 'No document uploaded'}</div>`;
+  }
+  const raw = String(value).trim();
+  const safe = esc(raw);
+  const image = /^data:image\/(?:png|jpe?g|webp);base64,/i.test(raw)
+    || (/^(https?:\/\/|\/|\.\.?\/)[^\s]*$/i.test(raw) && /\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(raw));
+  const openable = /^data:application\/pdf;base64,/i.test(raw)
+    || /^(https?:\/\/|\/|\.\.?\/)[^\s]*$/i.test(raw);
+  if (image) {
+    return `<div><strong>${esc(label)}:</strong><br><a href="${safe}" target="_blank" rel="noopener noreferrer"><img src="${safe}" alt="${esc(label)}" style="max-width:220px;max-height:150px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;margin-top:.35rem;background:#fff;"></a></div>`;
+  }
+  if (openable) {
+    return `<div><strong>${esc(label)}:</strong> <a href="${safe}" target="_blank" rel="noopener noreferrer">${isKhmer ? 'បើកមើលឯកសារ' : 'Open document'}</a></div>`;
+  }
+  return `<div><strong>${esc(label)}:</strong> ${isKhmer ? 'បានបញ្ចូលឯកសារ' : 'Document uploaded'}</div>`;
+}
+
+function openAccountantLoanReview(id) {
+  const request = accountantLoanRequests.find(item => String(item.id) === String(id));
+  if (!request) {
+    toast(I18n.lang === 'km' ? 'រកមិនឃើញសំណើកម្ចីនេះទេ' : 'Loan request not found', 'error');
+    return;
+  }
+  const isKhmer = I18n.lang === 'km';
+  const field = (label, value, valueClass = '') => `
+    <div style="min-width:0;padding:.7rem .8rem;border:1px solid #e2e8f0;border-radius:9px;background:#fff;">
+      <strong>${esc(label)}</strong>
+      <div class="request-detail-value ${valueClass}" style="margin-top:.25rem;overflow-wrap:anywhere;word-break:break-word;">${esc(String(value || '—'))}</div>
+    </div>`;
+  const hasValue = value => value !== null && value !== undefined
+    && String(value).trim() !== '' && String(value).trim() !== '—';
+  const documents = [
+    accountantLoanRequestDocument(isKhmer ? 'អត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី' : 'Borrower ID Card', request.id_card_doc),
+    accountantLoanRequestDocument(isKhmer ? 'រូបថតអ្នកខ្ចី' : 'Borrower Photo', request.borrower_photo_doc)
+  ];
+  if (request.borrower_bank_qr) {
+    documents.push(accountantLoanRequestDocument(isKhmer ? 'QR ធនាគារអ្នកខ្ចី' : 'Borrower Bank QR', request.borrower_bank_qr));
+  }
+  const email = request.customer_email || request.email;
+  const meetingLocation = request.meeting_location || '';
+  const googleMaps = accountantGoogleMapsButton(request.google_maps_link);
+  const method = request.disbursement_method === 'in_person'
+    ? (isKhmer ? 'ជួបផ្ទាល់ / ប្រគល់សាច់ប្រាក់' : 'In-Person / Cash Handover')
+    : request.disbursement_method === 'digital_qr'
+      ? (isKhmer ? 'ឌីជីថល / ផ្ទេរតាម QR ឬធនាគារ' : 'Digital / QR or Bank Transfer')
+      : '—';
+  const provinceAddress = [request.customer_province, request.customer_district].filter(Boolean).join(' / ') || '—';
+
+  document.getElementById('accountantLoanReviewId').value = request.id;
+  document.getElementById('accountantLoanReviewDetails').innerHTML = `
+    <section class="request-detail-card" style="padding:1rem;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.55rem;">
+        ${field(isKhmer ? 'លេខសំណើ' : 'Request ID', request.request_id)}
+        ${field(isKhmer ? 'ឈ្មោះពេញអ្នកខ្ចី' : 'Borrower Full Name', request.full_name || request.customer_name)}
+        ${field(isKhmer ? 'លេខទូរសព្ទ' : 'Phone Number', request.phone_number || request.customer_phone)}
+        ${field(isKhmer ? 'អ៊ីមែល' : 'Email', email, 'request-email-value')}
+        ${field(isKhmer ? 'ចំនួនទឹកប្រាក់ស្នើសុំ' : 'Requested Amount', fmtMoney(request.amount || request.requested_amount, request.currency))}
+        ${field(isKhmer ? 'ខេត្ត/រាជធានី / អាសយដ្ឋាន' : 'Province / Address', provinceAddress)}
+        ${field(isKhmer ? 'ស្ថានភាព' : 'Status', request.status === 'pending_accountant' ? t('pending_accountant') : request.status)}
+        ${field(isKhmer ? 'វិធីទទួលប្រាក់' : 'Disbursement Method', method)}
+        ${hasValue(request.id_card_number) ? field(isKhmer ? 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី' : 'Borrower ID Number', request.id_card_number) : ''}
+        ${request.disbursement_method === 'digital_qr' && hasValue(request.borrower_bank_account)
+          ? field(isKhmer ? 'គណនីធនាគារអ្នកខ្ចី' : 'Borrower Bank Account', request.borrower_bank_account)
+          : ''}
+        ${meetingLocation || request.google_maps_link ? `
+          <div style="min-width:0;padding:.7rem .8rem;border:1px solid #e2e8f0;border-radius:9px;background:#fff;">
+            <strong>${isKhmer ? 'ទីតាំងជួបប្រគល់សាច់ប្រាក់' : 'Meetup Location'}</strong>
+            <div class="request-detail-value" style="margin-top:.25rem;overflow-wrap:anywhere;word-break:break-word;">${esc(meetingLocation || '—')} ${googleMaps}</div>
+          </div>` : ''}
+        ${request.meeting_note ? field(isKhmer ? 'កំណត់ចំណាំទីតាំង/ពេលវេលា' : 'Location / Time Notes', request.meeting_note) : ''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-top:1rem;">${documents.join('')}</div>
+    </section>`;
+
+  const canReview = request.status === 'pending_accountant';
+  document.getElementById('accountantLoanReviewApprove').hidden = !canReview;
+  document.getElementById('accountantLoanReviewReject').hidden = !canReview;
+  openModal('accountantLoanReviewModal');
 }
 
 async function loadAccountantLoanRequests() {
@@ -621,20 +745,172 @@ async function loadAccountantLoanRequests() {
     accountantLoanRequests = result.data || [];
     body.innerHTML = accountantLoanRequests.length
       ? accountantLoanRequests.map(request => `
-        <tr><td>${esc(request.request_id)}</td><td>${esc(request.customer_name || request.full_name)}</td>
+        <tr${String(request.id) === String(accountantNotificationRequestId) ? ' class="notification-target-highlight"' : ''} data-accountant-loan-request-id="${esc(request.id)}"><td>${esc(request.request_id)}</td><td>${esc(request.customer_name || request.full_name)}</td>
         <td>${fmtMoney(request.amount || request.requested_amount, request.currency)}</td>
         <td>${esc(request.branch_name || request.customer_province || '-')}</td>
+        <td>${esc(request.meeting_location || '-')} ${accountantGoogleMapsButton(request.google_maps_link)}</td>
         <td>${loanRequestStatusBadge(request.status)}</td><td>${fmtDate(request.created_at)}</td>
-        <td>${request.status === 'pending_accountant_review'
+        <td>${request.status === 'pending_accountant'
           ? `<div class="row-actions">
-              <button class="action-btn success" onclick="approveAccountantLoanRequest('${esc(request.id)}')">${icon('check')}</button>
-              <button class="action-btn danger" onclick="openAccountantLoanRejectModal('${esc(request.id)}')">${icon('x')}</button>
+              <button class="action-btn" title="${I18n.lang === 'km' ? 'មើលព័ត៌មានលម្អិត' : 'View details'}" onclick="openAccountantLoanReview('${esc(request.id)}')">${I18n.lang === 'km' ? 'មើល' : 'View'}</button>
+              <button class="action-btn success" title="${esc(t('approve'))}" aria-label="${esc(t('approve'))}" onclick="approveAccountantLoanRequest('${esc(request.id)}')">${icon('check')}</button>
+              <button class="action-btn danger" title="${esc(t('reject_payment'))}" aria-label="${esc(t('reject_payment'))}" onclick="openAccountantLoanRejectModal('${esc(request.id)}')">${icon('x')}</button>
             </div>`
           : '-'}</td></tr>
       `).join('')
+      : `<tr><td colspan="8"><div class="empty-state">${t('no_data')}</div></td></tr>`;
+    if (accountantNotificationRequestId) {
+      const requestId = accountantNotificationRequestId;
+      const row = body.querySelector(`[data-accountant-loan-request-id="${requestId}"]`);
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        openAccountantLoanReview(requestId);
+        accountantNotificationRequestId = null;
+        clearAccountantRequestDeepLink();
+      }
+    }
+  } catch (error) {
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state">${esc(error.message)}</div></td></tr>`;
+  }
+}
+
+function accountantPayoffRequestTypeLabel(type) {
+  if (type === 'early_payoff') return I18n.lang === 'km' ? 'បង់ផ្ដាច់មុនកាលកំណត់' : 'Full Early Payoff';
+  return I18n.lang === 'km' ? 'បង់តែការប្រាក់' : 'Interest-Only';
+}
+
+function clearAccountantRequestDeepLink() {
+  const hashParts = window.location.hash.split('&');
+  const params = new URLSearchParams(hashParts.slice(1).join('&'));
+  if (!params.has('request')) return;
+  params.delete('request');
+  const remainingParams = params.toString();
+  history.replaceState(null, '', `${window.location.pathname}${hashParts[0]}${remainingParams ? `&${remainingParams}` : ''}`);
+}
+
+async function loadAccountantPayoffRequests() {
+  const body = document.getElementById('accountantPayoffRequestTable');
+  if (!body) return;
+  try {
+    const result = await Api.get('/api/loan-requests/payoff-requests');
+    const requests = result.data || [];
+    const pendingCount = requests.filter(request =>
+      request.status === 'pending' || (request.status === 'approved' && request.payment_status === 'pending_verification')
+    ).length;
+    const badge = document.getElementById('accountantPayoffBadge');
+    if (badge) {
+      badge.textContent = pendingCount;
+      badge.style.display = pendingCount ? '' : 'none';
+    }
+    const isKm = I18n.lang === 'km';
+    const highlightedId = new URLSearchParams(window.location.hash.split('&').slice(1).join('&')).get('request');
+    window.__accountantPayoffCache = requests;
+    body.innerHTML = requests.length
+      ? requests.map(request => {
+        const payStatus = request.payment_status || '';
+        let statusHtml = '';
+        let actionHtml = '-';
+        if (request.status === 'pending') {
+          statusHtml = `<span class="badge-status st-due_soon">${esc(t('pending'))}</span>`;
+          actionHtml = `<div class="row-actions">
+              <button class="action-btn success" onclick="approveAccountantPayoffRequest('${esc(request.id)}')" title="${esc(t('confirm'))}">${icon('check')}</button>
+              <button class="action-btn danger" onclick="rejectAccountantPayoffRequest('${esc(request.id)}')" title="${esc(t('reject_payment'))}">${icon('x')}</button>
+            </div>`;
+        } else if (request.status === 'approved' && payStatus === 'pending_verification') {
+          statusHtml = `<span class="badge-status st-due_soon">${esc(isKm ? 'រង់ចាំផ្ទៀងផ្ទាត់បង្កាន់ដៃ' : 'Awaiting Verification')}</span>`;
+          actionHtml = `<div class="row-actions" style="gap:.35rem;flex-wrap:wrap;">
+              ${request.payment_proof ? `<button class="btn btn-sm btn-secondary" onclick="viewAccountantPayoffSlip('${esc(request.id)}')">${esc(isKm ? 'មើលបង្កាន់ដៃ' : 'View Slip')}</button>` : ''}
+              <button class="btn btn-sm" style="background:#16a34a;color:#fff;border-color:#16a34a;" onclick="confirmAccountantPayoffPayment('${esc(request.id)}')">${esc(isKm ? 'បញ្ជាក់បានទទួលប្រាក់' : 'Confirm Payment')}</button>
+            </div>`;
+        } else if (request.status === 'approved' && payStatus === 'confirmed') {
+          statusHtml = `<span class="badge-status st-paid">${esc(isKm ? 'បានទទួលប្រាក់' : 'Payment Confirmed')}</span>`;
+          actionHtml = request.payment_proof
+            ? `<button class="btn btn-sm btn-secondary" onclick="viewAccountantPayoffSlip('${esc(request.id)}')">${esc(isKm ? 'មើលបង្កាន់ដៃ' : 'View Slip')}</button>`
+            : '-';
+        } else if (request.status === 'approved') {
+          statusHtml = `<span class="badge-status st-paid">${esc(t('payment_approved'))}</span>`;
+        } else {
+          statusHtml = `<span class="badge-status st-overdue">${esc(t('payment_rejected'))}</span>`;
+        }
+        return `
+        <tr${highlightedId === request.id ? ' class="payoff-request-highlight"' : ''} data-payoff-request-id="${esc(request.id)}">
+          <td><strong>${esc(request.loan_code)}</strong></td>
+          <td>${esc(request.borrower_name || request.customer_name)}</td>
+          <td>${esc(accountantPayoffRequestTypeLabel(request.request_type))}</td>
+          <td>${fmtDate(request.selected_date)}</td>
+          <td>${fmtMoney(request.calculated_amount, '$', 'USD')}${request.transaction_ref ? `<div style="font-size:.75rem;color:var(--text-muted);">Ref: ${esc(request.transaction_ref)}</div>` : ''}</td>
+          <td>${statusHtml}</td>
+          <td>${actionHtml}</td>
+        </tr>`;
+      }).join('')
       : `<tr><td colspan="7"><div class="empty-state">${t('no_data')}</div></td></tr>`;
+    if (highlightedId) {
+      const targetRow = body.querySelector(`[data-payoff-request-id="${highlightedId}"]`);
+      if (targetRow) {
+        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        clearAccountantRequestDeepLink();
+      }
+    }
   } catch (error) {
     body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${esc(error.message)}</div></td></tr>`;
+  }
+}
+
+async function approveAccountantPayoffRequest(id) {
+  const confirmed = await confirmDialog(t('confirm'));
+  if (!confirmed) return;
+  try {
+    await Api.post(`/api/loan-requests/payoff-requests/${encodeURIComponent(id)}/approve`);
+    toast(t('success_update'));
+    loadAccountantPayoffRequests();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+async function rejectAccountantPayoffRequest(id) {
+  const reason = prompt(t('rejection_reason'), '');
+  if (reason === null) return;
+  try {
+    await Api.post(`/api/loan-requests/payoff-requests/${encodeURIComponent(id)}/reject`, { reason });
+    toast(t('success_update'));
+    loadAccountantPayoffRequests();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+function viewAccountantPayoffSlip(id) {
+  const req = (window.__accountantPayoffCache || []).find(r => String(r.id) === String(id));
+  if (!req || !req.payment_proof) return;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:2000;display:flex;align-items:center;justify-content:center;padding:1rem;';
+  overlay.innerHTML = `<div style="background:var(--card,#fff);color:var(--text,#0f172a);border-radius:14px;padding:1.25rem;max-width:480px;width:95%;max-height:90vh;overflow:auto;display:grid;gap:.75rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>${esc(req.loan_code)} — ${fmtMoney(req.calculated_amount, '$', 'USD')}</strong>
+      <button type="button" style="border:0;background:none;font-size:1.4rem;cursor:pointer;color:inherit;" aria-label="Close">&times;</button>
+    </div>
+    ${req.transaction_ref ? `<div style="font-size:.88rem;"><b>Ref:</b> ${esc(req.transaction_ref)}</div>` : ''}
+    ${req.payment_note ? `<div style="font-size:.88rem;"><b>Note:</b> ${esc(req.payment_note)}</div>` : ''}
+    <img src="${esc(req.payment_proof)}" alt="Payment slip" style="width:100%;max-height:60vh;object-fit:contain;border-radius:10px;border:1px solid var(--border,#e2e8f0);">
+  </div>`;
+  overlay.onclick = e => {
+    if (e.target === overlay || e.target.tagName === 'BUTTON') overlay.remove();
+  };
+  document.body.appendChild(overlay);
+}
+
+async function confirmAccountantPayoffPayment(id) {
+  const isKm = I18n.lang === 'km';
+  const confirmed = await confirmDialog(isKm ? 'បញ្ជាក់ថាបានទទួលប្រាក់ និងកែប្រែស្ថានភាពកម្ចី?' : 'Confirm payment received and update the loan?');
+  if (!confirmed) return;
+  try {
+    await Api.post(`/api/loan-requests/payoff-requests/${encodeURIComponent(id)}/confirm-payment`);
+    toast(t('success_update'));
+    loadAccountantPayoffRequests();
+    if (typeof loadAccountantOverview === 'function') loadAccountantOverview();
+  } catch (error) {
+    toast(error.message, 'error');
   }
 }
 
@@ -644,6 +920,7 @@ async function approveAccountantLoanRequest(id) {
   try {
     await Api.post(`/api/accountant/loan-requests/${id}/approve`);
     toast(t('success_update'));
+    closeModal('accountantLoanReviewModal');
     loadAccountantLoanRequests();
   } catch (error) {
     toast(error.message, 'error');
@@ -651,6 +928,7 @@ async function approveAccountantLoanRequest(id) {
 }
 
 function openAccountantLoanRejectModal(id) {
+  closeModal('accountantLoanReviewModal');
   document.getElementById('accountantLoanRejectId').value = id;
   document.getElementById('accountantLoanRejectReason').value = '';
   openModal('accountantLoanRejectModal');
@@ -659,10 +937,6 @@ function openAccountantLoanRejectModal(id) {
 async function submitAccountantLoanRequestRejection() {
   const id = document.getElementById('accountantLoanRejectId').value;
   const reason = document.getElementById('accountantLoanRejectReason').value.trim();
-  if (!reason) {
-    toast(t('rejection_reason'), 'warning');
-    return;
-  }
   try {
     await Api.post(`/api/accountant/loan-requests/${id}/reject`, { reason });
     closeModal('accountantLoanRejectModal');

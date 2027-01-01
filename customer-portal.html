@@ -7,24 +7,38 @@
   <meta name="description" content="Manage your LOAN TRACKER loan account, payments, and nearby Credit Officers.">
   <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
   <title>គណនីអតិថិជន | Customer Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/customer-portal.css">
   <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body class="km">
   <div id="appShell" class="app-shell customer-shell">
     <div id="customerPortalAnnouncements" class="customer-announcements" aria-live="polite"></div>
   </div>
 
+  <div class="modal-backdrop" id="customerDisbursementReceiptModal" role="dialog" aria-modal="true" aria-labelledby="customerDisbursementReceiptTitle">
+    <div class="modal modal-wide customer-disbursement-modal">
+      <div class="modal-header">
+        <h3 id="customerDisbursementReceiptTitle">វិក្កយបត្របញ្ចេញប្រាក់ផ្លូវការ</h3>
+        <button class="icon-btn" type="button" data-close-modal="customerDisbursementReceiptModal" aria-label="បិទ">&times;</button>
+      </div>
+      <div class="modal-body" id="customerDisbursementReceiptContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="printCustomerDisbursementReceipt">បោះពុម្ពវិក្កយបត្រ</button>
+        <button class="btn btn-secondary" type="button" data-close-modal="customerDisbursementReceiptModal" id="closeCustomerDisbursementReceipt">បិទ</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true">
     <div class="modal">
       <div class="modal-header">
         <h3 id="paymentModalTitle">បង់ប្រាក់សងឥឡូវនេះ</h3>
-        <button class="icon-btn" type="button" data-close-modal="paymentModal" aria-label="Close">&times;</button>
+        <button class="icon-btn" type="button" data-close-modal="paymentModal" id="paymentModalClose" aria-label="Close">&times;</button>
       </div>
       <form id="paymentForm">
         <div class="modal-body">
@@ -62,7 +76,7 @@
     <div class="modal modal-wide customer-profile-modal">
       <div class="modal-header">
         <h3 id="customerProfileTitle">ការកំណត់ប្រវត្តិរូប</h3>
-        <button class="icon-btn" type="button" data-close-modal="customerProfileModal" aria-label="បិទ">&times;</button>
+        <button class="icon-btn" type="button" data-close-modal="customerProfileModal" id="customerProfileClose" aria-label="បិទ">&times;</button>
       </div>
       <div class="modal-body">
         <section class="profile-avatar-editor" aria-label="រូបថតប្រវត្តិរូប">
