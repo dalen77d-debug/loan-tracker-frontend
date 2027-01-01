@@ -12,7 +12,11 @@ function buildDashboardLayout() {
     <section class="welcome-hero hero-banner dashboard-welcome" role="img" aria-label="${esc(t('welcome_back').replace('{name}', displayName))}">
       <div class="welcome-hero-copy welcome-hero-banner-copy">
         <span class="welcome-accent"></span>
-        <div><h1>${esc(t('welcome_back').replace('{name}', displayName))}</h1><p>${t('welcome_back_subtitle')}</p></div>
+        <div>
+          <span class="welcome-hero-badge">LOAN TRACKER</span>
+          <h1>${esc(t('welcome_back').replace('{name}', displayName))}</h1>
+          <p>${t('welcome_back_subtitle')}</p>
+        </div>
       </div>
     </section>
     <div class="toolbar">
@@ -376,7 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const availUsd = Math.max(0, capUsd - usedUsd);
 
     const pendingLoans = loansData.filter(l => l.status === 'pending');
-    const dueOrOverdueLoans = loansData.filter(l => ['active', 'overdue'].includes(l.status));
+    const dueOrOverdueLoans = loansData.filter(l => ['active', 'disbursed', 'overdue'].includes(l.status));
 
     const workspace = document.createElement('div');
     workspace.id = 'coFieldWorkspace';

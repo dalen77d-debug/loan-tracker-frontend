@@ -274,7 +274,7 @@ function mountProvincePage() {
             <div class="form-group"><label for="addCOName" id="addNameLabel"></label><input class="form-control" id="addCOName" name="full_name" required></div>
             <div class="form-row">
               <div class="form-group"><label for="addCOEmail" id="addEmailLabel"></label><input class="form-control" id="addCOEmail" name="email" type="email" required></div>
-              <div class="form-group"><label for="addCOPassword" id="addPasswordLabel"></label><input class="form-control" id="addCOPassword" name="password" type="password" required minlength="6"></div>
+              <div class="form-group"><label for="addCOPassword" id="addPasswordLabel"></label><input class="form-control" id="addCOPassword" name="password" type="password" autocomplete="new-password" required minlength="6"></div>
             </div>
             <div class="form-row">
               <div class="form-group"><label for="addCOPhone" id="addPhoneLabel"></label><input class="form-control" id="addCOPhone" name="phone"></div>
@@ -385,6 +385,7 @@ function applyProvinceText() {
   document.getElementById('addSave').textContent = provinceLabel('save');
   document.getElementById('editSave').textContent = provinceLabel('save');
   document.getElementById('moveSave').textContent = provinceLabel('save');
+  renderMoveProvinceOptions();
   renderProvinceSummary();
   renderProvinceDirectory();
   renderProvinceDetail();
@@ -429,7 +430,7 @@ function renderProvinceDirectory() {
     const stats = provinceStats(province.km);
     return `
       <button type="button" class="province-list-item ${selectedProvince === province.km ? 'selected' : ''}" data-province="${esc(province.km)}">
-        <span class="province-name">${esc(province.km)}<span class="province-name-en">${esc(province.en)}</span></span>
+        <span class="province-name">${esc(provinceLanguage() === 'km' ? province.km : province.en)}</span>
         <span class="province-co-count">${provinceNumber(stats.active)} ${provinceLanguage() === 'en' ? 'COs' : 'CO'}</span>
         <span class="province-list-metrics">${provinceLabel('capitalLimits')}: ${provinceCurrency(stats.limitUsd, 'USD')} • ${provinceCurrency(stats.limitKhr, 'KHR')} &nbsp;|&nbsp; ${provinceLabel('borrowers')}: ${provinceNumber(stats.borrowers)}</span>
       </button>
@@ -441,7 +442,8 @@ function renderProvinceDetail() {
   const province = CAMBODIA_PROVINCES.find(item => item.km === selectedProvince) || CAMBODIA_PROVINCES[0];
   selectedProvince = province.km;
   const stats = provinceStats(province.km);
-  document.getElementById('selectedProvinceName').textContent = `${province.km} / ${province.en}`;
+  document.getElementById('selectedProvinceName').textContent =
+    provinceLanguage() === 'km' ? province.km : province.en;
   document.getElementById('detailActive').textContent = provinceNumber(stats.active);
   document.getElementById('detailTotal').textContent = provinceNumber(stats.total);
   document.getElementById('detailBorrowers').textContent = provinceNumber(stats.borrowers);
@@ -490,11 +492,19 @@ function openEditProvinceCOModal(co) {
   openModal('editProvinceCOModal');
 }
 
+function renderMoveProvinceOptions() {
+  const select = document.getElementById('moveProvinceSelect');
+  if (!select) return;
+  const selectedProvinceValue = select.value;
+  select.innerHTML = CAMBODIA_PROVINCES.map(province =>
+    `<option value="${esc(province.km)}">${esc(provinceLanguage() === 'km' ? province.km : province.en)}</option>`
+  ).join('');
+  if (selectedProvinceValue) select.value = selectedProvinceValue;
+}
+
 function openMoveProvinceCOModal(co) {
   document.getElementById('moveCOId').value = co.id;
-  document.getElementById('moveProvinceSelect').innerHTML = CAMBODIA_PROVINCES.map(province =>
-    `<option value="${esc(province.km)}">${esc(province.km)} / ${esc(province.en)}</option>`
-  ).join('');
+  renderMoveProvinceOptions();
   document.getElementById('moveProvinceSelect').value = provinceKey(coProvinceValue(co)) || selectedProvince;
   openModal('moveProvinceCOModal');
 }
