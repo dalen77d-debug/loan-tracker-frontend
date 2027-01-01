@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/svg+xml" href="assets/loan-tracker-logo.svg">
+  <link rel="icon" type="image/png" href="assets/loan-tracker-logo.png">
   <title data-i18n="loans">Loans</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/responsive.css">
@@ -31,10 +31,11 @@
     .request-review-row { cursor: pointer; }
     .request-review-row:hover { background: #f8fafc; }
   </style>
+  <link rel="stylesheet" href="css/loan-requests-table.css">
   <link rel="stylesheet" href="css/loan-modal-upgrade.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app-shell" id="appShell"></div>
@@ -42,32 +43,51 @@
 <!-- Hidden staging template moved into #pageContent right after renderLayout('loans') -->
 <template id="loansPageTemplate">
   <section class="card" id="customerRequestsSection" style="padding:1rem;margin-bottom:1.5rem;scroll-margin-top:88px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem;">
-      <h3 style="margin:0;"><span data-lt="customerRequests">សំណើកម្ចីពីអតិថិជន</span></h3>
-      <span id="customerRequestsCount" class="badge-status st-pending">0</span>
+    <div class="request-card-header">
+      <div class="request-panel-tabs" role="tablist" aria-label="Loan request panels">
+        <button type="button" class="btn btn-sm" id="loanRequestsTab" onclick="showLoanRequestsPanel()" data-lt="loanRequests">សំណើកម្ចីអតិថិជន</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="payoffRequestsTab" onclick="showPayoffRequestsPanel()"><span data-lt="payoffRequests">សំណើបង់ផ្ដាច់ / ការប្រាក់</span> <span id="payoffRequestsBadge" class="badge" style="display:none"></span></button>
+      </div>
+      <span id="customerRequestsCount" class="request-total-badge">0</span>
     </div>
-    <div class="request-panel-tabs" style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem;">
-      <button type="button" class="btn btn-sm" id="loanRequestsTab" onclick="showLoanRequestsPanel()" data-lt="loanRequests">សំណើកម្ចីអតិថិជន</button>
-      <button type="button" class="btn btn-sm btn-secondary" id="payoffRequestsTab" onclick="showPayoffRequestsPanel()"><span data-lt="payoffRequests">សំណើបង់ផ្ដាច់ / ការប្រាក់</span> <span id="payoffRequestsBadge" class="badge" style="display:none"></span></button>
-    </div>
-    <div id="loanRequestsPanel" class="table-wrap">
-      <table class="customer-requests-table" style="width:100%;border-collapse:collapse;min-width:1240px;">
+    <div id="loanRequestsPanel">
+      <div class="request-toolbar">
+        <input id="customerRequestSearch" type="search" class="form-control" data-lt="requestSearchPlaceholder" placeholder="ស្វែងរកលេខសំណើ ឈ្មោះ ឬលេខទូរស័ព្ទ..." oninput="renderCustomerRequests(1)" aria-label="Search loan requests">
+        <select id="customerRequestStatus" class="form-control" onchange="renderCustomerRequests(1)" aria-label="Filter loan request status">
+          <option value="all" data-lt="requestStatusAll">ស្ថានភាពទាំងអស់</option>
+          <option value="pending_co" data-lt="requestStatusPending">រង់ចាំ CO ពិនិត្យ</option>
+          <option value="accountant_approved" data-lt="requestStatusApproved">គណនេយ្យករបានអនុម័ត</option>
+          <option value="disbursed" data-lt="requestStatusDisbursed">បានបញ្ចេញប្រាក់</option>
+          <option value="rejected" data-lt="requestStatusRejected">បានបដិសេធ</option>
+        </select>
+        <select id="customerRequestSort" class="form-control" onchange="renderCustomerRequests(1)" aria-label="Sort loan requests">
+          <option value="newest" data-lt="requestSortNewest">ថ្មីបំផុត</option>
+          <option value="oldest" data-lt="requestSortOldest">ចាស់បំផុត</option>
+          <option value="amount" data-lt="requestSortAmount">ចំនួនទឹកប្រាក់ខ្ពស់បំផុត</option>
+        </select>
+      </div>
+      <div class="request-kpi-pills" role="group" aria-label="Loan request summaries">
+        <button type="button" class="request-kpi-pill is-active" data-request-filter="all" onclick="setCustomerRequestFilter('all')" aria-pressed="true"><span data-lt="requestKpiTotal">សរុប</span><strong id="requestKpiTotal">0</strong></button>
+        <button type="button" class="request-kpi-pill" data-request-filter="pending_co" onclick="setCustomerRequestFilter('pending_co')" aria-pressed="false"><span data-lt="requestKpiPending">រង់ចាំ CO ពិនិត្យ</span><strong id="requestKpiPending">0</strong></button>
+        <button type="button" class="request-kpi-pill" data-request-filter="accountant_approved" onclick="setCustomerRequestFilter('accountant_approved')" aria-pressed="false"><span data-lt="requestKpiApproved">បានអនុម័ត</span><strong id="requestKpiApproved">0</strong></button>
+        <button type="button" class="request-kpi-pill" data-request-filter="disbursed" onclick="setCustomerRequestFilter('disbursed')" aria-pressed="false"><span data-lt="requestKpiDisbursed">បានបញ្ចេញប្រាក់</span><strong id="requestKpiDisbursed">0</strong></button>
+      </div>
+      <div id="customerRequestsTableWrap" class="table-wrap customer-requests-wrap">
+      <table class="customer-requests-table">
         <thead>
           <tr>
-            <th style="padding:.75rem;" data-lt="request">លេខសំណើ</th>
-            <th style="padding:.75rem;" data-lt="borrower">អ្នកខ្ចី</th>
-            <th style="padding:.75rem;" data-lt="amount">ទឹកប្រាក់</th>
-            <th style="padding:.75rem;" data-lt="tier">កម្រិត</th>
-            <th style="padding:.75rem;" data-lt="term">រយៈពេល</th>
-            <th style="padding:.75rem;" data-lt="requestDates">ថ្ងៃខ្ចី / ថ្ងៃសង</th>
-            <th style="padding:.75rem;" data-lt="purpose">គោលបំណង</th>
-            <th style="padding:.75rem;" data-lt="co">មន្ត្រី CO</th>
-            <th style="padding:.75rem;" data-lt="requestedDate">ថ្ងៃស្នើ</th>
-            <th style="padding:.75rem;min-width:230px;" data-lt="actions">សកម្មភាព</th>
+            <th data-lt="requestCustomerColumn">លេខសំណើ &amp; អតិថិជន</th>
+            <th data-lt="requestAmountTierColumn">ទឹកប្រាក់ &amp; កម្រិត</th>
+            <th data-lt="requestTermDatesColumn">រយៈពេល &amp; កាលបរិច្ឆេទ</th>
+            <th data-lt="requestPurposeCoColumn">គោលបំណង &amp; មន្ត្រី CO</th>
+            <th data-lt="status">ស្ថានភាព</th>
+            <th data-lt="actions">សកម្មភាព</th>
           </tr>
         </thead>
-        <tbody id="customerRequestsBody"></tbody>
+        <tbody id="customerRequestsBody"><tr><td colspan="6" class="request-table-empty">កំពុងផ្ទុក...</td></tr></tbody>
       </table>
+      </div>
+      <div id="customerRequestsPagination" class="request-pagination"></div>
     </div>
     <div id="payoffRequestsPanel" class="table-wrap" hidden>
       <table style="width:100%;border-collapse:collapse;min-width:760px;">
@@ -158,42 +178,7 @@
   </div>
 </template>
 
-<div id="requestApprovalModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
-  <div class="card request-review-modal-content">
-    <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 id="requestApprovalTitle" style="margin:0;" data-lt="customerRequests">សំណើកម្ចីពីអតិថិជន</h3>
-      <button type="button" onclick="closeRequestApprovalModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">&times;</button>
-    </div>
-    <div class="modal-body request-review-modal-body">
-      <input type="hidden" id="approvalRequestId">
-      <div id="approvalRequestDetails" style="margin-bottom:1rem;"></div>
-      <div id="disbursementTerms">
-        <div class="form-group" style="margin-bottom:.75rem;">
-          <label data-lt="interestRate">អត្រាការប្រាក់ (%)</label>
-          <input id="approvalInterestRate" type="number" min="0" step="0.01" value="3" class="form-control" required>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem;">
-          <div class="form-group"><label data-lt="startDate">ថ្ងៃចាប់ផ្តើម</label><input id="approvalStartDate" type="date" class="form-control" required></div>
-          <div class="form-group"><label data-lt="dueDate">ថ្ងៃដល់កំណត់</label><input id="approvalDueDate" type="date" class="form-control" required></div>
-        </div>
-        <div class="form-group disbursement-proof-upload">
-          <label for="disbursementTransferProof" id="disbursementTransferProofLabel">Transfer Proof / Slip (Optional)</label>
-          <input id="disbursementTransferProof" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
-          <small id="disbursementTransferProofHint">PNG, JPG, or WebP up to 5 MB</small>
-          <div id="disbursementTransferProofPreview" class="disbursement-proof-preview" hidden></div>
-        </div>
-      </div>
-      <div id="disbursementReceiptPreview" class="disbursement-receipt-preview" hidden></div>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary" id="requestApprovalCancelButton" onclick="closeRequestApprovalModal()" data-lt="cancel">បោះបង់</button>
-      <button type="button" class="btn btn-danger" id="requestRejectButton" onclick="rejectCustomerRequest()" hidden data-lt="reject">បដិសេធ</button>
-      <button type="button" class="btn btn-primary" id="requestApprovalSubmitLabel" onclick="submitRequestApproval()" hidden disabled data-lt="approve">អនុម័ត</button>
-      <button type="button" class="btn btn-secondary" id="printDisbursementReceiptButton" onclick="printActiveDisbursementReceipt()" hidden>Print Receipt</button>
-      <button type="button" class="btn btn-primary" id="doneDisbursementReceiptButton" onclick="closeRequestApprovalModal()" hidden>Close</button>
-    </div>
-  </div>
-</div>
+<div id="requestApprovalModal" class="co-review-backdrop loan-review-backdrop" style="display:none;"></div>
 
 <!-- Create / Edit Loan Modal -->
 <div id="loanModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
@@ -287,6 +272,8 @@
 <script src="js/i18n.js"></script>
 <script src="js/api.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/disbursement-receipt-viewer.js"></script>
+<script src="js/loan-review-modal.js"></script>
 <script src="js/loans.js"></script>
 </body>
 </html>

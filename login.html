@@ -1,757 +1,862 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="km">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <link rel="icon" type="image/svg+xml" href="./assets/loan-tracker-logo.svg" />
-  <title>Loan Tracker — Sign In</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Tracker — Staff Login</title>
+  <link rel="icon" type="image/png" href="assets/loan-tracker-logo.png">
+  <script>
+    const initialStaffLanguage = localStorage.getItem('loan_tracker_lang') || localStorage.getItem('lt_lang') || 'km';
+    document.documentElement.lang = initialStaffLanguage === 'en' ? 'en' : 'km';
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('loan_tracker_theme') === 'dark' ? 'dark' : 'light');
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --navy-deep: #06142E;
-      --navy: #0A1D42;
-      --sapphire: #19448A;
-      --cobalt: #2563EB;
-      --sky-glow: #60A5FA;
-      --ice: #C7DEF7;
-      --white: #FFFFFF;
-      --gold: #F5C242;
-    }
+    :root { --blue:#2563eb; --navy:#0a1d42; --line:#e7edf5; --muted:#8290a5; --gold:#f5c242; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; }
+    body { margin:0; height:100vh; overflow:hidden; font-family:"Noto Sans Khmer","Inter",sans-serif; background:#eef4fb; color:#17233a; }
+    .page { height:100vh; min-height:0; display:grid; grid-template-columns:54% 46%; overflow:hidden; }
+    .analytics { position:relative; height:100vh; overflow:hidden; padding:38px 56px 28px; color:#fff; background:radial-gradient(circle at 78% 8%,rgba(39,96,181,.34),transparent 28%),linear-gradient(135deg,#091e45 0%,#0b2e67 58%,#082347 100%); }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { width:38px;height:38px;object-fit:contain; }
+    .brand-name { font:800 14px "Inter",sans-serif; letter-spacing:.6px; }
+    .brand-sub { font-size:10px; color:#91a8cf; }
+    .hero-copy { margin-top:36px; }
+    .hero-copy h1 { max-width:620px; margin:0; font-size:29px; line-height:1.52; letter-spacing:.2px; }
+    .hero-copy .en { margin-top:6px; color:#b9c8df; font:500 12px "Inter",sans-serif; }
+    .hero-copy .desc { max-width:580px; margin:14px 0 0; color:#8da8cf; font-size:11px; line-height:1.7; }
+    .dashboard { margin-top:16px; }
+    .chart-card,.stat-card { background:rgba(13,48,94,.48); border:1px solid rgba(156,187,224,.16); box-shadow:0 14px 30px rgba(3,17,42,.12); border-radius:10px; }
+    .chart-card { height:248px; padding:16px 20px 10px; position:relative; }
+    .chart-head { display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#bacbe1; }
+    .controls { display:flex;gap:6px;align-items:center; }
+    .control { border:1px solid rgba(166,194,226,.24);border-radius:6px;padding:6px 9px;color:#dce7f5;font:600 9px "Inter",sans-serif;background:rgba(6,28,62,.45); }
+    .range-select { appearance:none; padding-right:19px; background-image:linear-gradient(45deg,transparent 50%,#b9c9df 50%),linear-gradient(135deg,#b9c9df 50%,transparent 50%);background-position:calc(100% - 9px) 9px,calc(100% - 6px) 9px;background-size:3px 3px,3px 3px;background-repeat:no-repeat;cursor:pointer; }
+    .currency-toggle { display:flex;gap:3px;padding:3px;border:1px solid rgba(166,194,226,.18);border-radius:7px;background:rgba(6,28,62,.45); }
+    .currency-toggle button { border:0;border-radius:4px;padding:4px 7px;background:transparent;color:#aabbd2;font:600 9px "Inter",sans-serif;cursor:pointer; }
+    .currency-toggle button.active { background:#2563eb;color:#fff; }
+    .amount-row { display:flex;align-items:flex-end;justify-content:space-between;margin-top:17px; }
+    .amount-row strong { font:700 21px "Inter",sans-serif; }
+    .amount-row span { color:#68d4df;font-size:10px;margin-left:5px; }
+    .growth { color:#6fd4dc;font-size:10px; }
+    .growth.negative { color:#fca5a5; }
+    .chart-svg { width:100%; height:155px; margin-top:0; overflow:visible; touch-action:pan-y; }
+    .chart-grid line { stroke:#7591b4;stroke-opacity:.13; }
+    .chart-axis { fill:#9ab1ce;font:9px "Inter",sans-serif; }
+    .chart-line { fill:none;stroke:#3dcad9;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:d .45s ease; }
+    .chart-area { fill:url(#area);transition:d .45s ease; }
+    .chart-hit { fill:transparent;pointer-events:all;cursor:crosshair; }
+    .chart-tooltip rect { fill:#061a3a;stroke:rgba(199,222,247,.35);stroke-width:1; }
+    .chart-tooltip text { fill:#fff;font:600 9px "Inter",sans-serif; }
+    .chart-tooltip .tooltip-amount { fill:#8ee6e7;font-weight:700; }
+    .chart-skeleton { display:none;position:absolute;left:20px;right:20px;top:105px;height:120px;border-radius:8px;background:linear-gradient(100deg,transparent 18%,rgba(199,222,247,.08) 38%,transparent 58%);background-size:220% 100%;animation:shimmer 1.4s infinite linear;pointer-events:none; }
+    .chart-card.loading .chart-skeleton { display:block; }
+    .sync-status { display:inline-flex;align-items:center;gap:5px;white-space:nowrap; }
+    .sync-dot { width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.5);animation:syncPulse 1.8s infinite; }
+    .sync-status.offline .sync-dot { background:#f5c242;box-shadow:none;animation:none; }
+    .sync-status.loading .sync-dot { background:#93c5fd;box-shadow:none;animation:none; }
+    @keyframes syncPulse { 0%{box-shadow:0 0 0 0 rgba(52,211,153,.48)}70%{box-shadow:0 0 0 6px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)} }
+    @keyframes shimmer { to { background-position-x:-220%; } }
+    .stats { display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px; }
+    .stat-card { height:102px;padding:12px 18px;overflow:hidden; }
+    .stat-label { color:#bccbe0;font-size:10px; }
+    .stat-value { margin-top:9px;font:700 18px "Inter",sans-serif; }
+    .stat-meta { margin-top:5px;color:#91a8c8;font-size:9px; }
+    .avatars { display:flex;justify-content:flex-end;margin-top:-38px; }
+    .avatar { width:27px;height:27px;margin-left:-5px;border:2px solid #0b2b58;border-radius:50%;display:grid;place-items:center;font:700 8px "Inter",sans-serif;background:#5570aa;color:#fff; }
+    .avatar-overflow { background:#19448a; }
+    .capital-progress { height:5px;margin-top:9px;border-radius:99px;background:rgba(199,222,247,.18);overflow:hidden; }
+    .capital-progress span { display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#2563eb,#34d399);transition:width .8s cubic-bezier(.2,.8,.2,1); }
+    .capital-meta { display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#91a8c8;font-size:9px; }
+    .dynamic-value.skeleton { display:inline-block;min-width:72px;height:1em;border-radius:4px;vertical-align:middle;background:linear-gradient(100deg,rgba(199,222,247,.08) 18%,rgba(199,222,247,.24) 38%,rgba(199,222,247,.08) 58%);background-size:220% 100%;animation:shimmer 1.4s infinite linear; }
+    .secure { position:absolute;left:56px;bottom:25px;color:#90a5c5;font-size:9px; }
+    .secure::before { content:"";display:inline-block;width:8px;height:10px;margin-right:7px;border:1px solid #91a9c7;border-radius:2px;vertical-align:-2px; }
 
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-      font-family: 'Noto Sans Khmer', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      color: var(--white);
-      background:
-        radial-gradient(circle at 24% 38%, rgba(37, 99, 235, 0.34) 0%, transparent 42%),
-        radial-gradient(circle at 72% 45%, rgba(25, 68, 138, 0.42) 0%, transparent 48%),
-        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.16) 0%, transparent 32%),
-        linear-gradient(135deg, #051126 0%, #091B3D 45%, #0D2757 100%);
+    .login-side { position:relative;height:100vh;overflow:hidden;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:58px 44px 18px;transition:background .2s ease,color .2s ease; }
+    .top-tools { position:absolute;right:42px;top:24px;display:flex;gap:8px;align-items:center; }
+    .lang-round { width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#64748b;font:700 11px "Inter",sans-serif;box-shadow:0 5px 14px rgba(52,100,200,.18);cursor:pointer; }
+    .lang-text,.theme { height:38px;border:0;border-radius:19px;background:#fff;color:#64748b;font:600 10px "Inter",sans-serif;box-shadow:0 4px 14px rgba(31,48,75,.08);cursor:pointer; }
+    .lang-text { padding:0 13px; }.theme { width:38px;display:grid;place-items:center;font-size:16px; }
+    .login-side .top-tools button.active { background:#2563eb!important;color:#fff!important; }
+    html[lang="km"] #kmBtn,html[lang="en"] #enBtn { background:#2563eb!important;color:#fff!important; }
+    html[lang="km"] #enBtn,html[lang="en"] #kmBtn { background:#fff!important;color:#64748b!important; }
+    html[data-theme="dark"][lang="km"] #enBtn,html[data-theme="dark"][lang="en"] #kmBtn { background:#16243a!important;color:#cbd5e1!important; }
+    .login-card { width:min(390px,90%); background:#fff;border:1px solid #edf1f6;border-radius:18px;padding:22px 28px 16px;box-shadow:0 18px 50px rgba(53,82,120,.10); }
+    .card-brand { text-align:center;margin-bottom:10px; }
+    .card-brand img { width:38px;height:38px;vertical-align:middle;object-fit:contain; }
+    .card-brand-name { display:inline-block;margin-left:7px;text-align:left;vertical-align:middle;font:800 12px "Inter",sans-serif; }
+    .card-brand-name span { display:block;color:#667792;font:500 9px "Noto Sans Khmer",sans-serif; }
+    .login-card h2 { margin:0;text-align:center;font-size:15px;line-height:1.5; }
+    .login-card h2 span { display:block;font:700 11px "Inter",sans-serif; }
+    .login-card .subtitle { margin:5px auto 10px;max-width:320px;text-align:center;color:#8796aa;font-size:10px;line-height:1.5; }
+    .roles { display:grid;grid-template-columns:repeat(3,1fr);background:#f6f8fb;border:1px solid #edf1f6;border-radius:9px;padding:5px;margin-bottom:12px; }
+    .role { height:58px;border:0;border-radius:7px;background:transparent;color:#607089;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px; }
+    .role svg { width:16px;height:16px;margin-bottom:6px; }
+    .role strong { color:inherit;font:700 9px "Noto Sans Khmer",sans-serif; }.role small { font:500 9px "Inter",sans-serif;margin-top:2px; }
+    .role.active { background:#4f7fdf;color:#fff;box-shadow:0 7px 16px rgba(70,123,221,.22); }
+    .field { margin-bottom:8px; }.field label { display:block;margin-bottom:5px;font-size:10px;font-weight:700; }
+    .input-wrap { position:relative; }
+    .input-wrap input { width:100%;height:38px;border:1px solid #dde5ef;border-radius:8px;padding:0 44px 0 38px;font:500 11px "Inter",sans-serif;color:#26364d;background:#fbfcfe;outline:none; }
+    .input-wrap input:focus { border-color:#638ae8;box-shadow:0 0 0 3px rgba(99,138,232,.10); }
+    .input-icon { position:absolute;left:13px;top:10px;width:15px;height:15px;color:#7f91a8; }.eye { position:absolute;right:13px;top:10px;width:16px;border:0;background:none;color:#7f91a8;cursor:pointer;padding:0; }
+    .form-meta { display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:9px;color:#7d8ba0; }
+    .remember { display:flex;align-items:center;gap:6px; }.remember input { accent-color:#4e7fe2;width:12px;height:12px; }
+    .forgot { color:#4b74b7;text-decoration:none;font-weight:700; }
+    .submit { width:100%;height:40px;border:0;border-radius:8px;background:#3f72e3;color:#fff;font:700 11px "Noto Sans Khmer","Inter",sans-serif;cursor:pointer;box-shadow:0 8px 18px rgba(63,114,227,.18); }
+    .submit:hover { background:#3265d2; }.submit:disabled { opacity:.65;cursor:not-allowed; }
+    .divider { display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:#9aa5b4;font-size:9px; }
+    .divider::before,.divider::after { content:"";flex:1;height:1px;background:#edf1f5; }
+    .qr-btn { width:100%;height:40px;border:1px solid #e2e7ef;border-radius:8px;background:#fff;color:#536174;font:700 9px "Noto Sans Khmer","Inter",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px; }
+    .error { display:none;margin:-4px 0 10px;padding:8px 10px;border-radius:7px;background:#fff1f1;color:#b42318;font-size:10px;line-height:1.45;text-align:center; }.error.show { display:block; }
+    .customer-link { margin-top:14px;color:#617597;font-size:10px; }.customer-link a { color:#4d79c5;text-decoration:none;font-weight:700;margin-left:4px; }
+    .submit .spinner { display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .login-side.dark { background:#0b1424;color:#e5edf8; }
+    html[data-theme="dark"] .login-side { background:#0b1424;color:#e5edf8; }
+    html[data-theme="dark"] .login-side .login-card { background:#111d31;border-color:#26364d;box-shadow:0 20px 50px rgba(0,0,0,.24); }
+    html[data-theme="dark"] .login-side .top-tools button { background:#16243a;color:#cbd5e1; }
+    html[data-theme="dark"] .login-side .roles { background:#0c1829;border-color:#29394f; }
+    html[data-theme="dark"] .login-side .role { color:#b5c3d6; }
+    html[data-theme="dark"] .login-side .role.active { color:#fff;background:#2563eb; }
+    html[data-theme="dark"] .login-side .input-wrap input { color:#f8fafc;background:#0f172a;border-color:#334155; }
+    html[data-theme="dark"] .login-side .input-wrap input::placeholder { color:#94a3b8; }
+    html[data-theme="dark"] .login-side .input-wrap input:focus { border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.18); }
+    html[data-theme="dark"] .login-side .input-wrap input:-webkit-autofill,
+    html[data-theme="dark"] .login-side .input-wrap input:-webkit-autofill:hover,
+    html[data-theme="dark"] .login-side .input-wrap input:-webkit-autofill:focus,
+    html[data-theme="dark"] .login-side .input-wrap input:autofill {
+      -webkit-text-fill-color:#f8fafc!important;
+      -webkit-box-shadow:0 0 0 1000px #0f172a inset!important;
+      box-shadow:0 0 0 1000px #0f172a inset;
+      caret-color:#f8fafc;
     }
-
-    body {
-      height: 100vh;
-      max-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px 32px;
-      position: relative;
-    }
-
-    /* Full-screen background puffy clouds & sparkles */
-    .clouds-layer {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .clouds-layer svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 2-Column Split Screen */
-    .auth-shell {
-      position: relative;
-      z-index: 1;
-      width: min(1220px, 100%);
-      display: grid;
-      grid-template-columns: minmax(340px, 470px) minmax(0, 1fr);
-      align-items: center;
-      gap: 36px;
-    }
-
-    /* Left Side: Tall Frosted Glass Login Card */
-    .login-card-wrap {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 470px;
-    }
-
-    /* Soft puffy cloud puffs hugging behind the card edges */
-    .card-cloud {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      filter: blur(2px);
-      background: radial-gradient(circle at 35% 30%, rgba(125, 185, 255, 0.42), rgba(29, 78, 216, 0.25) 55%, rgba(10, 29, 66, 0.1) 100%);
-    }
-    .card-cloud.c1 { width: 170px; height: 170px; top: -28px; left: 48%; }
-    .card-cloud.c2 { width: 190px; height: 190px; top: 150px; right: -46px; }
-    .card-cloud.c3 { width: 150px; height: 150px; bottom: 40px; right: -38px; opacity: 0.75; }
-    .card-cloud.c4 { width: 220px; height: 160px; bottom: -46px; left: -34px; opacity: 0.65; }
-
-    .login-card {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      padding: 28px 30px 24px;
-      max-height: calc(100vh - 32px);
-      border-radius: 24px;
-      background: linear-gradient(155deg, rgba(199, 222, 247, 0.16) 0%, rgba(25, 68, 138, 0.28) 45%, rgba(10, 29, 66, 0.56) 100%);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1.5px solid rgba(199, 222, 247, 0.36);
-      box-shadow:
-        0 30px 70px rgba(3, 9, 24, 0.62),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
-        inset 0 -1px 0 rgba(96, 165, 250, 0.18),
-        0 0 36px rgba(56, 139, 255, 0.14);
-    }
-
-    .login-card.shake {
-      animation: cardShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-    }
-    @keyframes cardShake {
-      10%, 90% { transform: translateX(-2px); }
-      20%, 80% { transform: translateX(4px); }
-      30%, 50%, 70% { transform: translateX(-6px); }
-      40%, 60% { transform: translateX(6px); }
-    }
-
-    /* EN | KH Pill in top-right corner of card */
-    .lang-pill {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 4px;
-      border-radius: 999px;
-      background: rgba(199, 222, 247, 0.14);
-      border: 1px solid rgba(199, 222, 247, 0.3);
-      gap: 2px;
-    }
-    .lang-btn {
-      border: 0;
-      background: transparent;
-      color: var(--ice);
-      font-size: 0.72rem;
-      font-weight: 700;
-      font-family: inherit;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .lang-btn.active {
-      background: rgba(255, 255, 255, 0.24);
-      color: #FFFFFF;
-    }
-
-    /* Brand Header */
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin: 6px 0 26px;
-      padding-right: 76px;
-    }
-    .brand-icon {
-      width: 68px;
-      height: 60px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
-    }
-    .brand-text h1 {
-      margin: 0;
-      font-size: 2rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.05;
-      color: #FFFFFF;
-      white-space: nowrap;
-    }
-    .brand-text h1 span {
-      color: #60A5FA;
-    }
-    .brand-tagline {
-      margin: 4px 0 0;
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: #DCEBFF;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-
-    /* Heading */
-    .card-title {
-      margin: 0;
-      font-size: 2.05rem;
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-    }
-    .card-subtitle {
-      margin: 8px 0 20px;
-      font-size: 0.96rem;
-      color: #E2EEFF;
-      font-weight: 400;
-    }
-
-    /* Inline Role selector bar matching reference */
-    .role-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .role-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      flex-shrink: 0;
-    }
-    .role-selector {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      padding: 3px;
-      border-radius: 999px;
-      background: rgba(15, 34, 72, 0.42);
-      border: 1px solid rgba(199, 222, 247, 0.25);
-      gap: 1px;
-    }
-    .role-pill {
-      border: 0;
-      background: transparent;
-      color: rgba(226, 238, 255, 0.84);
-      font-size: 0.7rem;
-      font-weight: 500;
-      font-family: inherit;
-      padding: 4px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-      white-space: nowrap;
-    }
-    .role-pill + .role-pill::before {
-      content: '|';
-      position: absolute;
-      left: -2px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: rgba(199, 222, 247, 0.32);
-      font-size: 0.65rem;
-      pointer-events: none;
-    }
-    .role-pill.active::before,
-    .role-pill.active + .role-pill::before {
-      opacity: 0;
-    }
-    .role-pill:hover {
-      color: #FFFFFF;
-    }
-    .role-pill.active {
-      background: rgba(148, 197, 255, 0.28);
-      color: #FFFFFF;
-      font-weight: 700;
-    }
-
-    /* Alert box */
-    .alert-box {
-      display: none;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      border-radius: 14px;
-      background: rgba(239, 68, 68, 0.2);
-      border: 1px solid rgba(252, 165, 165, 0.55);
-      color: #FEE2E2;
-      font-size: 0.83rem;
-      font-weight: 500;
-      line-height: 1.4;
-    }
-    .alert-box.show { display: block; }
-
-    /* Pill inputs with steel-blue left cap icon badges */
-    .input-group {
-      position: relative;
-      display: flex;
-      align-items: center;
-      margin-bottom: 14px;
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1.4px solid rgba(147, 197, 253, 0.55);
-      background: rgba(15, 38, 82, 0.34);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .input-group:focus-within {
-      border-color: #93C5FD;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.32);
-    }
-    .input-icon {
-      width: 50px;
-      height: 48px;
-      background: linear-gradient(135deg, rgba(125, 175, 245, 0.42), rgba(59, 110, 200, 0.35));
-      border-right: 1px solid rgba(199, 222, 247, 0.28);
-      color: #FFFFFF;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .form-input {
-      flex: 1;
-      height: 48px;
-      padding: 0 46px 0 16px;
-      border: 0;
-      background: transparent;
-      color: #FFFFFF;
-      font-size: 0.94rem;
-      font-weight: 500;
-      font-family: inherit;
-      outline: none;
-    }
-    .form-input::placeholder {
-      color: rgba(219, 234, 254, 0.68);
-      font-weight: 400;
-    }
-    .form-input:-webkit-autofill,
-    .form-input:-webkit-autofill:hover,
-    .form-input:-webkit-autofill:focus {
-      -webkit-text-fill-color: #FFFFFF;
-      -webkit-box-shadow: 0 0 0 1000px #153166 inset;
-      transition: background-color 5000s ease-in-out 0s;
-    }
-    .toggle-pw {
-      position: absolute;
-      right: 10px;
-      width: 34px;
-      height: 34px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: rgba(219, 234, 254, 0.85);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: color 0.15s ease, background 0.15s ease;
-    }
-    .toggle-pw:hover {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    /* Full-width Login button with white circular arrow on the LEFT */
-    .btn-signin {
-      width: 100%;
-      height: 52px;
-      margin-top: 6px;
-      border: 0;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #2563EB 0%, #3B82F6 55%, #2563EB 100%);
-      color: #FFFFFF;
-      font-size: 1.05rem;
-      font-weight: 700;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      cursor: pointer;
-      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    }
-    .btn-signin:hover:not(:disabled) {
-      transform: translateY(-1px);
-      filter: brightness(1.07);
-      box-shadow: 0 18px 36px rgba(37, 99, 235, 0.58);
-    }
-    .btn-signin:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
-    .btn-arrow-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      color: #2563EB;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 2px 6px rgba(10, 29, 66, 0.2);
-    }
-
-    /* Divider */
-    .divider-text {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 18px 0 14px;
-      font-size: 0.82rem;
-      color: rgba(219, 234, 254, 0.82);
-    }
-    .divider-text::before,
-    .divider-text::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: rgba(199, 222, 247, 0.26);
-    }
-
-    /* Side-by-side Google & Microsoft translucent pill buttons */
-    .social-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .social-btn {
-      height: 46px;
-      border-radius: 999px;
-      border: 1.2px solid rgba(199, 222, 247, 0.34);
-      background: rgba(15, 38, 82, 0.28);
-      color: #FFFFFF;
-      font-size: 0.9rem;
-      font-weight: 600;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-    .social-btn:hover {
-      transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(199, 222, 247, 0.58);
-    }
-
-    /* Footer */
-    .card-footer {
-      margin: 0;
-      text-align: center;
-      font-size: 0.88rem;
-      color: rgba(226, 238, 255, 0.9);
-    }
-    .card-footer a {
-      color: #3B82F6;
-      font-weight: 700;
-      text-decoration: none;
-      margin-left: 4px;
-    }
-    .card-footer a:hover {
-      color: #60A5FA;
-      text-decoration: underline;
-    }
-
-    /* Right Column: Glowing Neon Icons + 3D Hero Illustration */
-    .hero-visual {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: calc(100vh - 48px);
-      max-height: 680px;
-      padding: 0 10px;
-    }
-
-    .neon-icons-arc {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 150px;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .neon-icon {
-      position: absolute;
-      color: #7DD3FC;
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 22px rgba(37, 99, 235, 0.7));
-      animation: iconFloat 4.8s ease-in-out infinite;
-    }
-    .neon-icon.i1 { top: 4px; left: 4%; transform: rotate(-10deg); animation-delay: 0s; }
-    .neon-icon.i2 { top: 10px; left: 26%; transform: rotate(-4deg); animation-delay: 0.7s; }
-    .neon-icon.i3 { top: 18px; left: 46%; transform: rotate(-12deg); animation-delay: 1.3s; }
-    .neon-icon.i4 { top: 12px; left: 66%; transform: rotate(-6deg); animation-delay: 0.4s; }
-    .neon-icon.i5 { top: 68px; right: 2%; transform: rotate(-18deg); animation-delay: 1.1s; }
-    .neon-gold {
-      position: absolute;
-      color: #F5C242;
-      font-weight: 800;
-      text-shadow: 0 0 14px rgba(245, 194, 66, 0.85);
-      animation: iconFloat 5.2s ease-in-out infinite;
-    }
-    .neon-gold.g1 { top: 88px; left: 43%; font-size: 2rem; }
-    .neon-gold.g2 { top: 132px; left: 73%; font-size: 1.2rem; }
-
-    @keyframes iconFloat {
-      0%, 100% { transform: translateY(0) rotate(-6deg); }
-      50% { transform: translateY(-7px) rotate(-2deg); }
-    }
-
-    .hero-visual-glow {
-      position: absolute;
-      width: 78%;
-      aspect-ratio: 1;
-      bottom: 20px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(96, 165, 250, 0.34) 0%, rgba(37, 99, 235, 0.22) 45%, transparent 72%);
-      filter: blur(28px);
-      z-index: 0;
-    }
-
-    .hero-visual img {
-      position: relative;
-      z-index: 1;
-      width: auto;
-      max-width: min(560px, 100%);
-      max-height: calc(100vh - 185px);
-      margin-top: 0;
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 28px 46px rgba(3, 10, 26, 0.65));
-      animation: heroFloat 5.8s ease-in-out infinite;
-    }
-    @keyframes heroFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    @media (max-width: 980px) {
-      html, body {
-        height: auto;
-        min-height: 100%;
-        overflow-y: auto;
-      }
-      body {
-        height: auto;
-        max-height: none;
-      }
-      .auth-shell {
-        grid-template-columns: 1fr;
-        max-width: 470px;
-      }
-      .hero-visual {
-        display: none;
-      }
-    }
-    @media (max-width: 480px) {
-      body { padding: 14px; }
-      .login-card { padding: 28px 20px 24px; }
-      .brand-text h1 { font-size: 1.55rem; }
-      .card-title { font-size: 1.65rem; }
-      .role-row { flex-direction: column; align-items: flex-start; gap: 6px; }
-      .social-row { grid-template-columns: 1fr; }
-    }
+    html[data-theme="dark"] .login-side .input-icon,html[data-theme="dark"] .login-side .eye { color:#94a3b8!important; }
+    html[data-theme="dark"] .login-side .card-brand-name span { color:#9fb0c6!important; }
+    html[data-theme="dark"] .login-side .form-meta,html[data-theme="dark"] .login-side .subtitle { color:#aab8ca; }
+    html[data-theme="dark"] .login-side .qr-btn { background:#142239;color:#e2e8f0;border-color:#31425a; }
+    html[data-theme="dark"] .login-side .divider::before,html[data-theme="dark"] .login-side .divider::after { background:#31425a; }
+    html[data-theme="dark"] .login-side .customer-link { color:#aab8ca; }
+    html[data-theme="dark"] .login-side .error { background:#3a1820;color:#fecaca; }
+    html[lang="en"] .login-side .role small { display:none; }
+    @media(max-width:900px){body{height:100vh;overflow:hidden}.page{height:100vh;grid-template-columns:1fr}.analytics{display:none}.login-side{height:100vh;min-height:0;overflow:hidden;padding:62px 18px 12px}.login-card{width:min(390px,100%)}.top-tools{right:18px}.customer-link{margin-top:8px}}
   </style>
 </head>
 <body>
-  <!-- Layered Dark-Blue Fluffy Clouds (ពពក) -->
-  <div class="clouds-layer" aria-hidden="true">
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="20"/>
-        </filter>
-        <linearGradient id="cloudBack" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.34"/>
-          <stop offset="45%" stop-color="#19448A" stop-opacity="0.62"/>
-          <stop offset="100%" stop-color="#0D2A66" stop-opacity="0.9"/>
-        </linearGradient>
-        <linearGradient id="cloudMid" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#2563EB" stop-opacity="0.45"/>
-          <stop offset="50%" stop-color="#133A85" stop-opacity="0.86"/>
-          <stop offset="100%" stop-color="#0A1D42" stop-opacity="0.96"/>
-        </linearGradient>
-        <linearGradient id="cloudFront" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.5"/>
-          <stop offset="100%" stop-color="#06142E" stop-opacity="0.98"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Subtle floating sparkles -->
-      <circle cx="980" cy="240" r="2" fill="#93C5FD" opacity="0.65"/>
-      <circle cx="1140" cy="195" r="2.5" fill="#FDE68A" opacity="0.7"/>
-      <circle cx="845" cy="175" r="1.8" fill="#7DD3FC" opacity="0.6"/>
-      <circle cx="1320" cy="310" r="2.2" fill="#93C5FD" opacity="0.5"/>
-      <circle cx="715" cy="310" r="2" fill="#60A5FA" opacity="0.55"/>
-
-      <!-- Left/Center tall cloud puffs wrapping behind the frosted login card -->
-      <path filter="url(#softGlow)" fill="#2563EB" fill-opacity="0.28"
-        d="M120,900 C95,700 185,550 320,560 C350,410 470,320 570,380 C645,425 655,545 615,640 C695,675 725,790 680,900 Z"/>
-
-      <!-- Back fluffy cloud wave across bottom -->
-      <path fill="url(#cloudBack)"
-        d="M-40,780 C55,690 190,695 270,760 C350,655 505,660 580,745
-           C675,650 830,660 915,740 C990,645 1140,635 1230,715
-           C1305,610 1425,600 1500,660 L1500,940 L-40,940 Z"/>
-
-      <!-- Mid rounded cloud layer -->
-      <path fill="url(#cloudMid)"
-        d="M-40,840 C70,765 205,770 285,828 C375,740 520,742 605,815
-           C700,735 845,740 935,812 C1025,720 1170,715 1265,785
-           C1335,710 1435,700 1500,745 L1500,940 L-40,940 Z"/>
-
-      <!-- Foreground deep sapphire fluffy cloud edge -->
-      <path fill="url(#cloudFront)"
-        d="M-40,880 C85,820 220,828 310,872 C405,800 545,805 640,862
-           C745,795 890,800 985,858 C1085,785 1225,785 1320,842
-           C1385,792 1455,788 1500,815 L1500,940 L-40,940 Z"/>
-    </svg>
-  </div>
-
-  <main class="auth-shell">
-    <!-- Left Column: Frosted Glass Login Card -->
-    <div class="login-card-wrap">
-      <div class="card-cloud c1" aria-hidden="true"></div>
-      <div class="card-cloud c2" aria-hidden="true"></div>
-      <div class="card-cloud c3" aria-hidden="true"></div>
-      <div class="card-cloud c4" aria-hidden="true"></div>
-
-      <section class="login-card" id="loginCard">
-        <div class="lang-pill" role="group" aria-label="Language toggle">
-          <button type="button" class="lang-btn active" id="btnEn" onclick="setLang('en')">EN</button>
-          <button type="button" class="lang-btn" id="btnKm" onclick="setLang('km')">KH</button>
-        </div>
-
-        <div class="brand-row">
-          <div class="brand-icon" aria-hidden="true">
-            <img src="./assets/loan-tracker-logo.svg" alt="Loan Tracker logo" style="width:100%;height:100%;object-fit:contain;" />
-          </div>
-          <div class="brand-text">
-            <h1>Loan <span>Tracker</span></h1>
-            <p class="brand-tagline">Track &bull; Manage &bull; Achieve</p>
-          </div>
-        </div>
-
-        <h2 class="card-title" data-i18n="welcomeTitle">Welcome Back!</h2>
-        <p class="card-subtitle" data-i18n="welcomeSub">Sign in to your Loan Tracker account</p>
-
-        <div id="errorBox" class="alert-box" role="alert"></div>
-
-        <form id="loginForm" autocomplete="on">
-          <div class="input-group">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2"/>
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-              </svg>
-            </span>
-            <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" autocomplete="email" required />
-          </div>
-
-          <div class="input-group">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-              </svg>
-            </span>
-            <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" autocomplete="current-password" required />
-            <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password">
-              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-                <line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            </button>
-          </div>
-
-          <button type="submit" class="btn-signin" id="submitBtn">
-            <span class="btn-arrow-circle" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="5" y1="12" x2="19" y2="12"/>
-                <polyline points="12 5 19 12 12 19"/>
-              </svg>
-            </span>
-            <span data-i18n="signInBtn">Login</span>
-          </button>
-        </form>
-
-        <div class="divider-text">
-          <span>or continue with</span>
-        </div>
-
-        <div class="social-row">
-          <button type="button" class="social-btn" onclick="showAlert('Google Sign-In is not configured yet. Please sign in with your email and password.')">
-            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            Google
-          </button>
-          <button type="button" class="social-btn" onclick="showAlert('Microsoft Sign-In is not configured yet. Please sign in with your email and password.')">
-            <svg width="17" height="17" viewBox="0 0 21 21" aria-hidden="true">
-              <rect x="1" y="1" width="9" height="9" fill="#F25022"/>
-              <rect x="11" y="1" width="9" height="9" fill="#7FBA00"/>
-              <rect x="1" y="11" width="9" height="9" fill="#00A4EF"/>
-              <rect x="11" y="11" width="9" height="9" fill="#FFB900"/>
-            </svg>
-            Microsoft
-          </button>
-        </div>
-
-        <p class="card-footer">
-          <span data-i18n="noAccount">Don't have an account?</span>
-          <a href="./customer-register.html">Register Now &rarr;</a>
-        </p>
-      </section>
-    </div>
-
-    <!-- Right Column: Glowing Neon Icons Arc + 3D Hero Illustration -->
-    <aside class="hero-visual" aria-label="Loan Tracker 3D Illustration">
-      <div class="neon-icons-arc" aria-hidden="true">
-        <!-- Question Mark Circle -->
-        <svg class="neon-icon i1" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-        <!-- Growth Bar Chart -->
-        <svg class="neon-icon i2" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/><rect x="4" y="17" width="3" height="4" rx="1"/><rect x="10.5" y="14" width="3" height="7" rx="1"/><rect x="17" y="12" width="3" height="9" rx="1"/>
-        </svg>
-        <!-- Calendar -->
-        <svg class="neon-icon i3" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-          <circle cx="8" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><circle cx="16" cy="14" r="1" fill="currentColor"/>
-          <circle cx="8" cy="18" r="1" fill="currentColor"/><circle cx="12" cy="18" r="1" fill="currentColor"/>
-        </svg>
-        <!-- Piggy Bank -->
-        <svg class="neon-icon i4" width="66" height="66" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/>
-          <path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>
-        </svg>
-        <!-- Credit Card -->
-        <svg class="neon-icon i5" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/>
-        </svg>
-        <!-- Floating golden $ accent -->
-        <span class="neon-gold g1">$</span>
-        <span class="neon-gold g2">$</span>
+  <main class="page">
+    <section class="analytics">
+      <div class="brand">
+        <img src="assets/loan-tracker-logo.png" alt="">
+        <div><div class="brand-name">LOAN TRACKER</div><div class="brand-sub" id="brandSub"></div></div>
       </div>
+      <div class="hero-copy">
+        <h1 id="heroTitle"></h1>
+        <div class="en" id="heroSubtitle"></div>
+        <p class="desc" id="heroDescription"></p>
+      </div>
+      <div class="dashboard">
+        <div class="chart-card loading" id="chartCard" aria-busy="true">
+          <div class="chart-head">
+            <span id="collectionsTitle"></span>
+            <div class="controls">
+              <label for="rangeSelect" id="rangeLabel"></label>
+              <select class="control range-select" id="rangeSelect" aria-label="Collection range">
+                <option value="7d">7D</option><option value="30d">30D</option><option value="90d">90D</option>
+              </select>
+              <div class="currency-toggle" role="group" aria-label="Currency">
+                <button type="button" class="active" data-currency="USD" aria-pressed="true">USD</button>
+                <button type="button" data-currency="KHR" aria-pressed="false">KHR</button>
+              </div>
+            </div>
+          </div>
+          <div class="amount-row">
+            <div>
+              <strong class="dynamic-value skeleton" id="collectionTotal" aria-label="Loading collections"></strong>
+              <span id="collectionCurrency">USD</span>
+              <div class="growth dynamic-value skeleton" id="collectionGrowth" aria-label="Loading growth"></div>
+            </div>
+            <div class="growth sync-status loading" id="syncStatus"><span class="sync-dot"></span><span id="syncLabel"></span></div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 600 155" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40d8df" stop-opacity=".42"/><stop offset="1" stop-color="#40d8df" stop-opacity=".03"/></linearGradient></defs>
+            <g class="chart-grid"><line x1="0" y1="22" x2="600" y2="22"/><line x1="0" y1="62" x2="600" y2="62"/><line x1="0" y1="102" x2="600" y2="102"/></g>
+            <path id="chartArea" class="chart-area" d=""></path>
+            <path id="chartLine" class="chart-line" d=""></path>
+            <g id="chartLabels" class="chart-axis"></g>
+            <circle id="chartEndpointGlow" cx="0" cy="0" r="10" fill="#42d8e0" fill-opacity=".18" opacity="0"></circle>
+            <circle id="chartEndpoint" cx="0" cy="0" r="5" fill="#42d8e0" opacity="0"></circle>
+            <rect id="chartHit" class="chart-hit" x="0" y="0" width="600" height="130"></rect>
+            <g id="chartTooltip" class="chart-tooltip" display="none" pointer-events="none">
+              <rect id="tooltipBox" x="0" y="0" width="188" height="38" rx="6"></rect>
+              <text id="tooltipDate" x="8" y="14"></text>
+              <text id="tooltipAmount" class="tooltip-amount" x="8" y="29"></text>
+            </g>
+          </svg>
+          <div class="chart-skeleton" aria-hidden="true"></div>
+        </div>
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label" id="cosTitle"></div>
+            <div class="stat-value"><span id="coCount" class="dynamic-value skeleton" aria-label="Loading Credit Officers"></span> <span id="coUnit">(CO)</span></div>
+            <div class="stat-meta" id="provinceCount"></div>
+            <div class="avatars" id="coAvatars" aria-label="Top provinces">
+              <span class="avatar dynamic-value skeleton"></span><span class="avatar dynamic-value skeleton"></span><span class="avatar dynamic-value skeleton"></span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" id="capitalTitle"></div>
+            <div class="stat-value"><span id="capitalTotal" class="dynamic-value skeleton" aria-label="Loading capital"></span> <span id="capitalCurrency"></span></div>
+            <div class="capital-meta"><span id="capitalRatio" class="dynamic-value skeleton"></span><span id="capitalLoans" class="dynamic-value skeleton"></span></div>
+            <div class="capital-progress" role="progressbar" aria-label="Active capital percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="capitalProgress"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="secure" id="secureLabel"></div>
+    </section>
 
-      <div class="hero-visual-glow" aria-hidden="true"></div>
-      <img src="./assets/login-hero-3d.png" alt="Loan Tracker 3D house, calculator, and coins illustration" />
-    </aside>
+    <section class="login-side" id="loginSide">
+      <div class="top-tools"><button class="lang-round" type="button" id="kmBtn" aria-pressed="false">ខ្មែរ</button><button class="lang-text" type="button" id="enBtn" aria-pressed="false">EN</button><button class="theme" type="button" id="themeToggle" aria-label="Theme" aria-pressed="false"></button></div>
+      <div class="login-card">
+        <div class="card-brand"><img src="assets/loan-tracker-logo.png" alt="Loan Tracker"><div class="card-brand-name">LOAN TRACKER<span id="formBrandSubtitle"></span></div></div>
+        <h2 id="formTitle"></h2>
+        <p class="subtitle" id="formSubtitle"></p>
+        <div class="roles" id="roles">
+          <button class="role active" type="button" data-role="owner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><strong data-role-label="owner"></strong><small data-role-subtitle="owner"></small></button>
+          <button class="role" type="button" data-role="accountant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><strong data-role-label="accountant"></strong><small data-role-subtitle="accountant"></small></button>
+          <button class="role" type="button" data-role="co"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 7h5M16 11h5"/></svg><strong data-role-label="co"></strong><small data-role-subtitle="co"></small></button>
+        </div>
+        <form id="loginForm">
+          <div class="error" id="errorMsg" role="alert" aria-live="polite"></div>
+          <div class="field"><label for="email" id="emailLabel"></label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><input id="email" type="email" autocomplete="username" placeholder="name@example.com" required></div></div>
+          <div class="field"><label for="password" id="passwordLabel"></label><div class="input-wrap"><svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="password" type="password" autocomplete="current-password" placeholder="••••••••••" required><button class="eye" type="button" id="togglePw" aria-label="Show password"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+          <div class="form-meta"><label class="remember"><input type="checkbox" id="remember"><span id="rememberLabel"></span></label><a class="forgot" href="#" id="forgot"></a></div>
+          <button class="submit" id="submitBtn" type="submit"><span id="submitText"></span></button>
+        </form>
+        <div class="divider" id="signinDivider"></div>
+        <button class="qr-btn" type="button" id="qrButton"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h3v3h-3v-3zm5 0h2v5h-5v-2h3v-3zm-5 7h2v2h-2v-2zm4 0h3v2h-3v-2z"/></svg><span id="qrLabel"></span></button>
+      </div>
+      <div class="customer-link"><span id="customerPrompt"></span><a href="customer-login.html" id="customerLink"></a></div>
+    </section>
   </main>
+  <script src="js/api.js"></script>
+  <script>
+    const copy = {
+      en: {
+        brandSub: 'Staff & Bank Management',
+        heroTitle: 'Track and manage loans across your portfolio',
+        heroSubtitle: 'Advanced Loan Tracking & Portfolio Performance Intelligence',
+        heroDescription: 'Unified workspace for bank owners, branch managers, accountants, and credit officers.',
+        collectionsTitle: 'Collections Overview',
+        range: 'Range',
+        syncing: 'Syncing…',
+        live: 'Live Sync',
+        offline: 'Offline',
+        previous: 'vs previous',
+        coTitle: 'Active Credit Officers',
+        coUnit: 'COs',
+        provinces: 'Provinces',
+        capitalTitle: 'Capital',
+        active: 'Active',
+        activeLoans: 'active loans',
+        secure: '256-Bit SSL · Customer Data Protection',
+        formBrandSubtitle: 'Staff & Management Portal',
+        formTitle: 'Staff & Management Sign In',
+        formSubtitle: 'Select your role and enter your account credentials to continue.',
+        ownerKh: 'Bank Owner',
+        ownerEn: 'Bank Owner',
+        accountantKh: 'Accountant',
+        accountantEn: 'Accountant',
+        coKh: 'Credit Officer',
+        coEn: 'Credit Officer',
+        emailLabel: 'Email address',
+        emailPlaceholder: 'name@example.com',
+        passwordLabel: 'Password',
+        remember: 'Remember me',
+        forgot: 'Forgot password?',
+        signIn: 'Sign In →',
+        signingIn: 'Signing in…',
+        divider: 'or sign in with',
+        qr: 'Scan Staff QR Code',
+        qrUnavailable: 'Staff QR login is not configured yet.',
+        customerPrompt: 'Customer Portal?',
+        customerLink: 'Sign in here',
+        contactAdmin: 'Please contact an administrator to reset your password.',
+        invalidCredentials: 'Email or password is incorrect.',
+        inactive: 'This account is deactivated.',
+        serverOffline: 'Unable to reach the sign-in service. Check your connection and try again.',
+        loginFailed: 'Sign-in failed. Please try again.',
+        tokenMissing: 'Sign-in did not return an authentication token.',
+        mismatch: 'This account is not a {role} account.',
+        loadingOverview: 'Loading live overview…',
+        overviewOffline: 'Overview service is unavailable.',
+        chartDate: 'Date',
+        chartAmount: 'Collections',
+        roleOwner: 'Bank Owner',
+        roleAccountant: 'Accountant',
+        roleCo: 'Credit Officer',
+        unknown: '—'
+      },
+      km: {
+        brandSub: 'ប្រព័ន្ធគ្រប់គ្រងបុគ្គលិក និងធនាគារ',
+        heroTitle: 'តាមដាន និងគ្រប់គ្រងកម្ចីទូទាំងប្រព័ន្ធ',
+        heroSubtitle: 'ប្រព័ន្ធតាមដានកម្ចី និងវិភាគផលប័ត្រកម្រិតខ្ពស់',
+        heroDescription: 'កន្លែងធ្វើការរួមសម្រាប់ម្ចាស់ធនាគារ អ្នកគ្រប់គ្រងសាខា គណនេយ្យករ និងមន្ត្រីឥណទាន។',
+        collectionsTitle: 'ទិដ្ឋភាពទូទៅនៃការប្រមូលប្រាក់',
+        range: 'រយៈពេល',
+        syncing: 'កំពុងធ្វើសមកាលកម្ម…',
+        live: 'ធ្វើសមកាលកម្មផ្ទាល់',
+        offline: 'ក្រៅបណ្ដាញ',
+        previous: 'ធៀបនឹងរយៈពេលមុន',
+        coTitle: 'មន្ត្រីឥណទានសកម្ម',
+        coUnit: 'នាក់ (CO)',
+        provinces: 'ខេត្ត/រាជធានី',
+        capitalTitle: 'ទុន',
+        active: 'សកម្ម',
+        activeLoans: 'កម្ចីសកម្ម',
+        secure: 'SSL 256 ប៊ីត · ការការពារទិន្នន័យអតិថិជន',
+        formBrandSubtitle: 'ប្រព័ន្ធបុគ្គលិក និងអ្នកគ្រប់គ្រង',
+        formTitle: 'ចូលប្រព័ន្ធបុគ្គលិក និងអ្នកគ្រប់គ្រង',
+        formSubtitle: 'សូមជ្រើសរើសតួនាទី ហើយបញ្ចូលព័ត៌មានគណនីរបស់អ្នក។',
+        ownerKh: 'ម្ចាស់ធនាគារ',
+        ownerEn: 'Bank Owner',
+        accountantKh: 'គណនេយ្យករ',
+        accountantEn: 'Accountant',
+        coKh: 'មន្ត្រីឥណទាន',
+        coEn: 'Credit Officer',
+        emailLabel: 'អ៊ីមែល · Email',
+        emailPlaceholder: 'បញ្ចូលអ៊ីមែលរបស់អ្នក',
+        passwordLabel: 'ពាក្យសម្ងាត់ · Password',
+        remember: 'ចងចាំខ្ញុំ · Remember me',
+        forgot: 'ភ្លេចពាក្យសម្ងាត់?',
+        signIn: 'ចូលប្រព័ន្ធ →',
+        signingIn: 'កំពុងចូលប្រព័ន្ធ…',
+        divider: 'ឬ ចូលប្រព័ន្ធជាមួយ',
+        qr: 'ស្កេន QR សម្រាប់បុគ្គលិក',
+        qrUnavailable: 'មិនទាន់បានកំណត់ការចូលដោយ QR សម្រាប់បុគ្គលិកទេ។',
+        customerPrompt: 'អតិថិជន?',
+        customerLink: 'ចូលប្រព័ន្ធនៅទីនេះ',
+        contactAdmin: 'សូមទាក់ទងអ្នកគ្រប់គ្រងដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ។',
+        invalidCredentials: 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។',
+        inactive: 'គណនីនេះត្រូវបានបិទ។',
+        serverOffline: 'មិនអាចភ្ជាប់ទៅសេវាចូលប្រព័ន្ធបានទេ។ សូមពិនិត្យការតភ្ជាប់ហើយព្យាយាមម្ដងទៀត។',
+        loginFailed: 'ការចូលប្រព័ន្ធបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។',
+        tokenMissing: 'ការចូលប្រព័ន្ធមិនបានផ្ដល់សញ្ញាសម្គាល់សុវត្ថិភាពទេ។',
+        mismatch: 'គណនីនេះមិនមែនជាគណនី {role} ទេ។',
+        loadingOverview: 'កំពុងផ្ទុកទិដ្ឋភាពផ្ទាល់…',
+        overviewOffline: 'សេវាទិដ្ឋភាពទូទៅមិនអាចប្រើបានទេ។',
+        chartDate: 'កាលបរិច្ឆេទ',
+        chartAmount: 'ប្រាក់ប្រមូលបាន',
+        roleOwner: 'ម្ចាស់ធនាគារ',
+        roleAccountant: 'គណនេយ្យករ',
+        roleCo: 'មន្ត្រីឥណទាន',
+        unknown: '—'
+      }
+    };
 
-  <script src="./js/login.js"></script>
+    const overviewState = {
+      language: (localStorage.getItem('loan_tracker_lang') || localStorage.getItem('lt_lang')) === 'en' ? 'en' : 'km',
+      range: '7d',
+      dataRange: '7d',
+      currency: 'USD',
+      overview: null,
+      requestSequence: 0,
+      selectedRole: 'owner',
+      syncState: 'loading',
+      syncDetail: ''
+    };
+    const themeIcons = {
+      light: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12z"/></svg>'
+    };
+    let chartPoints = [];
+    let chartAnimationFrame = 0;
+    let loginError = null;
+    let loginLoading = false;
+    const el = id => document.getElementById(id);
+    const text = key => copy[overviewState.language][key] || copy.en[key] || key;
+    const roleNames = {
+      owner: { en: copy.en.roleOwner, km: copy.km.roleOwner },
+      accountant: { en: copy.en.roleAccountant, km: copy.km.roleAccountant },
+      co: { en: copy.en.roleCo, km: copy.km.roleCo }
+    };
+    const numberFormat = () => new Intl.NumberFormat(overviewState.language === 'km' ? 'km-KH' : 'en-US');
+    const moneyFormat = currency => new Intl.NumberFormat(overviewState.language === 'km' ? 'km-KH' : 'en-US', {
+      minimumFractionDigits: currency === 'KHR' ? 0 : 2,
+      maximumFractionDigits: currency === 'KHR' ? 0 : 2
+    });
+
+    function setLanguage(language) {
+      overviewState.language = language;
+      localStorage.setItem('loan_tracker_lang', language);
+      localStorage.setItem('lt_lang', language);
+      document.documentElement.lang = language;
+      el('brandSub').textContent = text('brandSub');
+      el('heroTitle').textContent = text('heroTitle');
+      el('heroSubtitle').textContent = text('heroSubtitle');
+      el('heroDescription').textContent = text('heroDescription');
+      el('collectionsTitle').textContent = text('collectionsTitle');
+      el('rangeLabel').textContent = text('range');
+      el('rangeSelect').setAttribute('aria-label', text('range'));
+      document.querySelector('.currency-toggle').setAttribute('aria-label', language === 'km' ? 'រូបិយប័ណ្ណ' : 'Currency');
+      el('cosTitle').textContent = text('coTitle');
+      el('coUnit').textContent = overviewState.language === 'km' ? text('coUnit') : 'COs';
+      el('coAvatars').setAttribute('aria-label', language === 'km' ? 'ខេត្ត/រាជធានីដែលមានមន្ត្រីឥណទាន' : 'Provinces with Credit Officers');
+      el('capitalTitle').textContent = text('capitalTitle');
+      el('secureLabel').textContent = text('secure');
+      el('formBrandSubtitle').textContent = text('formBrandSubtitle');
+      el('formTitle').textContent = text('formTitle');
+      el('formSubtitle').textContent = text('formSubtitle');
+      el('emailLabel').textContent = text('emailLabel');
+      el('passwordLabel').textContent = text('passwordLabel');
+      el('email').placeholder = text('emailPlaceholder');
+      el('rememberLabel').textContent = text('remember');
+      el('forgot').textContent = text('forgot');
+      el('signinDivider').textContent = text('divider');
+      el('qrLabel').textContent = text('qr');
+      el('customerPrompt').textContent = text('customerPrompt');
+      el('customerLink').textContent = text('customerLink');
+      el('kmBtn').setAttribute('aria-pressed', String(language === 'km'));
+      el('enBtn').setAttribute('aria-pressed', String(language === 'en'));
+      el('kmBtn').classList.toggle('active', language === 'km');
+      el('enBtn').classList.toggle('active', language === 'en');
+      document.querySelectorAll('[data-role-label]').forEach(node => {
+        node.textContent = roleNames[node.dataset.roleLabel][language];
+      });
+      document.querySelectorAll('[data-role-subtitle]').forEach(node => {
+        const role = node.dataset.roleSubtitle;
+        const key = role === 'owner' ? 'ownerEn' : role === 'accountant' ? 'accountantEn' : 'coEn';
+        node.textContent = text(key);
+      });
+      const currentTheme = el('loginSide').classList.contains('dark');
+      el('themeToggle').setAttribute('aria-label', currentTheme
+        ? (language === 'km' ? 'ប្ដូរទៅរូបរាងភ្លឺ' : 'Switch to light theme')
+        : (language === 'km' ? 'ប្ដូរទៅរូបរាងងងឹត' : 'Switch to dark theme'));
+      el('themeToggle').setAttribute('aria-pressed', String(currentTheme));
+      el('themeToggle').innerHTML = currentTheme ? themeIcons.dark : themeIcons.light;
+      document.querySelector('.capital-progress').setAttribute('aria-label', `${text('capitalTitle')} · ${text('active')}`);
+      renderOverview(overviewState.overview);
+      setSync(overviewState.overview ? overviewState.syncState : 'loading', overviewState.syncDetail);
+      el('chartTooltip').setAttribute('display', 'none');
+      const passwordVisible = el('password').type === 'text';
+      el('togglePw').setAttribute('aria-label', language === 'km'
+        ? (passwordVisible ? 'លាក់ពាក្យសម្ងាត់' : 'បង្ហាញពាក្យសម្ងាត់')
+        : (passwordVisible ? 'Hide password' : 'Show password'));
+      if (loginError) showLoginError(loginError.key, loginError.values);
+      updateSubmitButton();
+    }
+
+    function setSync(state, detail = '') {
+      overviewState.syncState = state;
+      overviewState.syncDetail = detail;
+      const pill = el('syncStatus');
+      pill.classList.remove('loading', 'offline');
+      if (state !== 'online') pill.classList.add(state);
+      el('syncLabel').textContent = state === 'online'
+        ? text('live')
+        : state === 'loading'
+          ? text('syncing')
+          : text('offline');
+      pill.title = detail || (state === 'offline' ? text('overviewOffline') : '');
+    }
+
+    function setMetric(id, value) {
+      const node = el(id);
+      node.textContent = value;
+      node.classList.remove('skeleton');
+      node.removeAttribute('aria-label');
+    }
+
+    function formatMoney(value, currency = overviewState.currency) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return text('unknown');
+      return moneyFormat(currency).format(amount);
+    }
+
+    function formatDate(value, axis = false) {
+      const dateValue = String(value || '');
+      const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(dateValue) ? `${dateValue}T00:00:00` : dateValue);
+      if (Number.isNaN(date.getTime())) return String(value || '');
+      const locale = overviewState.language === 'km' ? 'km-KH' : 'en-US';
+      return axis
+        ? date.toLocaleDateString(locale, overviewState.dataRange === '7d' ? { weekday: 'short' } : { month: 'short', day: 'numeric' })
+        : date.toLocaleDateString(locale, { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function smoothPath(points) {
+      if (!points.length) return '';
+      let path = `M ${points[0].x.toFixed(2)} ${points[0].y.toFixed(2)}`;
+      for (let index = 1; index < points.length; index += 1) {
+        const previous = points[index - 1];
+        const point = points[index];
+        const middleX = (previous.x + point.x) / 2;
+        path += ` Q ${middleX.toFixed(2)} ${previous.y.toFixed(2)} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`;
+      }
+      return path;
+    }
+
+    function resamplePoints(points, count) {
+      if (!points.length || !count) return [];
+      if (points.length === 1) return Array.from({ length: count }, () => ({ ...points[0] }));
+      return Array.from({ length: count }, (_, index) => {
+        const position = count === 1 ? 0 : index * (points.length - 1) / (count - 1);
+        const lower = Math.floor(position);
+        const upper = Math.min(points.length - 1, lower + 1);
+        const fraction = position - lower;
+        return {
+          x: points[lower].x + (points[upper].x - points[lower].x) * fraction,
+          y: points[lower].y + (points[upper].y - points[lower].y) * fraction
+        };
+      });
+    }
+
+    function paintChart(points) {
+      const line = smoothPath(points);
+      el('chartLine').setAttribute('d', line);
+      el('chartArea').setAttribute('d', points.length
+        ? `${line} L ${points[points.length - 1].x.toFixed(2)} 115 L ${points[0].x.toFixed(2)} 115 Z`
+        : '');
+      const last = points[points.length - 1];
+      el('chartEndpoint').setAttribute('cx', last ? last.x : 0);
+      el('chartEndpoint').setAttribute('cy', last ? last.y : 0);
+      el('chartEndpointGlow').setAttribute('cx', last ? last.x : 0);
+      el('chartEndpointGlow').setAttribute('cy', last ? last.y : 0);
+      el('chartEndpoint').setAttribute('opacity', last ? '1' : '0');
+      el('chartEndpointGlow').setAttribute('opacity', last ? '1' : '0');
+    }
+
+    function transitionChart(targetPoints) {
+      if (chartAnimationFrame) cancelAnimationFrame(chartAnimationFrame);
+      if (!chartPoints.length || !targetPoints.length) {
+        chartPoints = targetPoints;
+        paintChart(targetPoints);
+        return;
+      }
+      const startPoints = resamplePoints(chartPoints, targetPoints.length);
+      const startTime = performance.now();
+      const duration = 420;
+      const step = now => {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        paintChart(targetPoints.map((point, index) => ({
+          x: startPoints[index].x + (point.x - startPoints[index].x) * eased,
+          y: startPoints[index].y + (point.y - startPoints[index].y) * eased
+        })));
+        if (progress < 1) chartAnimationFrame = requestAnimationFrame(step);
+        else chartAnimationFrame = 0;
+      };
+      chartPoints = targetPoints;
+      chartAnimationFrame = requestAnimationFrame(step);
+    }
+
+    function renderChart(overview) {
+      const rows = Array.isArray(overview?.series) ? overview.series : [];
+      const values = rows.map(row => Number(row.amount || 0));
+      const max = Math.max(0, ...values);
+      const min = Math.min(0, ...values);
+      const span = max - min || 1;
+      const left = 8, right = 592, top = 14, bottom = 115;
+      const points = values.map((value, index) => ({
+        x: rows.length < 2 ? (left + right) / 2 : left + index * ((right - left) / (rows.length - 1)),
+        y: bottom - ((value - min) / span) * (bottom - top)
+      }));
+      transitionChart(points);
+      const labelCount = Math.min(7, rows.length);
+      el('chartLabels').replaceChildren();
+      for (let index = 0; index < labelCount; index += 1) {
+        const rowIndex = labelCount <= 1 ? 0 : Math.round(index * (rows.length - 1) / (labelCount - 1));
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', points[rowIndex].x);
+        label.setAttribute('y', '151');
+        label.setAttribute('text-anchor', index === 0 ? 'start' : index === labelCount - 1 ? 'end' : 'middle');
+        label.textContent = formatDate(rows[rowIndex].date || rows[rowIndex].label, true);
+        el('chartLabels').appendChild(label);
+      }
+      el('chartHit').onpointermove = event => {
+        if (!rows.length) return;
+        const box = el('chartHit').getBoundingClientRect();
+        const chartX = (event.clientX - box.left) * 600 / box.width;
+        const index = points.reduce((best, point, candidate) =>
+          Math.abs(point.x - chartX) < Math.abs(points[best].x - chartX) ? candidate : best, 0);
+        const point = points[index];
+        const tooltipX = Math.max(0, Math.min(404, point.x + 8));
+        const tooltipY = Math.max(3, Math.min(80, point.y - 44));
+        el('chartTooltip').setAttribute('transform', `translate(${tooltipX} ${tooltipY})`);
+        el('tooltipDate').textContent = formatDate(rows[index].date || rows[index].label);
+        el('tooltipAmount').textContent = `${text('chartAmount')}: ${formatMoney(values[index])} ${overviewState.currency}`;
+        el('chartTooltip').setAttribute('display', 'block');
+      };
+      el('chartHit').onpointerleave = () => el('chartTooltip').setAttribute('display', 'none');
+    }
+
+    function renderOverview(overview) {
+      if (!overview || !overview.cos || !overview.capital || !Array.isArray(overview.series)) return;
+      const currency = overview.currency || overviewState.currency;
+      setMetric('collectionTotal', formatMoney(overview.headlineTotal, currency));
+      el('collectionCurrency').textContent = currency;
+      const delta = Number(overview.deltaPercent);
+      const growth = el('collectionGrowth');
+      setMetric('collectionGrowth', `${delta > 0 ? '+' : ''}${Number.isFinite(delta) ? delta.toFixed(1) : '0.0'}% · ${text('previous')} ${overviewState.dataRange.toUpperCase()}`);
+      growth.classList.toggle('negative', delta < 0);
+      const coCount = Number(overview.cos.onlineCount ?? overview.cos.total);
+      setMetric('coCount', Number.isFinite(coCount) ? numberFormat().format(coCount) : text('unknown'));
+      el('provinceCount').textContent = `${numberFormat().format(Number(overview.cos.provincesCount || 0))} ${text('provinces')}`;
+      const codes = Array.isArray(overview.cos.topCodes) ? overview.cos.topCodes.slice(0, 3) : [];
+      const overflow = Math.max(0, Number(overview.cos.overflowCount || 0));
+      const avatarStack = el('coAvatars');
+      avatarStack.replaceChildren();
+      [...codes, ...(overflow ? [`+${numberFormat().format(overflow)}`] : [])].forEach((code, index) => {
+        const badge = document.createElement('span');
+        badge.className = `avatar${String(code).startsWith('+') ? ' avatar-overflow' : ''}`;
+        badge.textContent = code;
+        badge.title = String(code).startsWith('+')
+          ? `${numberFormat().format(overflow)} ${text('provinces')}`
+          : `${text('coTitle')}: ${code}`;
+        avatarStack.appendChild(badge);
+      });
+      const capital = overview.capital;
+      const activePercent = Math.max(0, Math.min(100, Number(capital.activePercent || 0)));
+      setMetric('capitalTotal', formatMoney(capital.total, currency));
+      el('capitalCurrency').textContent = currency;
+      setMetric('capitalRatio', `${activePercent.toFixed(1)}% · ${text('active')}`);
+      const activeLoans = Number(capital.activeLoanCount);
+      setMetric('capitalLoans', Number.isFinite(activeLoans)
+        ? `${numberFormat().format(activeLoans)} ${text('activeLoans')}`
+        : text('unknown'));
+      el('capitalProgress').style.width = `${activePercent}%`;
+      el('capitalProgress').parentElement.setAttribute('aria-valuenow', String(activePercent));
+      renderChart(overview);
+      el('chartCard').classList.remove('loading');
+      el('chartCard').setAttribute('aria-busy', 'false');
+    }
+
+    function unavailableMetrics() {
+      ['collectionTotal', 'collectionGrowth', 'coCount', 'capitalTotal', 'capitalRatio', 'capitalLoans'].forEach(id => setMetric(id, text('unknown')));
+      el('provinceCount').textContent = text('unknown');
+      el('collectionCurrency').textContent = overviewState.currency;
+      el('capitalCurrency').textContent = overviewState.currency;
+      el('coAvatars').replaceChildren();
+      el('chartLine').setAttribute('d', '');
+      el('chartArea').setAttribute('d', '');
+      chartPoints = [];
+      if (chartAnimationFrame) cancelAnimationFrame(chartAnimationFrame);
+      chartAnimationFrame = 0;
+      el('chartLabels').replaceChildren();
+      el('chartCard').classList.remove('loading');
+      el('chartCard').setAttribute('aria-busy', 'false');
+      el('capitalProgress').style.width = '0%';
+      el('capitalProgress').parentElement.setAttribute('aria-valuenow', '0');
+    }
+
+    function validateOverview(response) {
+      const data = response && response.data;
+      if (!response?.success || !data || !Array.isArray(data.series) || !data.cos || !data.capital) {
+        throw new Error(text('overviewOffline'));
+      }
+      return data;
+    }
+
+    async function loadOverview() {
+      const sequence = ++overviewState.requestSequence;
+      const requestRange = overviewState.range;
+      const requestCurrency = overviewState.currency;
+      el('chartCard').classList.add('loading');
+      el('chartCard').setAttribute('aria-busy', 'true');
+      setSync('loading');
+      try {
+        const response = await Api.getPublicOverview({ range: requestRange, currency: requestCurrency });
+        if (sequence !== overviewState.requestSequence) return;
+        const data = validateOverview(response);
+        if (data.currency !== requestCurrency) throw new Error(text('overviewOffline'));
+        overviewState.overview = data;
+        overviewState.dataRange = requestRange;
+        renderOverview(data);
+        setSync('online');
+      } catch (error) {
+        if (sequence !== overviewState.requestSequence) return;
+        if (overviewState.overview && overviewState.overview.currency !== requestCurrency) {
+          overviewState.overview = convertOverview(overviewState.overview, requestCurrency);
+          renderOverview(overviewState.overview);
+        } else if (!overviewState.overview) {
+          unavailableMetrics();
+        }
+        setSync('offline');
+      }
+    }
+
+    function convertOverview(overview, targetCurrency) {
+      if (!overview || overview.currency === targetCurrency) return overview;
+      const rate = Number(overview.exchangeRate) || 4100;
+      const convert = value => overview.currency === 'USD' ? Number(value || 0) * rate : Number(value || 0) / rate;
+      return {
+        ...overview,
+        currency: targetCurrency,
+        headlineTotal: convert(overview.headlineTotal),
+        series: overview.series.map(row => ({ ...row, amount: convert(row.amount) })),
+        capital: {
+          ...overview.capital,
+          total: convert(overview.capital.total),
+          disbursed: convert(overview.capital.disbursed),
+          available: convert(overview.capital.available)
+        }
+      };
+    }
+
+    function normalizeRole(role) {
+      const normalized = String(role || '').toLowerCase();
+      if (['owner', 'admin'].includes(normalized)) return 'owner';
+      if (normalized === 'accountant') return 'accountant';
+      if (['co', 'staff', 'credit_officer'].includes(normalized)) return 'co';
+      return '';
+    }
+
+    function updateSubmitButton(loading = loginLoading) {
+      loginLoading = loading;
+      const button = el('submitBtn');
+      button.disabled = loading;
+      button.innerHTML = loading
+        ? `<span class="spinner" aria-hidden="true"></span><span>${text('signingIn')}</span>`
+        : `<span id="submitText">${text('signIn')}</span>`;
+    }
+
+    function showLoginError(key, values = {}) {
+      loginError = { key, values };
+      const box = el('errorMsg');
+      const message = key === 'mismatch'
+        ? text(key).replace('{role}', roleNames[values.role][overviewState.language])
+        : text(key);
+      box.textContent = message;
+      box.classList.add('show');
+    }
+
+    function clearStoredAuth() {
+      ['loan_tracker_token', 'lt_token', 'token', 'authToken', 'accessToken', 'lt_refresh', 'refreshToken', 'lt_user', 'user', 'lt_remember']
+        .forEach(key => { localStorage.removeItem(key); sessionStorage.removeItem(key); });
+    }
+
+    function storeSession(user, token, refreshToken, remember) {
+      clearStoredAuth();
+      const storage = remember ? localStorage : sessionStorage;
+      storage.setItem('lt_remember', remember ? 'true' : 'false');
+      Api.token = token;
+      Api.refreshToken = refreshToken || null;
+      Api.user = user;
+    }
+
+    document.querySelectorAll('.role').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('.role').forEach(role => role.classList.remove('active'));
+      button.classList.add('active');
+      overviewState.selectedRole = button.dataset.role;
+      loginError = null;
+      el('errorMsg').classList.remove('show');
+    }));
+
+    el('togglePw').addEventListener('click', () => {
+      const showing = el('password').type === 'password';
+      el('password').type = showing ? 'text' : 'password';
+      el('togglePw').setAttribute('aria-label', overviewState.language === 'km'
+        ? (showing ? 'លាក់ពាក្យសម្ងាត់' : 'បង្ហាញពាក្យសម្ងាត់')
+        : (showing ? 'Hide password' : 'Show password'));
+    });
+    el('forgot').addEventListener('click', event => {
+      event.preventDefault();
+      showLoginError('contactAdmin');
+    });
+    el('qrButton').addEventListener('click', () => window.alert(text('qrUnavailable')));
+    el('kmBtn').addEventListener('click', () => setLanguage('km'));
+    el('enBtn').addEventListener('click', () => setLanguage('en'));
+    el('themeToggle').addEventListener('click', () => {
+      const dark = !el('loginSide').classList.contains('dark');
+      el('loginSide').classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      localStorage.setItem('loan_tracker_theme', dark ? 'dark' : 'light');
+      setLanguage(overviewState.language);
+    });
+    el('rangeSelect').addEventListener('change', event => {
+      overviewState.range = event.target.value;
+      loadOverview();
+    });
+    document.querySelectorAll('[data-currency]').forEach(button => button.addEventListener('click', () => {
+      const currency = button.dataset.currency;
+      if (currency === overviewState.currency) return;
+      overviewState.currency = currency;
+      document.querySelectorAll('[data-currency]').forEach(item => {
+        const active = item === button;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      if (overviewState.overview) {
+        overviewState.overview = convertOverview(overviewState.overview, currency);
+        renderOverview(overviewState.overview);
+      }
+      loadOverview();
+    }));
+    el('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      loginError = null;
+      el('errorMsg').classList.remove('show');
+      updateSubmitButton(true);
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: el('email').value.trim(),
+            password: el('password').value
+          })
+        });
+        let data;
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error('loginFailed');
+        }
+        if (!response.ok) {
+          const errorMessage = data.code === 'ACCOUNT_DEACTIVATED'
+            ? 'inactive'
+            : response.status === 401
+              ? 'invalidCredentials'
+              : 'loginFailed';
+          throw new Error(errorMessage);
+        }
+        const payload = data.data || data;
+        const user = payload.user || data.user || {};
+        const token = payload.token || data.token;
+        const role = normalizeRole(user.role);
+        if (!token) throw new Error('tokenMissing');
+        if (role !== overviewState.selectedRole) {
+          const mismatch = new Error('mismatch');
+          mismatch.values = { role: overviewState.selectedRole };
+          throw mismatch;
+        }
+        storeSession(user, token, payload.refreshToken || data.refreshToken, el('remember').checked);
+        location.href = role === 'accountant'
+          ? 'accountant-dashboard.html'
+          : role === 'co'
+            ? 'co-dashboard.html'
+            : 'dashboard.html';
+      } catch (error) {
+        const key = error instanceof TypeError
+          ? 'serverOffline'
+          : Object.prototype.hasOwnProperty.call(copy.en, error.message) ? error.message : 'loginFailed';
+        showLoginError(key, error.values || {});
+      } finally {
+        updateSubmitButton(false);
+      }
+    });
+
+    const darkMode = localStorage.getItem('loan_tracker_theme') === 'dark';
+    el('loginSide').classList.toggle('dark', darkMode);
+    document.documentElement.classList.toggle('dark', darkMode);
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    setLanguage(overviewState.language);
+    el('rangeSelect').value = overviewState.range;
+    loadOverview();
+    window.setInterval(() => {
+      if (!document.hidden) loadOverview();
+    }, 45000);
+  </script>
 </body>
 </html>

@@ -73,6 +73,10 @@ async function loadDashboard() {
   }
   try {
     const res = await Api.get(url);
+    if (!res.data || !res.data.totals || !Array.isArray(res.data.by_currency)
+        || !Array.isArray(res.data.monthly_loans) || !Array.isArray(res.data.monthly_payments)) {
+      throw new Error(t('error_generic'));
+    }
     lastDashData = res.data;
     renderStats(res.data);
     renderCharts(res.data);
@@ -84,7 +88,10 @@ async function loadDashboard() {
 }
 
 function renderStats(data) {
-  const totals = data.totals || { total_loans: 0, active_loans: 0, paid_loans: 0, overdue_loans: 0 };
+  const totals = data.totals;
+  for (const key of ['total_loans', 'active_loans', 'paid_loans', 'overdue_loans']) {
+    if (!Number.isFinite(Number(totals[key]))) throw new Error(t('error_generic'));
+  }
   const cards = [
     { icon: 'money', cls: 'blue', label: t('total_loans'), id: 'cTotalLoans', sub: `${t('active_loans')}: ${totals.active_loans}` },
     { icon: 'trending', cls: 'navy', label: t('total_lent'), id: 'cLent', sub: '', perCurrency: 'total_lent' },
@@ -96,7 +103,7 @@ function renderStats(data) {
     { icon: 'users', cls: 'blue', label: t('active_loans'), id: 'cActive', sub: '' },
   ];
   document.getElementById('statsArea').innerHTML = `<div class="stats-grid">${cards.map(card => `
-    <div class="stat-card">
+    <div class="stat-card kpi-card">
       <div class="stat-icon ${card.cls}">${icon(card.icon)}</div>
       <div><div class="stat-label">${card.label}</div>
       <div class="stat-value" id="${card.id}">0</div>
@@ -110,14 +117,14 @@ function renderStats(data) {
   animateValue(document.getElementById('cOverdue'), totals.overdue_loans, v => Math.round(v));
   animateValue(document.getElementById('cActive'), totals.active_loans, v => Math.round(v));
 
-  (data.by_currency || []).forEach(cur => {
+  data.by_currency.forEach(cur => {
     const sym = cur.currency_symbol, code = cur.currency_code;
     const set = (id, key) => { const el = document.getElementById(id); if (el) animateValue(el, parseFloat(cur[key] || 0), v => fmtMoney(v, sym, code)); };
     set('cLent', 'total_lent'); set('cReceived', 'total_received'); set('cOutstanding', 'outstanding_balance'); set('cInterest', 'interest_expected');
   });
   // Secondary per-currency lines for lent card
   const subEl = document.getElementById('cLentSub');
-  if (subEl && (data.by_currency || []).length > 1) {
+  if (subEl && data.by_currency.length > 1) {
     subEl.textContent = data.by_currency.map(c => fmtMoney(c.total_lent, c.currency_symbol, c.currency_code)).join('  ·  ');
   }
 }
@@ -147,12 +154,12 @@ function renderCharts(data) {
   });
 
   if (charts.status) charts.status.destroy();
-  const tot = data.totals || {};
+  const tot = data.totals;
   charts.status = new Chart(document.getElementById('statusChart'), {
     type: 'doughnut',
     data: {
       labels: [t('active'), t('paid'), t('overdue')],
-      datasets: [{ data: [tot.active_loans || 0, tot.paid_loans || 0, tot.overdue_loans || 0], backgroundColor: ['#2563EB', '#16A34A', '#DC2626'], borderWidth: 3, borderColor: getComputedStyle(document.body).getPropertyValue('--card') }]
+      datasets: [{ data: [tot.active_loans, tot.paid_loans, tot.overdue_loans], backgroundColor: ['#2563EB', '#16A34A', '#DC2626'], borderWidth: 3, borderColor: getComputedStyle(document.body).getPropertyValue('--card') }]
     },
     options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
   });
@@ -294,7 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         data = await Api.get(`/api/cos/${coId}/clients`);
       } catch (error) {
-        alert(error.message || 'Error');
+        toast(error.message || t('error_generic'), 'error');
         return;
       }
 

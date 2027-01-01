@@ -1,0 +1,99 @@
+.borrower-profile-overlay { position:fixed; inset:0; z-index:1200; background:rgba(15,23,42,.36); display:flex; justify-content:flex-end; }
+.borrower-profile-drawer { width:min(820px,100%); height:100%; overflow:auto; padding:0 22px 26px; background:var(--surface,#fff); color:var(--text,#0f172a); box-shadow:-18px 0 50px rgba(15,23,42,.2); }
+.borrower-profile-drawer>header { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:72px; margin:0 -22px 20px; padding:12px 22px; border-bottom:1px solid var(--border,#e2e8f0); background:var(--surface,#fff); }
+.borrower-profile-brand { min-width:0; }
+.borrower-profile-brand h2 { margin:0; font-size:14px; font-weight:700; }
+.borrower-profile-close { width:34px; height:34px; flex:0 0 34px; border:1px solid var(--border,#e2e8f0); border-radius:9px; background:transparent; color:inherit; font-size:22px; line-height:1; cursor:pointer; }
+.borrower-profile-content { padding:0 0 16px; }
+.borrower-profile-head { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.borrower-profile-head h2 { margin:0 0 5px; font-size:21px; line-height:1.2; }
+.borrower-profile-head p { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0; color:var(--text-muted,#64748b); font-size:12px; overflow-wrap:anywhere; }
+.borrower-profile-head p>span,.borrower-profile-location,.borrower-profile-due-date { display:inline-flex; align-items:center; gap:5px; }
+.borrower-profile-head p svg,.borrower-profile-location svg,.borrower-profile-due-date svg { width:14px; height:14px; flex:0 0 14px; }
+.borrower-profile-avatar { width:52px; height:52px; display:grid; place-items:center; flex:0 0 52px; border-radius:50%; background:linear-gradient(145deg,#51c9e8,#3c74df); color:#fff; font-size:22px; font-weight:700; }
+.borrower-profile-person { min-width:0; }
+.borrower-profile-head-meta { display:flex; align-items:flex-end; flex-direction:column; gap:7px; margin-left:auto; }
+.borrower-profile-status { padding:5px 11px; border-radius:999px; background:#10b981; color:#fff; font-size:11px; font-weight:700; white-space:nowrap; }
+.borrower-profile-location { max-width:210px; padding:4px 9px; border-radius:999px; background:#f1f5f9; color:#475569; font-size:11px; }
+.borrower-profile-actions { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+.borrower-profile-action { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:32px; padding:6px 11px; border:1px solid #d5dbe4; border-radius:8px; background:#fff; color:#0f172a; font-family:inherit; font-size:12px; font-weight:600; line-height:1.3; cursor:pointer; transition:background .15s,border-color .15s; }
+.borrower-profile-action:hover:not(:disabled) { background:#f8fafc; border-color:#aeb8c6; }
+.borrower-profile-action svg { width:14px; height:14px; flex:0 0 14px; }
+.borrower-profile-action:disabled { cursor:not-allowed; opacity:.52; }
+.borrower-profile-facts,.borrower-profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 18px; }
+.borrower-profile-facts>article { display:flex; align-items:flex-start; gap:10px; min-width:0; min-height:110px; padding:14px 12px; border:1px solid #e1e6eb; border-radius:13px; background:var(--surface,#fff); box-shadow:0 1px 2px rgba(15,23,42,.025); }
+.borrower-profile-fact-icon { display:grid; place-items:center; width:30px; height:30px; flex:0 0 30px; border-radius:8px; background:#f1f5f9; color:#64748b; }
+.borrower-profile-fact-icon svg { width:17px; height:17px; }
+.borrower-profile-facts>article>div { display:grid; gap:11px; min-width:0; }
+.borrower-profile-facts>article>div>div { min-width:0; }
+.borrower-profile-facts small,.borrower-profile-stats small { display:block; margin-bottom:2px; color:#64748b; font-size:10px; line-height:1.4; }
+.borrower-profile-facts strong { display:block; color:#0f172a; font-size:11px; font-weight:600; overflow-wrap:anywhere; }
+.borrower-profile-stats { gap:12px; margin-bottom:20px; }
+.borrower-profile-stats>article { display:flex; flex-direction:column; justify-content:center; min-width:0; min-height:92px; padding:12px 14px; border:1px solid transparent; border-radius:13px; }
+.borrower-profile-stats small { margin-bottom:7px; font-size:11px; }
+.borrower-profile-stats strong { font-size:16px; line-height:1.35; overflow-wrap:anywhere; }
+.borrower-profile-stats article>span { margin-top:4px; font-size:10px; opacity:.72; }
+.borrower-profile-stat-total { background:#eaf2ff; border-color:#d0def5!important; color:#2456a6; }
+.borrower-profile-stat-total small { color:#315b9c; }
+.borrower-profile-stat-active { background:#e8fbf7; border-color:#c8e9e3!important; color:#1d817a; }
+.borrower-profile-stat-active small { color:#247d78; }
+.borrower-profile-stat-repayments { background:#fff5e5; border-color:#f0dfc0!important; color:#b87321; }
+.borrower-profile-stat-repayments small { color:#aa732e; }
+.borrower-profile-section { margin:20px 0; }
+.borrower-profile-section h3 { margin:0 0 10px; font-size:14px; font-weight:700; }
+.borrower-profile-section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+.borrower-profile-section-heading h3 { margin:0; }
+.borrower-profile-record-button { margin-top:8px; }
+.borrower-profile-section-heading .borrower-profile-record-button { margin-top:0; }
+.borrower-profile-table-wrap { overflow:auto; border:1px solid #e1e6eb; border-radius:12px; }
+.borrower-profile-table-wrap table { width:100%; border-collapse:collapse; min-width:680px; }
+.borrower-profile-table-wrap th,.borrower-profile-table-wrap td { padding:10px 11px; text-align:left; border-bottom:1px solid #edf0f3; white-space:nowrap; font-size:11px; }
+.borrower-profile-table-wrap th { background:#f8fafc; color:#475569; font-size:10px; font-weight:600; }
+.borrower-profile-loan-id { display:inline-block; padding:4px 8px; border-radius:6px; background:#edf4ff; color:#2456a6; font-weight:600; }
+.borrower-profile-loan-status { display:inline-block; padding:4px 8px; border-radius:999px; background:#e8f8f2; color:#268167; font-size:10px; font-weight:600; }
+.borrower-profile-loan-status.overdue { background:#fff0ee; color:#c24136; }
+.borrower-profile-loan-status.pending,.borrower-profile-loan-status.pending_owner_verification { background:#fff5df; color:#a66a1e; }
+.borrower-profile-due-date { color:#334155; }
+.borrower-profile-empty,.borrower-profile-loading { padding:20px!important; text-align:center!important; color:var(--text-muted,#64748b); }
+.borrower-profile-empty-card { display:flex; align-items:center; gap:15px; min-height:102px; padding:16px; border:1px solid #e1e6eb; border-radius:12px; background:#f8fafc; color:#64748b; }
+.borrower-profile-empty-icon { display:grid; place-items:center; width:54px; height:54px; flex:0 0 54px; border-radius:50%; background:#eaf2ff; color:#5883ca; }
+.borrower-profile-empty-icon svg { width:26px; height:26px; }
+.borrower-profile-empty-card>div { display:flex; align-items:flex-start; flex-direction:column; min-width:0; }
+.borrower-profile-empty-card strong { color:#0f172a; font-size:12px; }
+.borrower-profile-empty-card>div>span { margin-top:4px; font-size:11px; }
+.borrower-profile-error { margin:16px 0; padding:14px; border:1px solid #fecaca; border-radius:12px; background:#fef2f2; color:#991b1b; }
+.borrower-profile-inline-action { padding:5px 9px; border:1px solid var(--border,#cbd5e1); border-radius:7px; background:transparent; color:inherit; cursor:pointer; font:inherit; }
+.borrower-profile-full-link { display:inline-block; margin-top:8px; color:#2563eb; font-weight:700; }
+.borrower-profile-form-host:empty { display:none; }
+.borrower-profile-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; padding:16px; border:1px solid var(--border,#e2e8f0); border-radius:14px; background:rgba(148,163,184,.06); }
+.borrower-profile-form h3,.borrower-profile-form-message,.borrower-profile-form-actions { grid-column:1/-1; }
+.borrower-profile-form h3 { margin:0; }
+.borrower-profile-form label { display:grid; gap:6px; font-size:13px; font-weight:600; }
+.borrower-profile-form input,.borrower-profile-form select,.borrower-profile-form textarea { width:100%; min-width:0; padding:9px 10px; border:1px solid var(--border,#cbd5e1); border-radius:8px; background:var(--surface,#fff); color:inherit; font:inherit; }
+.borrower-profile-form-actions { display:flex; justify-content:flex-end; gap:8px; }
+.borrower-profile-form-message { margin:0; color:var(--text-muted,#64748b); font-size:13px; }
+.borrower-profile-page { min-height:100vh; padding:24px; background:var(--bg,#f1f5f9); color:var(--text,#0f172a); }
+.borrower-profile-page>header { max-width:1100px; margin:0 auto 18px; display:flex; align-items:center; justify-content:space-between; }
+.borrower-profile-page .brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+.borrower-profile-page .brand img { width:40px; height:40px; object-fit:contain; }
+.borrower-profile-page .brand-fallback { display:none; width:40px; height:40px; place-items:center; border-radius:10px; background:#0b2545; color:white; font-size:12px; font-weight:800; }
+.borrower-profile-page #borrowerProfilePageContent { max-width:1100px; margin:auto; padding:22px; border:1px solid var(--border,#e2e8f0); border-radius:18px; background:var(--surface,#fff); }
+html[data-theme="dark"] .borrower-profile-page { --bg:#070d19; --surface:#0f172a; --text:#f8fafc; --text-muted:#94a3b8; --border:#1e293b; }
+html[data-theme="dark"] .borrower-profile-status { background:#064e3b; color:#a7f3d0; }
+html[data-theme="dark"] .borrower-profile-error { background:#450a0a; color:#fecaca; border-color:#7f1d1d; }
+@media(max-width:700px) {
+  .borrower-profile-facts,.borrower-profile-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .borrower-profile-drawer { padding:14px; }
+  .borrower-profile-drawer>header { min-height:60px; margin:0 -14px 16px; padding:10px 14px; }
+  .borrower-profile-drawer>header h2 { font-size:13px; }
+  .borrower-profile-head { align-items:flex-start; flex-wrap:wrap; }
+  .borrower-profile-head-meta { align-items:flex-start; margin-left:66px; }
+  .borrower-profile-status { margin-left:0; }
+  .borrower-profile-section-heading { align-items:flex-start; flex-direction:column; }
+  .borrower-profile-form { grid-template-columns:1fr; }
+  .borrower-profile-page { padding:12px; }
+}
+@media(max-width:480px) {
+  .borrower-profile-facts,.borrower-profile-stats { grid-template-columns:1fr; }
+  .borrower-profile-empty-card { align-items:flex-start; }
+}

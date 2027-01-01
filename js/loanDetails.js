@@ -176,8 +176,8 @@ async function savePayment() {
   const data = Object.fromEntries(new FormData(f).entries());
   try {
     const proofFile = document.getElementById('paymentProofFile').files[0];
-    if (!proofFile || !['image/png', 'image/jpeg', 'image/webp'].includes(proofFile.type) || proofFile.size > 10 * 1024 * 1024) {
-      throw new Error('A PNG, JPEG, or WebP receipt image under 10 MB is required');
+    if (!proofFile || !['image/png', 'image/jpeg', 'image/webp'].includes(proofFile.type) || proofFile.size > 7 * 1024 * 1024) {
+      throw new Error('A PNG, JPEG, or WebP receipt image under 7 MB is required');
     }
     data.proof_image = await new Promise((resolve, reject) => {
       const reader = new FileReader();

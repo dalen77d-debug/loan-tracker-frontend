@@ -9,6 +9,9 @@ var activeDisbursementReceipt = null;
 var disbursementProofObjectUrl = null;
 var activeLoanDetailId = null;
 var loanEligibility = null;
+var customerLoanRequests = [];
+var customerRequestPage = 1;
+var customerRequestPageSize = 7;
 
 var LOAN_TEXT = {
   km: {
@@ -104,7 +107,26 @@ var LOAN_TEXT = {
     shortRef: 'លេខយោង',
     paymentSlip: 'បង្កាន់ដៃទូទាត់',
     co: 'មន្ត្រី CO',
-    paymentDate: 'ថ្ងៃទូទាត់'
+    paymentDate: 'ថ្ងៃទូទាត់',
+    requestSearchPlaceholder: 'ស្វែងរកលេខសំណើ ឈ្មោះ ឬលេខទូរស័ព្ទ...',
+    requestStatusAll: 'ស្ថានភាពទាំងអស់',
+    requestStatusPending: 'រង់ចាំ CO ពិនិត្យ',
+    requestStatusApproved: 'គណនេយ្យករបានអនុម័ត',
+    requestStatusDisbursed: 'បានបញ្ចេញប្រាក់',
+    requestStatusRejected: 'បានបដិសេធ',
+    requestSortNewest: 'ថ្មីបំផុត',
+    requestSortOldest: 'ចាស់បំផុត',
+    requestSortAmount: 'ចំនួនទឹកប្រាក់ខ្ពស់បំផុត',
+    requestKpiTotal: 'សរុប',
+    requestKpiPending: 'រង់ចាំ CO ពិនិត្យ',
+    requestKpiApproved: 'បានអនុម័ត',
+    requestKpiDisbursed: 'បានបញ្ចេញប្រាក់',
+    requestCustomerColumn: 'លេខសំណើ & អតិថិជន',
+    requestAmountTierColumn: 'ទឹកប្រាក់ & កម្រិត',
+    requestTermDatesColumn: 'រយៈពេល & កាលបរិច្ឆេទ',
+    requestPurposeCoColumn: 'គោលបំណង & មន្ត្រី CO',
+    noMatchingCustomerRequests: 'រកមិនឃើញសំណើដែលត្រូវគ្នាទេ',
+    requestPagination: 'បង្ហាញ {start}-{end} នៃ {total} សំណើ'
   },
   en: {
     loans: 'Loans',
@@ -199,7 +221,26 @@ var LOAN_TEXT = {
     shortRef: 'Ref',
     paymentSlip: 'Payment slip',
     co: 'CO',
-    paymentDate: 'Payment Date'
+    paymentDate: 'Payment Date',
+    requestSearchPlaceholder: 'Search request ID, customer, or phone...',
+    requestStatusAll: 'All statuses',
+    requestStatusPending: 'Pending CO Review',
+    requestStatusApproved: 'Accountant Approved',
+    requestStatusDisbursed: 'Disbursed',
+    requestStatusRejected: 'Rejected',
+    requestSortNewest: 'Newest',
+    requestSortOldest: 'Oldest',
+    requestSortAmount: 'Highest Amount',
+    requestKpiTotal: 'Total',
+    requestKpiPending: 'Pending',
+    requestKpiApproved: 'Approved',
+    requestKpiDisbursed: 'Disbursed',
+    requestCustomerColumn: 'Request ID & Customer',
+    requestAmountTierColumn: 'Amount & Tier',
+    requestTermDatesColumn: 'Term & Dates',
+    requestPurposeCoColumn: 'Purpose & CO',
+    noMatchingCustomerRequests: 'No matching loan requests',
+    requestPagination: 'Showing {start}-{end} of {total} requests'
   }
 };
 
@@ -237,22 +278,7 @@ window.escapeHtml = window.escapeHtml || function(str) {
 }
 
 async function apiFetch(url, options = {}) {
-  const token = Api.token;
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(options.headers || {})
-    }
-  });
-  if (res.status === 401) {
-    location.href = 'login.html';
-    return;
-  }
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || 'Request failed');
-  return data;
+  return Api.request(url, options);
 }
 
 async function loadSummary() {
@@ -274,49 +300,31 @@ async function loadSummary() {
 async function loadCustomerRequests() {
     const body = document.getElementById('customerRequestsBody');
     if (!body) return;
-    body.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;">${lt('loading')}</td></tr>`;
+    bindCustomerRequestReviewEvents(body);
+    body.innerHTML = `<tr><td colspan="6" class="request-table-empty">${lt('loading')}</td></tr>`;
     try {
       const response = await apiFetch('/api/loan-requests');
       const requests = response.data || response.requests || (Array.isArray(response) ? response : []);
       const targetRequest = new URLSearchParams(window.location.hash.split('&').slice(1).join('&')).get('request');
+      customerLoanRequests = requests;
+      customerRequestPage = 1;
+      if (targetRequest) {
+        document.getElementById('customerRequestSearch').value = '';
+        document.getElementById('customerRequestStatus').value = 'all';
+        document.getElementById('customerRequestSort').value = 'newest';
+      }
       document.getElementById('customerRequestsCount').textContent = `• ${requests.length}`;
       document.getElementById('customerRequestsHeaderCount').textContent = requests.length;
-
-      if (!requests.length) {
-        body.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--text-muted);">${lt('noCustomerRequests')}</td></tr>`;
-        return;
-      }
-
-      body.innerHTML = requests.map(request => {
-        const statusStyle = loanRequestStatusStyle(request.status);
-        const statusText = loanRequestStatusText(request.status);
-        const requestId = escapeHtml(request.id);
-        const reviewLabel = lt('review');
-        const coLabel = request.assigned_co_name
-          ? `${request.assigned_co_name}${request.assigned_co_employee_id ? ` (${request.assigned_co_employee_id})` : ''}`
-          : lt('autoAssign');
-        const termMonths = Number(request.term_months);
-        const termLabel = Number.isFinite(termMonths) && termMonths > 0
-          ? `${termMonths} ${I18n.lang === 'km' ? lt('month') : termMonths === 1 ? lt('month') : lt('months')}`
-          : '—';
-        return `
-          <tr class="request-review-row${String(request.id) === String(targetRequest) ? ' notification-target-highlight' : ''}" data-loan-request-id="${requestId}" onclick="openRequestApproval('${requestId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRequestApproval('${requestId}');}" tabindex="0">
-            <td style="padding:.75rem;"><strong>${escapeHtml(request.request_id)}</strong><div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(request.customer_email || '')}</div></td>
-            <td style="padding:.75rem;"><strong>${escapeHtml(request.customer_name || request.full_name || '-')}</strong><div style="font-size:.78rem;color:var(--text-muted);">${escapeHtml(request.customer_phone || request.phone_number || '-')}</div></td>
-            <td style="padding:.75rem;font-weight:700;">${fmtMoney(request.amount, request.currency)}</td>
-            <td style="padding:.75rem;white-space:nowrap;">${escapeHtml(loanRequestTierLabel(request))}</td>
-            <td style="padding:.75rem;">${escapeHtml(termLabel)}</td>
-            <td style="padding:.75rem;white-space:nowrap;">${escapeHtml(formatLoanRequestDate(request.borrow_date))} / ${escapeHtml(formatLoanRequestDate(request.repayment_date))}</td>
-            <td style="padding:.75rem;max-width:220px;">${escapeHtml(request.reason || request.purpose || '-')}</td>
-            <td style="padding:.75rem;white-space:nowrap;">${escapeHtml(coLabel)}</td>
-            <td style="padding:.75rem;white-space:nowrap;">${escapeHtml(formatLoanRequestDate(request.created_at))}</td>
-            <td class="request-actions" style="padding:.75rem;white-space:nowrap;">
-              <span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;margin-right:.35rem;${statusStyle}">${escapeHtml(statusText)}</span>
-              <button type="button" class="btn btn-sm request-action-review" onclick="event.stopPropagation();openRequestApproval('${requestId}')">${reviewLabel}</button>
-            </td>
-          </tr>`;
-      }).join('');
+      updateCustomerRequestKpis();
+      renderCustomerRequests();
       if (targetRequest) {
+          const targetIndex = [...customerLoanRequests]
+            .sort((a, b) => (new Date(b.created_at || 0).getTime() || 0) - (new Date(a.created_at || 0).getTime() || 0))
+            .findIndex(request => String(request.id) === String(targetRequest));
+          if (targetIndex >= 0) {
+            customerRequestPage = Math.floor(targetIndex / customerRequestPageSize) + 1;
+            renderCustomerRequests();
+          }
           const row = body.querySelector(`[data-loan-request-id="${targetRequest}"]`);
           if (row) {
             row.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -329,9 +337,163 @@ async function loadCustomerRequests() {
           }
       }
     } catch (error) {
-      body.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:#dc2626;">${escapeHtml(error.message)}</td></tr>`;
+      body.innerHTML = `<tr><td colspan="6" class="request-table-empty request-table-error">${escapeHtml(error.message)}</td></tr>`;
+      document.getElementById('customerRequestsPagination').textContent = '';
     }
   }
+
+function getCustomerRequestStatusGroup(status) {
+  const normalized = String(status || '').toLowerCase();
+  if (['pending_co', 'pending_co_review', 'pending'].includes(normalized)) return 'pending_co';
+  if (['pending_accountant', 'pending_accountant_review'].includes(normalized)) return 'pending_accountant';
+  if (normalized === 'accountant_approved') return 'accountant_approved';
+  if (['disbursed', 'approved'].includes(normalized)) return 'disbursed';
+  if (normalized === 'rejected') return 'rejected';
+  return normalized;
+}
+
+function updateCustomerRequestKpis() {
+  const counts = {
+    all: customerLoanRequests.length,
+    pending_co: 0,
+    accountant_approved: 0,
+    disbursed: 0
+  };
+  customerLoanRequests.forEach(request => {
+    const group = getCustomerRequestStatusGroup(request.status);
+    if (Object.prototype.hasOwnProperty.call(counts, group)) counts[group] += 1;
+  });
+  document.getElementById('requestKpiTotal').textContent = counts.all;
+  document.getElementById('requestKpiPending').textContent = counts.pending_co;
+  document.getElementById('requestKpiApproved').textContent = counts.accountant_approved;
+  document.getElementById('requestKpiDisbursed').textContent = counts.disbursed;
+}
+
+function setCustomerRequestFilter(status) {
+  const select = document.getElementById('customerRequestStatus');
+  if (!select) return;
+  select.value = status;
+  renderCustomerRequests(1);
+}
+
+function renderCustomerRequests(page) {
+  const body = document.getElementById('customerRequestsBody');
+  if (!body) return;
+  if (Number.isFinite(page)) customerRequestPage = page;
+  const query = (document.getElementById('customerRequestSearch')?.value || '').trim().toLowerCase();
+  const status = document.getElementById('customerRequestStatus')?.value || 'all';
+  const sort = document.getElementById('customerRequestSort')?.value || 'newest';
+  const filtered = customerLoanRequests.filter(request => {
+    const name = request.customer_name || request.full_name || '';
+    const phone = request.customer_phone || request.phone_number || '';
+    const matchesQuery = !query || [request.request_id, name, phone].some(value =>
+      String(value || '').toLowerCase().includes(query)
+    );
+    return matchesQuery && (status === 'all' || getCustomerRequestStatusGroup(request.status) === status);
+  });
+  filtered.sort((a, b) => {
+    if (sort === 'amount') return Number(b.amount || b.requested_amount || 0) - Number(a.amount || a.requested_amount || 0);
+    const dateA = new Date(a.created_at || 0).getTime() || 0;
+    const dateB = new Date(b.created_at || 0).getTime() || 0;
+    return sort === 'oldest' ? dateA - dateB : dateB - dateA;
+  });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / customerRequestPageSize));
+  customerRequestPage = Math.min(Math.max(1, customerRequestPage), pageCount);
+  const startIndex = (customerRequestPage - 1) * customerRequestPageSize;
+  const pageRows = filtered.slice(startIndex, startIndex + customerRequestPageSize);
+
+  document.querySelectorAll('.request-kpi-pill').forEach(pill => {
+    const active = pill.dataset.requestFilter === status;
+    pill.classList.toggle('is-active', active);
+    pill.setAttribute('aria-pressed', String(active));
+  });
+  if (!pageRows.length) {
+    const message = customerLoanRequests.length ? lt('noMatchingCustomerRequests') : lt('noCustomerRequests');
+    body.innerHTML = `<tr><td colspan="6" class="request-table-empty">${escapeHtml(message)}</td></tr>`;
+  } else {
+    body.innerHTML = pageRows.map(request => {
+      const requestId = escapeHtml(request.id);
+      const statusGroup = getCustomerRequestStatusGroup(request.status);
+      const requestStatusLabels = {
+        pending_co: lt('requestStatusPending'),
+        accountant_approved: lt('requestStatusApproved'),
+        disbursed: lt('requestStatusDisbursed'),
+        rejected: lt('requestStatusRejected')
+      };
+      const statusText = requestStatusLabels[statusGroup] || loanRequestStatusText(request.status);
+      const coLabel = request.assigned_co_name
+        ? `${request.assigned_co_name}${request.assigned_co_employee_id ? ` (${request.assigned_co_employee_id})` : ''}`
+        : lt('autoAssign');
+      const termMonths = Number(request.term_months);
+      const termLabel = Number.isFinite(termMonths) && termMonths > 0
+        ? `${termMonths} ${I18n.lang === 'km' ? lt('month') : termMonths === 1 ? lt('month') : lt('months')}`
+        : '—';
+      const borrowerName = request.customer_name || request.full_name || '-';
+      const borrowerPhone = request.customer_phone || request.phone_number || '-';
+      const purpose = request.reason || request.purpose || '-';
+      const disbursed = statusGroup === 'disbursed';
+      return `
+        <tr class="request-review-row" data-loan-request-id="${requestId}" tabindex="0">
+          <td class="request-cell-primary">
+            <strong>${escapeHtml(request.request_id || '-')}</strong>
+            <span class="request-cell-sub">${escapeHtml(borrowerName)} · ${escapeHtml(borrowerPhone)}</span>
+          </td>
+          <td class="request-cell-primary">
+            <strong>${fmtMoney(request.amount || request.requested_amount, request.currency)} ${escapeHtml(request.currency || 'USD')}</strong>
+            <span class="request-tier-pill">${escapeHtml(loanRequestTierLabel(request))}</span>
+          </td>
+          <td class="request-cell-primary">
+            <strong>${escapeHtml(termLabel)}</strong>
+            <span class="request-cell-sub">${escapeHtml(formatLoanRequestDate(request.borrow_date))} - ${escapeHtml(formatLoanRequestDate(request.repayment_date))}</span>
+          </td>
+          <td class="request-cell-primary">
+            <strong class="request-purpose">${escapeHtml(purpose)}</strong>
+            <span class="request-cell-sub">${escapeHtml(coLabel)}</span>
+          </td>
+          <td><span class="request-status-pill request-status-${escapeHtml(statusGroup)}">${escapeHtml(statusText)}</span></td>
+          <td class="request-actions">
+            <button type="button" class="btn btn-sm request-action-review">${lt('review')}</button>
+            ${disbursed ? `<button type="button" class="btn btn-sm request-receipt-button" onclick="event.stopPropagation();DisbursementReceiptViewer.open('${esc(request.loan_id || requestId)}')">${I18n.lang === 'km' ? 'មើលវិក្កយបត្រ' : 'View Receipt'}</button>` : ''}
+          </td>
+        </tr>`;
+    }).join('');
+  }
+  const pagination = document.getElementById('customerRequestsPagination');
+  const start = filtered.length ? startIndex + 1 : 0;
+  const end = Math.min(startIndex + customerRequestPageSize, filtered.length);
+  const summary = lt('requestPagination').replace('{start}', start).replace('{end}', end).replace('{total}', filtered.length);
+  pagination.innerHTML = `
+    <span class="request-pagination-summary">${escapeHtml(summary)}</span>
+    <div class="request-pagination-controls">
+      <button type="button" class="btn btn-sm btn-secondary" onclick="renderCustomerRequests(${customerRequestPage - 1})" ${customerRequestPage <= 1 ? 'disabled' : ''}>${I18n.lang === 'km' ? 'មុន' : 'Previous'}</button>
+      <span>${customerRequestPage} / ${pageCount}</span>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="renderCustomerRequests(${customerRequestPage + 1})" ${customerRequestPage >= pageCount ? 'disabled' : ''}>${I18n.lang === 'km' ? 'បន្ទាប់' : 'Next'}</button>
+    </div>`;
+}
+
+function bindCustomerRequestReviewEvents(body) {
+  if (body.dataset.reviewEventsBound) return;
+  body.dataset.reviewEventsBound = 'true';
+  body.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    const row = target?.closest('tr[data-loan-request-id]');
+    if (!row || !body.contains(row)) return;
+    if (target.closest('.request-action-review')) {
+      event.preventDefault();
+      openRequestApproval(row.dataset.loanRequestId);
+      return;
+    }
+    if (!target.closest('button, a')) openRequestApproval(row.dataset.loanRequestId);
+  });
+  body.addEventListener('keydown', event => {
+    const row = event.target;
+    if (!(row instanceof HTMLTableRowElement) || !row.matches('tr[data-loan-request-id]')) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openRequestApproval(row.dataset.loanRequestId);
+    }
+  });
+}
 
   function payoffRequestTypeLabel(type) {
     if (type === 'early_payoff') return I18n.lang === 'km' ? 'បង់ផ្ដាច់មុនកាលកំណត់' : 'Full Early Payoff';
@@ -698,6 +860,15 @@ function showDisbursementReceipt(receipt) {
   const preview = document.getElementById('disbursementReceiptPreview');
   preview.innerHTML = officialDisbursementReceiptMarkup(receipt);
   preview.hidden = false;
+  const loanIdTag = document.getElementById('requestApprovalLoanId');
+  if (loanIdTag) {
+    if (receipt?.loan_id || receipt?.loan_code) {
+      loanIdTag.textContent = `#${receipt.loan_code || receipt.loan_id}`;
+      loanIdTag.hidden = false;
+    } else {
+      loanIdTag.hidden = true;
+    }
+  }
   document.getElementById('requestApprovalCancelButton').hidden = true;
   document.getElementById('requestRejectButton').hidden = true;
   document.getElementById('requestApprovalSubmitLabel').hidden = true;
@@ -705,7 +876,85 @@ function showDisbursementReceipt(receipt) {
   document.getElementById('doneDisbursementReceiptButton').hidden = false;
 }
 
-async function openRequestApproval(id, termMonths) {
+function coDocCardMarkup(label, url, options = {}) {
+  const isKhmer = I18n.lang === 'km';
+  const isQr = Boolean(options.isQr);
+  const fallbackText = options.fallbackText || '';
+  const rawUrl = String(url || '').trim();
+  const safeUrl = escapeHtml(rawUrl);
+
+  if (!rawUrl) {
+    return `<article class="co-doc-card">
+      <div class="co-doc-thumb">
+        <div class="co-doc-thumb-empty">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>${isKhmer ? 'មិនទាន់មានឯកសារ' : 'No file'}</span>
+        </div>
+      </div>
+      <div class="co-doc-body">
+        <div class="co-doc-title">${escapeHtml(label)}</div>
+        ${fallbackText ? `<div class="co-doc-filename">${escapeHtml(fallbackText)}</div>` : `<div class="co-doc-filename">—</div>`}
+        <div class="co-doc-foot">
+          <span class="co-doc-badge missing">${isKhmer ? 'មិនទាន់បញ្ចូល' : 'Missing'}</span>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  const isImage = /^data:image\/(?:png|jpe?g|webp);base64,/i.test(rawUrl)
+    || (/^(https?:\/\/|\/|\.\/|\.\.\/)[^\s]*$/i.test(rawUrl) && /\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(rawUrl));
+  const isPdf = /^data:application\/pdf;base64,/i.test(rawUrl)
+    || (/^(https?:\/\/|\/|\.\/|\.\.\/)[^\s]*$/i.test(rawUrl) && /\.pdf(?:[?#].*)?$/i.test(rawUrl));
+  const fileLabel = rawUrl.startsWith('data:')
+    ? (isPdf ? 'document.pdf' : (options.fileHint || (isQr ? 'bank-qr.png' : 'attachment.jpg')))
+    : (rawUrl.split('/').pop().split('?')[0] || 'attachment');
+
+  const thumbInner = isImage
+    ? `<img src="${safeUrl}" alt="${escapeHtml(label)}">`
+    : `<div class="co-doc-thumb-empty">
+         <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+         <span style="color:#2563eb;">${isPdf ? 'PDF' : (isKhmer ? 'ឯកសារ' : 'FILE')}</span>
+       </div>`;
+
+  const isDataImg = /^data:image\/(?:png|jpe?g|webp);base64,/i.test(rawUrl);
+  const viewAttrs = isDataImg
+    ? `href="#" onclick="openCoDocLightbox('${escapeHtml(label).replace(/'/g, '&#39;')}', this.closest('.co-doc-card').querySelector('img')?.src); return false;"`
+    : `href="${safeUrl}" target="_blank" rel="noopener noreferrer"`;
+
+  return `<article class="co-doc-card">
+    <a ${viewAttrs} class="co-doc-thumb ${isQr ? 'is-qr' : ''}" title="${escapeHtml(label)}">${thumbInner}</a>
+    <div class="co-doc-body">
+      <div class="co-doc-title">${escapeHtml(label)}</div>
+      <div class="co-doc-filename" title="${escapeHtml(fileLabel)}">${escapeHtml(fileLabel)}</div>
+      <div class="co-doc-foot">
+        <span class="co-doc-badge verified">✓ ${isKhmer ? 'បានពិនិត្យ' : 'Verified'}</span>
+        <a ${viewAttrs} class="co-doc-view-btn">
+          ${isKhmer ? 'មើលលម្អិត' : 'View'}
+        </a>
+      </div>
+    </div>
+  </article>`;
+}
+
+function openCoDocLightbox(title, src) {
+  if (!src) return;
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);z-index:2500;display:flex;align-items:center;justify-content:center;padding:1.25rem;';
+  overlay.innerHTML = `<div style="background:var(--card,#fff);color:var(--text,#0f172a);border-radius:16px;padding:1rem 1.25rem;max-width:680px;width:96%;max-height:92vh;overflow:auto;display:grid;gap:.75rem;box-shadow:0 24px 60px rgba(0,0,0,.45);">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <strong style="font-size:.98rem;">${escapeHtml(title || '')}</strong>
+      <button type="button" style="width:32px;height:32px;border-radius:999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font-size:1.25rem;line-height:1;cursor:pointer;" aria-label="Close">&times;</button>
+    </div>
+    <img src="${escapeHtml(src)}" alt="${escapeHtml(title || '')}" style="width:100%;max-height:74vh;object-fit:contain;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;">
+  </div>`;
+  overlay.onclick = e => {
+    if (e.target === overlay || e.target.tagName === 'BUTTON') overlay.remove();
+  };
+  document.body.appendChild(overlay);
+}
+window.openCoDocLightbox = openCoDocLightbox;
+
+async function openRequestApprovalLegacy(id, termMonths) {
     activeRequestModalId = id;
     activeRequestAction = '';
     activeDisbursementReceipt = null;
@@ -727,6 +976,8 @@ async function openRequestApproval(id, termMonths) {
     details.innerHTML = `<p>${lt('loading')}</p>`;
     document.getElementById('approvalStartDate').value = '';
     document.getElementById('approvalDueDate').value = '';
+    const loanIdTagInit = document.getElementById('requestApprovalLoanId');
+    if (loanIdTagInit) { loanIdTagInit.textContent = ''; loanIdTagInit.hidden = true; }
     document.getElementById('requestApprovalModal').style.display = 'flex';
 
     try {
@@ -749,13 +1000,26 @@ async function openRequestApproval(id, termMonths) {
         activeRequestAction = 'disburse';
       }
       const approvalButton = document.getElementById('requestApprovalSubmitLabel');
+      const approvalButtonText = document.getElementById('requestApprovalSubmitText');
       const rejectButton = document.getElementById('requestRejectButton');
+      const rejectButtonText = document.getElementById('requestRejectButtonText');
       approvalButton.hidden = !activeRequestAction;
       approvalButton.disabled = !activeRequestAction;
       rejectButton.hidden = !canReject;
-      rejectButton.textContent = lt('reject');
+      if (rejectButtonText) rejectButtonText.textContent = lt('reject');
+      else rejectButton.textContent = lt('reject');
       const needsDisbursementTerms = activeRequestAction === 'disburse';
       document.getElementById('disbursementTerms').hidden = !needsDisbursementTerms;
+      const loanIdTag = document.getElementById('requestApprovalLoanId');
+      if (loanIdTag) {
+        const displayCode = request.request_id || request.loan_code || (request.id ? String(request.id).slice(0, 8).toUpperCase() : '');
+        if (displayCode) {
+          loanIdTag.textContent = `#${displayCode}`;
+          loanIdTag.hidden = false;
+        } else {
+          loanIdTag.hidden = true;
+        }
+      }
       const requestTitle = activeRequestAction === 'forward'
         ? (I18n.lang === 'km' ? 'CO ពិនិត្យឯកសារ' : 'CO Document Review')
         : activeRequestAction === 'accountant_approve'
@@ -764,11 +1028,13 @@ async function openRequestApproval(id, termMonths) {
             ? (I18n.lang === 'km' ? 'បញ្ចេញប្រាក់ជូនអតិថិជន' : 'Disburse Loan')
             : (I18n.lang === 'km' ? 'ព័ត៌មានលម្អិតសំណើកម្ចី' : 'Loan Request Review');
       document.getElementById('requestApprovalTitle').textContent = requestTitle;
-      approvalButton.textContent = activeRequestAction === 'forward'
-        ? (I18n.lang === 'km' ? 'បញ្ជូនទៅគណនេយ្យ' : 'Send to Accountant')
+      const submitLabelText = activeRequestAction === 'forward'
+        ? (I18n.lang === 'km' ? 'បញ្ជូនទៅគណនេយ្យ' : 'Forward to Accountant')
         : activeRequestAction === 'accountant_approve'
           ? (I18n.lang === 'km' ? 'អនុម័ត' : 'Approve')
           : (I18n.lang === 'km' ? 'បញ្ចេញប្រាក់' : 'Disburse');
+      if (approvalButtonText) approvalButtonText.textContent = submitLabelText;
+      else approvalButton.textContent = submitLabelText;
       const startDate = String(request.borrow_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
       const dueDate = String(request.repayment_date || '').slice(0, 10) || (() => {
         const due = new Date(`${startDate}T00:00:00`);
@@ -844,68 +1110,304 @@ async function openRequestApproval(id, termMonths) {
         .join(' / ');
       const hasValue = value => value !== null && value !== undefined
         && String(value).trim() !== '' && String(value).trim() !== '—';
-      const field = (label, value, className = '') => `<div class="${className}" style="min-width:0;padding:.7rem .8rem;border:1px solid #e2e8f0;border-radius:9px;background:#fff;"><strong>${escapeHtml(label)}</strong><div class="request-detail-value">${escapeHtml(String(value || labels.noValue))}</div></div>`;
-      const disbursementDocuments = needsDisbursementTerms
-        ? [
-            requestDocumentMarkup(labels.idCard, request.id_card_doc, true),
-            requestDocumentMarkup(labels.borrowerPhoto, request.borrower_photo_doc, true),
-            request.borrower_bank_qr
-              ? requestDocumentMarkup(labels.bankQr, request.borrower_bank_qr, true)
-              : `<div class="disbursement-document-card"><strong>${escapeHtml(labels.bankQr)}</strong><span>${escapeHtml(request.borrower_bank_account || methodText)}</span></div>`
-          ]
-        : [];
-      const detailDocuments = needsDisbursementTerms
-        ? []
-        : [
-            requestDocumentMarkup(labels.idCard, request.id_card_doc),
-            requestDocumentMarkup(labels.borrowerPhoto, request.borrower_photo_doc)
-          ];
+      const borrowerName = String(request.full_name || request.customer_name || labels.noValue);
+      const borrowerPhone = String(request.phone_number || request.customer_phone || '');
+      const borrowerEmail = String(request.customer_email || request.email || '');
+      const currencyCode = String(request.currency || 'USD').toUpperCase();
+      const rawAmount = Number(request.amount ?? request.requested_amount ?? 0);
+      const amountFormatted = currencyCode === 'KHR'
+        ? `៛${Math.round(rawAmount).toLocaleString('en-US')} KHR`
+        : `$${rawAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currencyCode}`;
+      const initialsText = borrowerName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('') || 'U';
+      const photoUrl = String(request.borrower_photo_doc || '').trim();
+      const isPhotoImg = /^data:image\/(?:png|jpe?g|webp);base64,/i.test(photoUrl)
+        || (/^(https?:\/\/|\/|\.\/|\.\.\/)[^\s]*$/i.test(photoUrl) && /\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(photoUrl));
+      const avatarHtml = isPhotoImg
+        ? `<img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(borrowerName)}">`
+        : escapeHtml(initialsText);
+
+      const statusKey = String(request.status || '').toLowerCase();
+      const statusClass = ['rejected', 'cancelled'].includes(statusKey)
+        ? 'rejected'
+        : ['disbursed', 'approved'].includes(statusKey)
+          ? 'disbursed'
+          : statusKey === 'accountant_approved'
+            ? 'approved'
+            : 'pending';
+      const statusEmoji = statusClass === 'pending' ? '⏳' : statusClass === 'disbursed' ? '✓' : statusClass === 'rejected' ? '!' : '•';
+
+      const ic = {
+        badge: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 11 2 2 4-4"/></svg>',
+        dollar: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+        clock: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        calendar: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        due: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="17"/><circle cx="12" cy="19.2" r=".5" fill="currentColor"/></svg>',
+        bank: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+        pin: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+        note: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>'
+      };
+
+      const infoCard = (iconSvg, colorClass, label, value, opts = {}) => `
+        <div class="co-info-card ${opts.span2 ? 'span-2' : ''}">
+          <span class="co-info-icon ${colorClass}" aria-hidden="true">${iconSvg}</span>
+          <div class="co-info-copy">
+            <span class="co-info-label">${escapeHtml(label)}</span>
+            <div class="co-info-value ${opts.valueClass || ''}">${opts.rawHtml ? value : escapeHtml(String(value || labels.noValue))}</div>
+            ${opts.extraHtml || ''}
+          </div>
+        </div>`;
+
+      const purposeText = String(request.reason || request.purpose || labels.noValue);
+      const purposeExtra = `<div class="co-purpose-tags"><span class="co-purpose-tag">${isKhmer ? 'តម្រូវការផ្ទាល់ខ្លួន / Personal Need' : 'Personal Need'}</span></div>`;
+      const addressHtml = `${escapeHtml(String(provinceAddress || labels.noValue))}${request.google_maps_link ? ` ${loanGoogleMapsButton(request.google_maps_link)}` : ''}`;
+
+      const docCards = [
+        coDocCardMarkup(isKhmer ? 'អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ' : 'National ID Card', request.id_card_doc, { fileHint: 'national-id.jpg' }),
+        coDocCardMarkup(isKhmer ? 'រូបថតផ្ទាល់ខ្លួនអ្នកខ្ចី' : 'Borrower Photo', request.borrower_photo_doc, { fileHint: 'borrower-photo.jpg' })
+      ];
       if (tier >= 2) {
-        detailDocuments.push(
-          requestDocumentMarkup(labels.birthCertificate, request.birth_certificate_doc),
-          requestDocumentMarkup(labels.collateral, request.collateral_doc)
+        docCards.push(
+          coDocCardMarkup(labels.birthCertificate, request.birth_certificate_doc, { fileHint: 'birth-certificate.jpg' }),
+          coDocCardMarkup(labels.collateral, request.collateral_doc, { fileHint: 'collateral-title.jpg' })
         );
       }
       if (tier >= 3) {
-        detailDocuments.push(requestDocumentMarkup(labels.guarantorIdDoc, request.guarantor_id_card_doc));
+        docCards.push(coDocCardMarkup(labels.guarantorIdDoc, request.guarantor_id_card_doc, { fileHint: 'guarantor-id.jpg' }));
       }
-      if (!needsDisbursementTerms && request.disbursement_method === 'digital_qr' && request.borrower_bank_qr) {
-        detailDocuments.push(requestDocumentMarkup(labels.bankQr, request.borrower_bank_qr));
-      }
+      docCards.push(
+        coDocCardMarkup(
+          isKhmer ? 'QR កូដធនាគារ' : 'Bank Account / QR',
+          request.borrower_bank_qr,
+          { isQr: true, fileHint: 'bank-qr.png', fallbackText: request.borrower_bank_account || methodText }
+        )
+      );
+
+      const disbursementDocGrid = needsDisbursementTerms
+        ? `<div class="co-docs-section"><div class="co-docs-heading"><h4>${isKhmer ? 'ឯកសារភ្ជាប់ និងការផ្ទៀងផ្ទាត់' : 'Attached Documents & Verification'}</h4></div><div class="co-docs-grid">${docCards.join('')}</div></div>`
+        : `<div class="co-docs-section"><div class="co-docs-heading"><h4><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>${isKhmer ? 'ឯកសារភ្ជាប់ និងការផ្ទៀងផ្ទាត់' : 'Attached Documents & Verification'}</h4></div><div class="co-docs-grid">${docCards.join('')}</div></div>`;
+
       details.innerHTML = `
-        <section class="request-detail-card" style="padding:1rem;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;">
-          <h3 style="margin:0 0 .75rem;">${isKhmer ? 'ព័ត៌មានសំណើកម្ចី និងឯកសារ' : 'Loan Request Details & Documents'}</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.55rem;">
-            ${field(isKhmer ? 'កម្រិតកម្ចី' : 'Loan Tier', loanRequestTierLabel(request))}
-            ${field(labels.name, request.full_name || request.customer_name)}
-            ${field(labels.phone, request.phone_number || request.customer_phone)}
-            ${field(labels.email, request.customer_email || request.email, 'request-review-email-field')}
-            ${field(labels.amount, fmtMoney(request.amount ?? request.requested_amount, request.currency))}
-            ${field(labels.provinceAddress, provinceAddress)}
-            ${field(labels.status, loanRequestStatusText(request.status))}
-            ${field(labels.method, methodText)}
-            ${field(labels.term, termText)}
-            ${field(labels.borrowDate, fmtDate(request.borrow_date))}
-            ${field(labels.repaymentDate, fmtDate(request.repayment_date))}
-            ${field(labels.reason, request.reason || request.purpose)}
-            ${hasValue(request.id_card_number) ? field(labels.idNumber, request.id_card_number) : ''}
-            ${tier >= 2 ? field(labels.collateralType, request.collateral_type) : ''}
-            ${tier >= 3 ? field(labels.guarantorName, request.guarantor_name) : ''}
-            ${tier >= 3 ? field(labels.guarantorPhone, request.guarantor_phone) : ''}
-            ${tier >= 3 ? field(labels.guarantorId, request.guarantor_id_card_number) : ''}
-            ${request.disbursement_method === 'digital_qr' && hasValue(request.borrower_bank_account) ? field(isKhmer ? 'គណនីធនាគារអ្នកខ្ចី' : 'Borrower Bank Account', request.borrower_bank_account) : ''}
-            ${request.meeting_location || request.google_maps_link ? `<div style="padding:.7rem .8rem;border:1px solid #e2e8f0;border-radius:9px;background:#fff;"><strong>${escapeHtml(lt('meetingLocation'))}</strong><div style="margin-top:.25rem;overflow-wrap:anywhere;">${escapeHtml(String(request.meeting_location || labels.noValue))} ${loanGoogleMapsButton(request.google_maps_link)}</div></div>` : ''}
-            ${request.disbursement_method === 'in_person' && request.meeting_note ? field(isKhmer ? 'កំណត់ចំណាំជួប' : 'Meeting Note', request.meeting_note) : ''}
+        <div class="co-sub-banner">
+          <h4 class="co-sub-banner-title">
+            ${isKhmer ? 'សំណើកម្ចី • ព័ត៌មាន និងឯកសារ' : 'Loan Request • Details & Documents'}
+          </h4>
+          <span class="co-status-pill ${statusClass}">${statusEmoji} ${escapeHtml(loanRequestStatusText(request.status))}</span>
+        </div>
+
+        <section class="co-borrower-summary">
+          <div class="co-borrower-left">
+            <div class="co-borrower-avatar">${avatarHtml}</div>
+            <div class="co-borrower-meta">
+              <div class="co-borrower-name-row">
+                <span class="co-borrower-name">${escapeHtml(borrowerName)}</span>
+                <span class="co-verified-check" title="${isKhmer ? 'បានផ្ទៀងផ្ទាត់' : 'Verified'}">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="co-tier-badge">${escapeHtml(loanRequestTierLabel(request))}</span>
+              </div>
+              <div class="co-borrower-contact">
+                ${borrowerPhone ? `<span class="co-borrower-contact-item">${escapeHtml(borrowerPhone)}</span>` : ''}
+                ${borrowerPhone && borrowerEmail ? '<span>|</span>' : ''}
+                ${borrowerEmail ? `<span class="co-borrower-contact-item">${escapeHtml(borrowerEmail)}</span>` : ''}
+              </div>
+            </div>
           </div>
-          ${disbursementDocuments.length ? `<div class="disbursement-docs-grid">${disbursementDocuments.join('')}</div>` : ''}
-          ${detailDocuments.length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.75rem;margin-top:1rem;">${detailDocuments.join('')}</div>` : ''}
-        </section>`;
+          <div class="co-borrower-right">
+            <div class="co-amount-row">
+              <span class="co-amount-figure">${escapeHtml(amountFormatted)}</span>
+              <span class="co-request-tag">Request</span>
+            </div>
+            <div class="co-summary-sub">⏱ ${isKhmer ? 'រយៈពេលខ្ចី' : 'Loan Term'}: ${escapeHtml(termText)}</div>
+            <div class="co-summary-sub">🏦 ${escapeHtml(methodText)}</div>
+          </div>
+        </section>
+
+        <div class="co-info-grid">
+          ${infoCard(ic.badge, 'blue', isKhmer ? 'កម្រិតកម្ចី / Loan Tier' : 'Loan Tier', loanRequestTierLabel(request))}
+          ${infoCard(ic.dollar, 'green', isKhmer ? 'ចំនួនទឹកប្រាក់ស្នើសុំ / Requested Amount' : 'Requested Amount', amountFormatted, { valueClass: 'amount-green' })}
+          ${infoCard(ic.clock, 'amber', isKhmer ? 'រយៈពេលខ្ចី / Loan Term' : 'Loan Term', termText)}
+          ${infoCard(ic.calendar, 'blue', isKhmer ? 'កាលបរិច្ឆេទខ្ចី / Loan Date' : 'Loan Date', fmtDate(request.borrow_date))}
+          ${infoCard(ic.due, 'rose', isKhmer ? 'កាលបរិច្ឆេទត្រូវសង / Due Date' : 'Due Date', fmtDate(request.repayment_date))}
+          ${infoCard(ic.bank, 'purple', isKhmer ? 'វិធីទទួលប្រាក់ / Disbursement' : 'Disbursement Method', methodText)}
+          ${infoCard(ic.pin, 'blue', isKhmer ? 'អាសយដ្ឋាន / Address' : 'Address', addressHtml, { rawHtml: true })}
+          ${infoCard(ic.note, 'amber', isKhmer ? 'មូលហេតុនៃការខ្ចី / Purpose' : 'Loan Purpose', purposeText, { span2: true, extraHtml: purposeExtra })}
+          ${hasValue(request.id_card_number) ? infoCard(ic.badge, 'blue', labels.idNumber, request.id_card_number) : ''}
+          ${tier >= 2 && hasValue(request.collateral_type) ? infoCard(ic.note, 'purple', labels.collateralType, request.collateral_type) : ''}
+          ${tier >= 3 && hasValue(request.guarantor_name) ? infoCard(ic.badge, 'blue', labels.guarantorName, request.guarantor_name) : ''}
+          ${tier >= 3 && hasValue(request.guarantor_phone) ? infoCard(ic.badge, 'green', labels.guarantorPhone, request.guarantor_phone) : ''}
+          ${tier >= 3 && hasValue(request.guarantor_id_card_number) ? infoCard(ic.badge, 'blue', labels.guarantorId, request.guarantor_id_card_number) : ''}
+          ${request.disbursement_method === 'digital_qr' && hasValue(request.borrower_bank_account) ? infoCard(ic.bank, 'green', isKhmer ? 'គណនីធនាគារអ្នកខ្ចី' : 'Borrower Bank Account', request.borrower_bank_account) : ''}
+          ${request.disbursement_method === 'in_person' && hasValue(request.meeting_note) ? infoCard(ic.note, 'amber', isKhmer ? 'កំណត់ចំណាំជួប' : 'Meeting Note', request.meeting_note) : ''}
+        </div>
+
+        ${disbursementDocGrid}
+      `;
     } catch (error) {
       activeRequestAction = '';
       document.getElementById('requestApprovalSubmitLabel').disabled = true;
       details.innerHTML = `<p style="color:#b91c1c;">${escapeHtml(error.message || 'Unable to load request details.')}</p>`;
     }
   }
+
+function reportLoanReviewError(message, error) {
+  console.error('Loan request review error:', error || new Error(message));
+  if (document.getElementById('toastContainer')) toast(message, 'error');
+  else window.alert(message);
+}
+
+async function openRequestApproval(id, termMonths) {
+  const isKhmer = I18n.lang === 'km';
+  if (id === null || id === undefined || String(id).trim() === '') {
+    reportLoanReviewError(
+      isKhmer ? 'មិនមានលេខសម្គាល់សំណើកម្ចីទេ។' : 'This loan request has no ID.',
+      new Error('Loan request ID is missing.')
+    );
+    return;
+  }
+
+  const modal = document.getElementById('requestApprovalModal');
+  if (!modal) {
+    reportLoanReviewError(
+      isKhmer ? 'រកមិនឃើញផ្ទាំងពិនិត្យសំណើកម្ចីទេ។' : 'The loan review modal could not be found.',
+      new Error('Loan review modal element "requestApprovalModal" was not found.')
+    );
+    return;
+  }
+
+  const currentRole = String(Api.user?.role || '').toLowerCase();
+  const role = currentRole === 'accountant' ? 'accountant' : 'co';
+  activeRequestModalId = id;
+  activeRequestAction = '';
+  activeDisbursementReceipt = null;
+
+  try {
+    if (!window.LoanReviewModal || typeof window.LoanReviewModal.mount !== 'function') {
+      throw new Error('Loan review modal component is unavailable.');
+    }
+    LoanReviewModal.mount('requestApprovalModal', {
+      role,
+      workflow: 'loans',
+      request: {},
+      primaryVisible: false,
+      rejectVisible: false,
+      primaryDisabled: true
+    });
+    clearDisbursementProofPreview();
+    modal.style.display = 'flex';
+    const details = document.getElementById('approvalRequestDetails');
+    if (!details) throw new Error('Loan review details panel was not created.');
+    details.innerHTML = `<p>${lt('loading')}</p>`;
+
+    const response = await apiFetch(`/api/loan-requests/${encodeURIComponent(id)}`);
+    const request = response?.data;
+    if (!request) throw new Error('The server returned no loan request details.');
+    const isCO = ['co', 'staff', 'credit_officer'].includes(currentRole);
+    const isAccountant = currentRole === 'accountant';
+    const isAssignedCO = request.assigned_co_id === Api.user?.id || request.assigned_to === Api.user?.id;
+    const isAssignedAccountant = request.assigned_accountant_id === Api.user?.id;
+    const status = String(request.status || '').toLowerCase();
+    let canReject = false;
+    if (isCO && ['pending_co', 'pending_co_review', 'pending'].includes(status)
+        && ((!request.assigned_co_id && !request.assigned_to) || isAssignedCO)) {
+      activeRequestAction = 'forward';
+      canReject = true;
+    } else if (isAccountant && ['pending_accountant', 'pending_accountant_review'].includes(status) && isAssignedAccountant) {
+      activeRequestAction = 'accountant_approve';
+      canReject = true;
+    } else if (isCO && status === 'accountant_approved' && isAssignedCO) {
+      activeRequestAction = 'disburse';
+    }
+
+    const needsDisbursement = activeRequestAction === 'disburse';
+    const primaryText = activeRequestAction === 'forward'
+      ? 'បញ្ជូនទៅគណនេយ្យ'
+      : isAccountant
+        ? 'អនុម័ត និងបញ្ចេញប្រាក់'
+        : 'បញ្ចេញប្រាក់';
+    const extraInfo = [];
+    const hasValue = value => value !== null && value !== undefined
+      && String(value).trim() !== '' && String(value).trim() !== '—';
+    const tier = getLoanRequestTier(request) || 1;
+    if (hasValue(request.id_card_number)) {
+      extraInfo.push({ label: 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី / Borrower ID Number', value: request.id_card_number });
+    }
+    if (tier >= 2 && hasValue(request.collateral_type)) {
+      extraInfo.push({ label: 'ប្រភេទទ្រព្យបញ្ចាំ / Collateral Type', value: request.collateral_type });
+    }
+    if (tier >= 3) {
+      ['guarantor_name', 'guarantor_phone', 'guarantor_id_card_number'].forEach(key => {
+        if (hasValue(request[key])) extraInfo.push({ label: key.replace(/_/g, ' '), value: request[key] });
+      });
+    }
+    if (request.disbursement_method === 'digital_qr' && hasValue(request.borrower_bank_account)) {
+      extraInfo.push({ label: 'គណនីធនាគារអ្នកខ្ចី / Borrower Bank Account', value: request.borrower_bank_account });
+    }
+    if (request.disbursement_method === 'in_person' && hasValue(request.meeting_note)) {
+      extraInfo.push({ label: 'កំណត់ចំណាំជួប / Meeting Note', value: request.meeting_note });
+    }
+    if (request.request_type === 'interest_only' || request.interest_months !== null && request.interest_months !== undefined) {
+      const months = Number(request.interest_months || 0);
+      extraInfo.push({
+        label: 'ប្រភេទសំណើ / Request Type',
+        value: `បង់តែការប្រាក់${months ? ` · ${months} ខែ` : ''}`
+      });
+    }
+    const extraDocuments = [];
+    if (tier >= 2) {
+      extraDocuments.push(
+        { title: 'Birth Certificate', fileName: 'birth-certificate.jpg', url: request.birth_certificate_doc },
+        { title: 'Collateral Document', fileName: 'collateral-title.jpg', url: request.collateral_doc }
+      );
+    }
+    if (tier >= 3) {
+      extraDocuments.push({ title: 'Guarantor ID', fileName: 'guarantor-id.jpg', url: request.guarantor_id_card_doc });
+    }
+    const meetingDetails = request.meeting_location || request.google_maps_link
+      ? `<section class="loan-review-meeting"><strong>ទីតាំងជួបប្រគល់សាច់ប្រាក់ / Meetup Location</strong><div>${escapeHtml(request.meeting_location || '—')} ${request.google_maps_link ? loanGoogleMapsButton(request.google_maps_link) : ''}</div></section>`
+      : '';
+    LoanReviewModal.mount('requestApprovalModal', {
+      role,
+      workflow: 'loans',
+      request,
+      rejectVisible: canReject,
+      primaryVisible: Boolean(activeRequestAction),
+      primaryDisabled: !activeRequestAction,
+      primaryText,
+      rejectText: 'បដិសេធ',
+      extraInfo,
+      extraDocuments,
+      meetingDetails
+    });
+
+    const startDate = String(request.borrow_date || '').slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const dueDate = String(request.repayment_date || '').slice(0, 10) || (() => {
+      const due = new Date(`${startDate}T00:00:00`);
+      due.setMonth(due.getMonth() + Number(request.term_months || termMonths || 1));
+      return due.toISOString().slice(0, 10);
+    })();
+    document.getElementById('approvalStartDate').value = startDate;
+    document.getElementById('approvalDueDate').value = dueDate;
+    document.getElementById('disbursementTerms').hidden = !needsDisbursement;
+    document.getElementById('requestApprovalSubmitLabel').disabled = !activeRequestAction;
+  } catch (error) {
+    activeRequestAction = '';
+    const submitButton = document.getElementById('requestApprovalSubmitLabel');
+    if (submitButton) submitButton.disabled = true;
+    const details = document.getElementById('approvalRequestDetails');
+    if (details) {
+      details.innerHTML = `<p style="color:#b91c1c;">${escapeHtml(error.message || 'Unable to load request details.')}</p>`;
+    }
+    reportLoanReviewError(
+      isKhmer ? 'មិនអាចបើកព័ត៌មានសំណើកម្ចីបានទេ។ សូមព្យាយាមម្ដងទៀត។' : 'Unable to open this loan request. Please try again.',
+      error
+    );
+  }
+}
 
 function closeRequestApprovalModal() {
     document.getElementById('requestApprovalModal').style.display = 'none';
@@ -920,20 +1422,63 @@ function closeRequestApprovalModal() {
   }
 
 async function submitRequestApproval() {
-    if (!['accountant_approve', 'forward', 'disburse'].includes(activeRequestAction)) return;
-    const id = document.getElementById('approvalRequestId').value;
+    const action = activeRequestAction;
+    if (!['accountant_approve', 'forward', 'disburse'].includes(action)) {
+      reportLoanReviewError(
+        I18n.lang === 'km' ? 'មិនអាចកំណត់សកម្មភាពអនុម័តសំណើបានទេ។' : 'Unable to determine the loan request action.',
+        new Error(`Invalid loan request action: ${action || 'none'}`)
+      );
+      return;
+    }
+    const id = document.getElementById('approvalRequestId')?.value;
+    if (!id) {
+      reportLoanReviewError(
+        I18n.lang === 'km' ? 'មិនមានលេខសម្គាល់សំណើកម្ចីទេ។' : 'This loan request has no ID.',
+        new Error('Loan request ID is missing.')
+      );
+      return;
+    }
     const payload = {
       interest_rate: Number(document.getElementById('approvalInterestRate').value),
       start_date: document.getElementById('approvalStartDate').value,
       due_date: document.getElementById('approvalDueDate').value
     };
-    if (activeRequestAction === 'disburse' && (!payload.start_date || !payload.due_date || payload.due_date <= payload.start_date)) {
-      alert('ថ្ងៃដល់កំណត់ត្រូវតែនៅក្រោយថ្ងៃចាប់ផ្តើម');
-      return;
+    if (action === 'disburse') {
+      const invalidInput = Array.from(document.querySelectorAll('#disbursementTerms [required]'))
+        .find(input => !input.checkValidity());
+      if (invalidInput) {
+        const label = invalidInput.closest('.form-group')?.querySelector('label')?.textContent.trim();
+        reportLoanReviewError(
+          I18n.lang === 'km'
+            ? `សូមបំពេញ ឬពិនិត្យ «${label || invalidInput.id}»។`
+            : `Please complete or check "${label || invalidInput.id}".`,
+          new Error(`Invalid required disbursement field: ${invalidInput.id}`)
+        );
+        invalidInput.focus();
+        return;
+      }
+      if (payload.due_date <= payload.start_date) {
+        const dueDateInput = document.getElementById('approvalDueDate');
+        reportLoanReviewError(
+          I18n.lang === 'km' ? 'ថ្ងៃដល់កំណត់ត្រូវតែនៅក្រោយថ្ងៃចាប់ផ្តើម។' : 'The due date must be after the start date.',
+          new Error('Disbursement due date must be after the start date.')
+        );
+        dueDateInput.focus();
+        return;
+      }
     }
 
+    const submitButton = document.getElementById('requestApprovalSubmitLabel');
+    const wasDisabled = submitButton?.disabled;
+    const originalMarkup = submitButton?.innerHTML;
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      const buttonText = document.getElementById('requestApprovalSubmitText');
+      if (buttonText) buttonText.textContent = lt('loading');
+    }
     try {
-      if (activeRequestAction === 'accountant_approve') {
+      if (action === 'accountant_approve') {
         await apiFetch(`/api/accountant/loan-requests/${encodeURIComponent(id)}/approve`, {
           method: 'POST',
           body: JSON.stringify({})
@@ -945,22 +1490,33 @@ async function submitRequestApproval() {
       const requestAction = {
         forward: { path: 'forward', method: 'POST' },
         disburse: { path: 'disburse', method: 'POST' }
-      }[activeRequestAction];
-      if (activeRequestAction === 'disburse') {
+      }[action];
+      if (action === 'disburse') {
         payload.transfer_proof_url = await readDisbursementProof();
       }
       const result = await apiFetch(`/api/loan-requests/${encodeURIComponent(id)}/${requestAction.path}`, {
         method: requestAction.method,
-        body: JSON.stringify(activeRequestAction === 'disburse' ? payload : {})
+        body: JSON.stringify(action === 'disburse' ? payload : {})
       });
-      if (activeRequestAction === 'disburse') {
+      if (action === 'disburse') {
         showDisbursementReceipt(result.receipt);
       } else {
         closeRequestApprovalModal();
       }
       await Promise.all([loadCustomerRequests(), loadLoans(currentPage), loadSummary()]);
     } catch (error) {
-      alert(error.message);
+      reportLoanReviewError(
+        error.message || (I18n.lang === 'km' ? 'មិនអាចបញ្ជូនសំណើបានទេ។' : 'Unable to submit the loan request action.'),
+        error
+      );
+    } finally {
+      if (submitButton) {
+        submitButton.removeAttribute('aria-busy');
+        if (!submitButton.hidden) {
+          submitButton.disabled = wasDisabled;
+          submitButton.innerHTML = originalMarkup;
+        }
+      }
     }
   }
 
@@ -1105,21 +1661,21 @@ function renderLoansTable(loans) {
     const isPaid = l.status === 'paid';
     return `
       <tr>
-        <td><strong>${escapeHtml(l.loan_code)}</strong></td>
-        <td>${escapeHtml(l.borrower_name)}</td>
-        <td>${fmtMoney(l.principal, l.currency)}</td>
-        <td>${l.interest_rate}% / ${l.rate_period === 'year' ? 'yr' : 'mo'}</td>
-        <td>${fmtMoney(l.total_to_repay, l.currency)}</td>
-        <td>
+        <td data-label="លេខប្រាក់កម្ចី"><strong>${escapeHtml(l.loan_code)}</strong></td>
+        <td data-label="អ្នកខ្ចី">${escapeHtml(l.borrower_name)}</td>
+        <td data-label="ដើមប្រាក់">${fmtMoney(l.principal, l.currency)}</td>
+        <td data-label="អត្រា">${l.interest_rate}% / ${l.rate_period === 'year' ? 'yr' : 'mo'}</td>
+        <td data-label="សរុប">${fmtMoney(l.total_to_repay, l.currency)}</td>
+        <td data-label="បានបង់">
           <div>${fmtMoney(l.totalPaid, l.currency)} (${pct}%)</div>
           <div style="width:100%;height:6px;background:var(--border,#e5e7eb);border-radius:4px;overflow:hidden;margin-top:4px;">
             <div style="width:${pct}%;height:100%;background:${pct >= 100 ? '#16a34a' : '#2563eb'};"></div>
           </div>
         </td>
-        <td><strong>${fmtMoney(l.remaining, l.currency)}</strong></td>
-        <td>${fmtDate(l.due_date)}</td>
-        <td><span style="padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;${badgeColors[l.status] || ''}">${lt(l.status)}</span></td>
-        <td style="white-space:nowrap;">
+        <td data-label="នៅសល់"><strong>${fmtMoney(l.remaining, l.currency)}</strong></td>
+        <td data-label="កាលបរិច្ឆេទ">${fmtDate(l.due_date)}</td>
+        <td data-label="ស្ថានភាព"><span style="padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:600;${badgeColors[l.status] || ''}">${lt(l.status)}</span></td>
+        <td data-label="សកម្មភាព" style="white-space:nowrap;">
           <button class="btn btn-sm" style="padding:4px 8px;font-size:.8rem;" onclick="viewLoan(${l.id})">${lt('view')}</button>
           ${!isCancelled ? `<button class="btn btn-sm" style="padding:4px 8px;font-size:.8rem;" onclick="openLoanModal(${l.id})">${lt('edit')}</button>` : ''}
           ${!isCancelled && !isPaid ? `<a class="btn btn-sm" style="padding:4px 8px;font-size:.8rem;text-decoration:none;" href="payments.html?loan_id=${l.id}">${lt('addPayment')}</a>` : ''}
@@ -1440,11 +1996,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     location.href = 'dashboard.html';
     return;
   }
+  LoanReviewModal.mount('requestApprovalModal', {
+    role: role === 'accountant' ? 'accountant' : 'co',
+    workflow: 'loans',
+    request: {},
+    primaryVisible: false,
+    rejectVisible: false,
+    primaryDisabled: true
+  });
   applyLoanLabels();
   await Promise.all([loadBorrowersList(), loadSummary(), loadLoans(1), loadCustomerRequests(), loadPayoffRequests()]);
 
-  document.getElementById('disbursementTransferProof').addEventListener('change', event => {
-    updateDisbursementProofPreview(event.target.files[0]);
+  document.getElementById('requestApprovalModal').addEventListener('change', event => {
+    if (event.target.id === 'disbursementTransferProof') {
+      updateDisbursementProofPreview(event.target.files[0]);
+    }
   });
 
   ['loanAmount', 'loanCurrency', 'loanRate', 'loanRatePeriod', 'loanStartDate', 'loanDueDate'].forEach(id => {
@@ -1481,9 +2047,8 @@ document.addEventListener('click', async (e) => {
 
   setTimeout(async () => {
     try {
-      const res = await fetch(`/api/loans/public/${encodeURIComponent(codeText)}`);
-      const json = await res.json();
-      if (!res.ok || !json.data) return;
+      const json = await Api.get(`/api/loans/public/${encodeURIComponent(codeText)}`);
+      if (!json.data) return;
       const loan = json.data;
       const shareUrl = `${window.location.origin}/customer-schedule.html?code=${encodeURIComponent(loan.loan_code)}`;
 

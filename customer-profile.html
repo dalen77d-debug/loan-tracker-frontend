@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Profile | Loan Tracker</title>
+  <link rel="icon" type="image/png" href="assets/loan-tracker-logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/borrower-profile.css">
+</head>
+<body class="borrower-profile-page">
+  <header>
+    <div class="brand"><img src="assets/loan-tracker-logo.png" alt="Loan Tracker" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="brand-fallback" aria-hidden="true">LT</span><span>LOAN TRACKER</span></div>
+    <div><button id="profileLangKm" type="button">ខ្មែរ</button><button id="profileLangEn" type="button">EN</button><button id="borrowerProfileTheme" type="button" aria-label="Toggle theme">☼</button></div>
+  </header>
+  <main id="borrowerProfilePageContent" aria-live="polite"></main>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/borrower-profile.js"></script>
+  <script>
+    document.getElementById('profileLangKm').onclick = () => I18n.setLang('km');
+    document.getElementById('profileLangEn').onclick = () => I18n.setLang('en');
+  </script>
+</body>
+</html>

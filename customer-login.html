@@ -1,0 +1,1008 @@
+﻿<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Tracker — Customer Portal</title>
+  <link rel="icon" type="image/png" href="./assets/loan-tracker-logo.png" />
+  <script>
+    const initialCustomerLanguage = localStorage.getItem('loan_tracker_lang') || localStorage.getItem('lt_lang') || 'km';
+    document.documentElement.lang = initialCustomerLanguage === 'en' ? 'en' : 'km';
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('loan_tracker_theme') === 'dark' ? 'dark' : 'light');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-deep: #0a1d42;
+      --sapphire: #19448a;
+      --cobalt: #2563eb;
+      --ice: #c7def7;
+      --gold: #f5c242;
+      --bg-right: #f4f7fb;
+      --card-bg: #ffffff;
+      --input-bg: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --primary: var(--cobalt);
+      --cyan: #0ea5e9;
+      --emerald: #10b981;
+    }
+
+    html[data-theme="dark"], body.dark {
+      --bg-right: #070d19;
+      --card-bg: #0f172a;
+      --input-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      background: var(--bg-right);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= LEFT HERO PANEL ================= */
+    .hero {
+      min-height: 0;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(37, 99, 235, 0.28), transparent 38%),
+        radial-gradient(ellipse at 82% 86%, rgba(16, 185, 129, 0.15), transparent 42%),
+        linear-gradient(155deg, var(--navy-deep) 0%, var(--sapphire) 55%, #07132a 100%);
+      color: #ffffff;
+      padding: clamp(24px, 4vh, 38px) clamp(28px, 4vw, 56px);
+      padding-left: clamp(48px, 4vw, 64px);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .hero-brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo-img { width: 40px; height: 40px; display: block; object-fit: contain; object-position: center; flex: 0 0 40px; }
+    .brand-logo-img.small { width: 40px; height: 40px; }
+    .hero-brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
+    .hero-brand-sub { font-size: 11px; color: #cbd5e1; opacity: 0.85; }
+
+    .hero-copy { margin: clamp(18px, 3.2vh, 30px) 0 clamp(14px, 2.6vh, 22px); }
+    .hero-copy h1 { font-size: clamp(25px, 2.4vw, 34px); line-height: 1.3; font-weight: 700; margin-bottom: 6px; }
+    .hero-copy .en-sub { font-size: 14px; color: var(--ice); font-weight: 600; margin-bottom: 6px; }
+    .hero-copy p { font-size: 12px; color: #c7def7; line-height: 1.55; max-width: 500px; }
+
+    /* TIMELINE CONTAINER */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 62px;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 26px;
+      bottom: 26px;
+      width: 2px;
+      background: linear-gradient(to bottom, #2563eb, #0ea5e9, #10b981);
+      opacity: 0.45;
+    }
+
+    .step-item {
+      position: relative;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(199, 222, 247, 0.14);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 13px 16px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.28s ease;
+    }
+    .step-item:hover { transform: translateY(-1px); border-color: rgba(199, 222, 247, 0.4); background: rgba(255, 255, 255, 0.07); }
+    .step-item.active {
+      background: rgba(199, 222, 247, 0.12);
+      border-color: rgba(96, 165, 250, 0.62);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2), 0 0 20px rgba(37, 99, 235, 0.12);
+    }
+
+    .step-progress {
+      position: absolute; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8, #34d399);
+    }
+    .step-item.active .step-progress { animation: fillBar 6s linear forwards; }
+    @keyframes fillBar { from { width: 0%; } to { width: 100%; } }
+
+    .step-badge {
+      position: absolute; left: -62px; top: 12px;
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 16px; font-weight: 800; color: #ffffff;
+      transition: transform 0.3s ease;
+      border: 1px solid rgba(255,255,255,.28);
+    }
+    .step-item.active .step-badge { transform: scale(1.08); }
+    .step-badge.blue { background: linear-gradient(135deg, #2563eb, #3b82f6); box-shadow: 0 0 18px rgba(37, 99, 235, 0.45); }
+    .step-badge.cyan { background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 18px rgba(14, 165, 233, 0.45); }
+    .step-badge.green { background: linear-gradient(135deg, #059669, #34d399); box-shadow: 0 0 18px rgba(16, 185, 129, 0.45); }
+
+    .step-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .step-head h3 { font-size: 14px; font-weight: 700; color: #ffffff; }
+    .step-head h3 span { color: var(--ice); font-weight: 600; }
+    .step-head h3 .green-txt { color: #34d399; }
+
+    .active-tag {
+      display: none; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; white-space: nowrap;
+    }
+    .step-item.active .active-tag { display: inline-block; }
+
+    .step-preview { font-size: 11.5px; color: #c7def7; margin-top: 4px; }
+    .step-item.active .step-preview { display: none; }
+
+    .step-checklist {
+      max-height: 0; opacity: 0; overflow: hidden;
+      transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+    }
+    .step-item.active .step-checklist {
+      max-height: 220px; opacity: 1; margin-top: 8px;
+    }
+
+    .step-flex {
+      display: grid;
+      grid-template-columns: 1fr 124px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .check-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #e2e8f0; line-height: 1.45; margin-bottom: 6px; }
+    .check-row svg { flex-shrink: 0; margin-top: 2px; color: #38bdf8; }
+    .step-item.green-step .check-row svg { color: #34d399; }
+
+    .action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .step-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
+    .step-pill.blue { background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(96, 165, 250, 0.35); color: #93c5fd; }
+    .step-pill.cyan { background: rgba(14, 165, 233, 0.2); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    .step-pill.green { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+
+    .watch-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #6ee7b7; padding: 4px 11px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+      transition: 0.2s;
+    }
+    .watch-btn:hover { background: #10b981; color: #052e16; }
+
+    /* MINI LIVE-VIDEO QR SIMULATOR (STEP 03) */
+    .phone-sim {
+      width: 120px; height: 112px;
+      background: #061024;
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .qr-box {
+      width: 58px; height: 58px; background: #ffffff; border-radius: 7px; padding: 4px;
+      position: relative; display: grid; place-items: center;
+    }
+    .scan-laser {
+      position: absolute; left: 3px; right: 3px; height: 2px;
+      background: #10b981; box-shadow: 0 0 8px #10b981;
+      animation: laserMove 2.2s ease-in-out infinite;
+    }
+    @keyframes laserMove {
+      0%, 100% { top: 6px; }
+      50% { top: 50px; }
+    }
+    .sim-label {
+      margin-top: 7px; font-size: 9.5px; font-weight: 600; color: #6ee7b7;
+      text-align: center; white-space: nowrap;
+      animation: pulseText 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* VIDEO MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px); display: none; place-items: center; z-index: 999; padding: 20px;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 540px; background: #0b162c; border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px; padding: 20px; color: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.2);
+      background: transparent; color: #fff; font-size: 16px; cursor: pointer;
+    }
+    .video-stage {
+      aspect-ratio: 16 / 9; background: #050b18; border-radius: 14px;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; padding: 20px; text-align: center;
+    }
+    .video-stage-title { font-size: 16px; font-weight: 700; color: #34d399; }
+    .video-stage-sub { font-size: 12.5px; color: #cbd5e1; max-width: 360px; }
+    .video-progress {
+      width: 80%; height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden;
+    }
+    .video-progress-bar {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #2563eb, #0ea5e9, #10b981);
+      transition: width 0.2s linear;
+    }
+
+    .hero-footer { margin-top: 0; padding-top: 14px; border-top: 1px solid rgba(199, 222, 247, 0.16); }
+    .bank-label { font-size: 11px; color: var(--ice); margin-bottom: 8px; }
+    .pay-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .pay-badge { padding: 6px 13px; border-radius: 8px; font-size: 10.5px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+    .pay-aba { background: #005b7f; }
+    .pay-khqr { background: #dc2626; }
+    .pay-wing { background: #84cc16; color: #0f172a; }
+
+    .security-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px; border-radius: 10px; font-size: 10px; color: var(--ice);
+    }
+
+    /* ================= RIGHT LOGIN PANEL ================= */
+    .auth-panel {
+      display: flex; min-height: 0; flex-direction: column; align-items: center; justify-content: center;
+      box-sizing: border-box; padding: 58px 28px 20px; position: relative;
+      background: radial-gradient(circle at 80% 10%, rgba(37, 99, 235, 0.06), transparent 45%), var(--bg-right);
+    }
+
+    .top-controls { position: absolute; top: 18px; right: 24px; display: flex; align-items: center; gap: 10px; z-index: 10; }
+    .pill-toggle { display: flex; background: var(--card-bg); border: 1px solid var(--border); border-radius: 999px; padding: 3px; box-shadow: 0 5px 16px rgba(15, 23, 42, 0.08); }
+    .pill-toggle button { border: none; background: transparent; color: var(--text-muted); padding: 6px 14px; border-radius: 999px; font-size: 11px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .pill-toggle button.active { background: #2563eb; color: #fff; }
+    html[lang="km"] .pill-toggle button:first-child, html[lang="en"] .pill-toggle button:last-child { background: #2563eb !important; color: #fff !important; }
+    html[lang="km"] .pill-toggle button:last-child, html[lang="en"] .pill-toggle button:first-child { background: transparent !important; color: var(--text-muted) !important; }
+    .theme-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-main); cursor: pointer; display: grid; place-items: center; box-shadow: 0 5px 16px rgba(15, 23, 42, 0.08); transition: transform .18s ease, box-shadow .18s ease; }
+    .theme-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 18px rgba(15, 23, 42, 0.12); }
+    .theme-btn .icon-moon { display: none; }
+    html[data-theme="dark"] .theme-btn .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-btn .icon-moon { display: block; }
+
+    .login-card {
+      width: 100%; max-width: 460px; background: var(--card-bg);
+      border: 1px solid rgba(203, 213, 225, .72); border-radius: 22px; padding: 30px 32px;
+      box-shadow: 0 24px 58px rgba(15, 35, 68, 0.09), 0 3px 12px rgba(15, 35, 68, 0.03);
+    }
+
+    .card-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+    .card-title { text-align: center; margin-bottom: 13px; }
+    .card-title h2 { font-size: 19px; font-weight: 700; margin-bottom: 3px; }
+    .card-title .en-h2 { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; }
+    .card-title p { max-width: 360px; margin-inline: auto; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; text-wrap: balance; }
+
+    .mode-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--input-bg); border: 1px solid var(--border);
+      padding: 4px; border-radius: 13px; margin: -2px 0 14px;
+    }
+    .mode-tab {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 9px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      font-family: inherit; cursor: pointer; transition: 0.2s;
+    }
+    .mode-tab.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.26); }
+    .mode-tab:not(.active):hover { color: var(--primary); background: rgba(37, 99, 235, .06); }
+    body.dark .mode-tab:not(.active):hover { background: rgba(96, 165, 250, .1); }
+
+    .hidden { display: none !important; }
+    .auth-status { display: none; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #fca5a5; border-radius: 10px; background: #fef2f2; color: #991b1b; font-size: 12px; line-height: 1.45; }
+    .auth-status.visible { display: block; }
+    body.dark .auth-status { background: #450a0a; border-color: #7f1d1d; color: #fecaca; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; margin-bottom: 5px; }
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 0 13px; height: 44px; background: var(--input-bg); gap: 10px;
+      transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    html[data-theme="dark"] .input-wrap { border: 1px solid #334155; }
+    html[data-theme="dark"] .input-wrap:focus-within { background: #0f172a; border-color: #3b82f6; box-shadow: 0 0 0 4px rgba(59, 130, 246, .18); }
+    .input-wrap:focus-within { background: var(--card-bg); border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.13); }
+    .field-icon { color: var(--text-muted); display: flex; flex-shrink: 0; }
+    .prefix { font-size: 12.5px; font-weight: 600; border-right: 1px solid var(--border); padding-right: 9px; white-space: nowrap; }
+    .input-wrap input { border: none; outline: none; background: transparent; color: var(--text-main); width: 100%; min-width: 0; font-size: 13px; font-family: inherit; }
+    html[data-theme="dark"] .input-wrap input { background: #1e293b; color: #f8fafc; }
+    html[data-theme="dark"] .input-wrap:focus-within input { background: #0f172a; }
+    .input-wrap input::placeholder { color: #94a3b8; opacity: 1; }
+    html[data-theme="dark"] .input-wrap input:-webkit-autofill,
+    html[data-theme="dark"] .input-wrap input:-webkit-autofill:hover,
+    html[data-theme="dark"] .input-wrap input:-webkit-autofill:focus,
+    html[data-theme="dark"] .input-wrap input:autofill {
+      -webkit-text-fill-color: #f8fafc !important;
+      -webkit-box-shadow: 0 0 0 1000px #1e293b inset !important;
+      box-shadow: 0 0 0 1000px #1e293b inset;
+      caret-color: #f8fafc;
+    }
+    .toggle-pw { border: none; background: transparent; cursor: pointer; color: var(--text-muted); display: flex; padding: 5px; border-radius: 6px; transition: color .18s ease, background .18s ease; }
+    .toggle-pw:hover { color: var(--primary); background: rgba(37, 99, 235, .08); }
+
+    .row-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; margin: 10px 0 15px; gap: 8px; }
+    .row-meta label { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-muted); }
+    .row-meta a { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    .btn-primary {
+      width: 100%; min-height: 44px; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+      font-size: 13.5px; font-weight: 600; font-family: inherit; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); filter: brightness(.97); transform: translateY(-1px); box-shadow: 0 11px 24px rgba(37, 99, 235, .28); }
+    .btn-primary:focus-visible, .btn-outline:focus-visible, .toggle-pw:focus-visible { outline: 3px solid rgba(37, 99, 235, .28); outline-offset: 2px; }
+    .btn-primary:disabled { opacity: .7; cursor: wait; transform: none; }
+
+    .divider { display: flex; align-items: center; gap: 10px; margin: 14px 0; font-size: 11px; color: var(--text-muted); }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .btn-outline {
+      width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text-main); font-size: 12px; font-weight: 600;
+      font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .btn-outline:hover { border-color: #93b4f8; background: #f8fbff; transform: translateY(-1px); }
+    body.dark .btn-outline:hover { background: #172a47; }
+
+    .auth-footer-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 12px;
+      padding: 9px 11px;
+      border: 1px solid #d6e4ff;
+      border-radius: 11px;
+      background: #f0f6ff;
+      color: #475569;
+    }
+    .auth-footer-icon {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #2563eb;
+    }
+    .auth-footer-icon svg { display: block; width: 18px; height: 18px; max-width: 100%; max-height: 100%; }
+    .auth-footer-banner p { min-width: 0; font-size: 9.5px; line-height: 1.45; }
+    .auth-footer-banner a { color: #2563eb; font-weight: 600; text-decoration: none; }
+    .auth-footer-banner .footer-arrow { white-space: nowrap; }
+    .auth-footer-banner a:hover { text-decoration: underline; }
+    body.dark .auth-footer-banner { border-color: #263e63; background: #122443; color: #cbd5e1; }
+
+    .switch-link { margin: 10px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.5; text-align: center; }
+    .switch-link a { color: #b7791f; font-weight: 700; text-decoration: none; }
+    .switch-link a:hover { text-decoration: underline; }
+    body.dark .switch-link a { color: var(--gold); }
+    .auth-panel.register-mode { justify-content: flex-start; overflow-y: auto; padding-top: 68px; padding-bottom: 24px; }
+    .auth-panel.register-mode .login-card { margin-block: 0 auto; }
+
+    @media (min-width: 901px) and (max-height: 780px) {
+      .hero {
+        padding: 18px clamp(48px, 3.8vw, 56px) 16px;
+      }
+      .hero-copy { margin: 12px 0 12px; }
+      .hero-copy h1 { font-size: clamp(22px, 2.1vw, 28px); }
+      .hero-copy .en-sub { font-size: 12px; }
+      .hero-copy p { font-size: 10.5px; }
+      .timeline { gap: 7px; padding-left: 50px; }
+      .timeline::before { left: 19px; }
+      .step-item { padding: 9px 12px; border-radius: 14px; }
+      .step-head h3 { font-size: 12px; }
+      .step-badge { left: -50px; top: 8px; width: 36px; height: 36px; font-size: 13px; }
+      .step-item.active .step-checklist { max-height: 150px; margin-top: 5px; }
+      .step-flex { grid-template-columns: 1fr 86px; gap: 8px; }
+      .check-row { font-size: 10px; margin-bottom: 4px; }
+      .phone-sim { width: 86px; height: 82px; }
+      .qr-box { width: 42px; height: 42px; }
+      .sim-label { font-size: 8px; margin-top: 4px; }
+      .action-row { gap: 5px; margin-top: 5px; }
+      .step-pill, .watch-btn { font-size: 9px; }
+      .hero-footer { padding-top: 9px; }
+      .pay-badges { margin-bottom: 6px; }
+      .security-pill { padding: 5px 10px; }
+
+      .auth-panel { padding: 50px 18px 12px; }
+      .auth-panel.register-mode { padding: 50px 18px 16px; }
+      .login-card { padding: 18px 26px; }
+      .card-brand { margin-bottom: 7px; }
+      .card-title { margin-bottom: 9px; }
+      .card-title h2 { font-size: 17px; }
+      .card-title p { font-size: 10.5px; }
+      .field { margin-bottom: 7px; }
+      .input-wrap { height: 38px; }
+      .row-meta { margin: 6px 0 8px; }
+      .btn-primary { min-height: 39px; }
+      .divider { margin: 8px 0; }
+      .btn-outline { height: 37px; }
+      .auth-footer-banner { margin-top: 8px; padding: 6px 9px; }
+      .auth-footer-icon { width: 27px; height: 27px; flex-basis: 27px; }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      .auth-panel {
+        order: 0;
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 74px 20px 24px;
+      }
+      .auth-panel.register-mode { min-height: 100vh; min-height: 100dvh; overflow: visible; padding: 74px 20px 24px; }
+      .hero {
+        order: 1;
+        display: flex;
+        width: 100%;
+        min-height: auto;
+        padding: 30px clamp(20px, 5vw, 44px) 24px;
+      }
+      .hero-copy { margin: 24px 0 18px; }
+      .timeline { flex: 0 0 auto; justify-content: flex-start; gap: 12px; }
+      .hero-footer { margin-top: 24px; }
+      .login-card { max-width: 460px; }
+      .top-controls { top: 18px; right: 20px; }
+    }
+
+    @media (max-width: 520px) {
+      .auth-panel { padding: 68px 14px 22px; }
+      .login-card { padding: 24px 20px; border-radius: 19px; }
+      .auth-footer-banner { gap: 8px; padding: 9px 10px; }
+      .auth-footer-banner p { font-size: 9px; }
+      .hero { padding-left: 22px; padding-right: 18px; }
+      .timeline { padding-left: 48px; }
+      .timeline::before { left: 17px; }
+      .step-badge { left: -48px; width: 34px; height: 34px; }
+      .step-head { align-items: flex-start; }
+      .step-head h3 { font-size: 12px; }
+      .step-preview { font-size: 10.5px; }
+      .step-flex { grid-template-columns: minmax(0, 1fr) 76px; gap: 6px; }
+      .phone-sim { width: 76px; height: 78px; }
+      .watch-btn { padding: 4px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="hero-brand">
+      <img src="./assets/loan-tracker-logo.png" alt="Loan Tracker" class="brand-logo-img" onerror="this.style.display='none';" />
+      <div>
+        <div class="hero-brand-title">LOAN TRACKER</div>
+        <div class="hero-brand-sub">ប្រព័ន្ធគ្រប់គ្រងកម្ចី · Customer Portal</div>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <h1>របៀបប្រើប្រាស់ប្រព័ន្ធ</h1>
+      <div class="en-sub">How to Use Loan Tracker: Borrow &amp; Repay Easily</div>
+      <p>Click any step below (or watch the 15s guide) to see how to apply, track, and repay your loan.</p>
+    </div>
+
+    <div class="timeline" id="guideTimeline">
+      <!-- STEP 1 -->
+      <div class="step-item" data-index="0" onclick="activateStep(0)">
+        <div class="step-progress"></div>
+        <div class="step-badge blue">01</div>
+        <div class="step-head">
+          <h3>ចុះឈ្មោះ និងស្នើសុំកម្ចី · <span>Apply &amp; Borrow</span></h3>
+          <span class="active-tag">សកម្ម · Active</span>
+        </div>
+        <div class="step-preview">Register with phone, verify ID &amp; choose loan amount</div>
+        <div class="step-checklist">
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>1. Register with your phone number (+855) &amp; full name</span>
+          </div>
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>2. Verify National ID &amp; choose your loan amount</span>
+          </div>
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>3. Get fast approval from your Credit Officer (CO)</span>
+          </div>
+          <div class="action-row">
+            <span class="step-pill blue">លឿន &amp; សុវត្ថិភាព · Fast &amp; Secure</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-item" data-index="1" onclick="activateStep(1)">
+        <div class="step-progress"></div>
+        <div class="step-badge cyan">02</div>
+        <div class="step-head">
+          <h3>តាមដានកាលវិភាគ · <span>Track Your Loan</span></h3>
+          <span class="active-tag">សកម្ម · Active</span>
+        </div>
+        <div class="step-preview">Check balance, due dates &amp; interest-only periods anytime</div>
+        <div class="step-checklist">
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>1. Check your remaining balance &amp; paid progress bar</span>
+          </div>
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>2. View due dates &amp; interest-only periods (បង់តែការប្រាក់)</span>
+          </div>
+          <div class="check-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>3. Receive automatic reminders before each due date</span>
+          </div>
+          <div class="action-row">
+            <span class="step-pill cyan">តាមដានភ្លាមៗ · Real-Time Tracking</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 (ACTIVE BY DEFAULT WITH LIVE QR ANIMATION + WATCH BUTTON) -->
+      <div class="step-item green-step active" data-index="2" onclick="activateStep(2)">
+        <div class="step-progress"></div>
+        <div class="step-badge green">03</div>
+        <div class="step-head">
+          <h3>បង់ប្រាក់សងវិញ · <span class="green-txt">Return Money Easily</span></h3>
+          <span class="active-tag">សកម្ម · Active</span>
+        </div>
+        <div class="step-preview">Pay via ABA Pay, KHQR, or Wing with instant receipt</div>
+        <div class="step-checklist">
+          <div class="step-flex">
+            <div>
+              <div class="check-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>1. Select ABA Pay, KHQR, or Wing inside your account</span>
+              </div>
+              <div class="check-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>2. Scan QR &amp; confirm payment on your banking app</span>
+              </div>
+              <div class="check-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>3. Get an instant digital receipt &amp; updated balance</span>
+              </div>
+              <div class="action-row">
+                <span class="step-pill green">ទូទាត់រហ័ស · Instant Payment</span>
+                <button type="button" class="watch-btn" onclick="event.stopPropagation(); openGuideModal();">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  មើលវីដេអូ 15s · Watch Guide
+                </button>
+              </div>
+            </div>
+
+            <!-- Live CSS QR Scan Simulator -->
+            <div class="phone-sim" title="Live KHQR Repayment Preview">
+              <div class="qr-box">
+                <div class="scan-laser"></div>
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="#0f172a">
+                  <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm13-2h3v2h-3v-2zm-5 0h2v2h-2v-2zm2 2h3v2h-3v-2zm-2 2h2v4h-2v-4zm4 2h4v2h-4v-2zm2-4h2v2h-2v-2z"/>
+                </svg>
+              </div>
+              <div class="sim-label">Scan KHQR · $180</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-footer">
+      <div class="bank-label">គាំទ្រដោយធនាគារ · Supported Banks</div>
+      <div class="pay-badges">
+        <span class="pay-badge pay-aba">ABA Pay</span>
+        <span class="pay-badge pay-khqr">KHQR</span>
+        <span class="pay-badge pay-wing">Wing</span>
+      </div>
+      <div class="security-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        256-Bit SSL · Customer Data Protection
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO GUIDE MODAL -->
+  <div class="modal-overlay" id="guideModal" onclick="if(event.target===this) closeGuideModal();">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="font-weight:700;font-size:15px;">វីដេអូណែនាំ 15 វិនាទី · How to Repay via KHQR</div>
+        <button type="button" class="modal-close" onclick="closeGuideModal()">×</button>
+      </div>
+      <div class="video-stage">
+        <div class="video-stage-title" id="stageTitle">Step 1/3: Select ABA Pay, KHQR, or Wing</div>
+        <div class="video-stage-sub" id="stageSub">Open your active loan inside Loan Tracker and tap "Pay Now".</div>
+        <div class="video-progress"><div class="video-progress-bar" id="stageBar"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="auth-panel">
+    <div class="top-controls">
+      <div class="pill-toggle">
+        <button type="button" class="active" aria-pressed="true" onclick="setLang(this)">ខ្មែរ</button>
+        <button type="button" aria-pressed="false" onclick="setLang(this)">EN</button>
+      </div>
+      <button type="button" class="theme-btn" id="themeToggle" title="Toggle Dark Mode" aria-pressed="false">
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+
+    <div class="login-card">
+      <div class="card-brand">
+        <img src="./assets/loan-tracker-logo.png" alt="Loan Tracker" class="brand-logo-img small" onerror="this.style.display='none';" />
+        <div>
+          <div style="font-weight:800;font-size:16px;letter-spacing:0.3px;">LOAN TRACKER</div>
+          <div style="font-size:11px;color:var(--text-muted);">សម្រាប់អតិថិជន · Customer Portal</div>
+        </div>
+      </div>
+
+      <div class="card-title">
+        <h2 id="formHeadingKh">ចូលគណនីអតិថិជន</h2>
+        <div class="en-h2" id="formHeadingEn">Customer Sign In</div>
+        <p id="formSub">Enter your email, phone number, or customer ID to access your account.</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Customer account">
+        <button type="button" class="mode-tab active" id="tabLogin" role="tab" aria-selected="true" aria-controls="customerLoginForm" onclick="switchMode('login')">ចូលគណនី · Sign In</button>
+        <button type="button" class="mode-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="customerRegisterForm" onclick="switchMode('register')">ចុះឈ្មោះ · Register</button>
+      </div>
+      <div id="customerAuthStatus" class="auth-status" role="alert" aria-live="polite"></div>
+
+      <form id="customerLoginForm">
+        <div class="field">
+          <label>អ៊ីមែល លេខទូរស័ព្ទ ឬលេខសម្គាល់អតិថិជន · Email, Phone or Customer ID</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.88.32 1.74.6 2.57a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.51-1.17a2 2 0 0 1 2.11-.45c.83.28 1.69.48 2.57.6A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span class="prefix" id="customerPhonePrefix">+855</span>
+            <input type="text" id="customerId" placeholder="015 250 005 / name@example.com / C-10245" autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>លេខសម្ងាត់ ឬកូដ PIN · Password or 6-Digit PIN</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="loginPassword" placeholder="••••••••••••" autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" onclick="togglePw('loginPassword')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-meta">
+          <label><input type="checkbox" /> ចងចាំគណនី · Remember me</label>
+          <a href="#">ភ្លេចលេខសម្ងាត់? · Forgot PIN?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">ចូលគណនីអតិថិជន · Customer Sign In →</button>
+
+        <div class="divider">ឬ ចូលតាមរយៈ · Or sign in with</div>
+
+        <button type="button" class="btn-outline">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 21h3"/></svg>
+          <span>ស្កេន KHQR ដើម្បីចូល · Sign In with KHQR</span>
+        </button>
+
+      </form>
+
+      <form id="customerRegisterForm" class="hidden">
+        <div class="field">
+          <label for="regName">ឈ្មោះពេញ · Full Name</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+            <input type="text" id="regName" placeholder="Sok Dara" autocomplete="name" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regEmail">អ៊ីមែល · Email (Optional)</label>
+          <div class="input-wrap">
+            <span class="field-icon">@</span>
+            <input type="email" id="regEmail" placeholder="name@example.com" autocomplete="email" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPhone">លេខទូរស័ព្ទ · Phone Number</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.88.32 1.74.6 2.57a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.51-1.17a2 2 0 0 1 2.11-.45c.83.28 1.69.48 2.57.6A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span class="prefix">+855</span>
+            <input type="tel" id="regPhone" placeholder="015 250 005" autocomplete="tel" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regNid">លេខសម្គាល់ជាតិ (ស្រេចចិត្ត) · National ID (Optional)</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+            <input type="text" id="regNid" placeholder="012345678" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPassword">បង្កើតពាក្យសម្ងាត់ · Create Password</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="regPassword" placeholder="Minimum 6 characters" autocomplete="new-password" required minlength="6" />
+            <button type="button" class="toggle-pw" onclick="togglePw('regPassword')" aria-label="Show password">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regConfirm">បញ្ជាក់ពាក្យសម្ងាត់ · Confirm Password</label>
+          <div class="input-wrap">
+            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="regConfirm" placeholder="Re-enter password" autocomplete="new-password" required minlength="6" />
+            <button type="button" class="toggle-pw" onclick="togglePw('regConfirm')" aria-label="Show password">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-meta">
+          <label><input type="checkbox" id="regTerms" required /> ខ្ញុំយល់ព្រមនឹងលក្ខខណ្ឌប្រើប្រាស់ · Agree to Terms</label>
+        </div>
+
+        <button type="submit" class="btn-primary">បង្កើតគណនី · Create Account →</button>
+        <div class="switch-link">មានគណនីរួចហើយ? <a href="#" onclick="switchMode('login'); return false;">ចូលគណនី · Sign In</a></div>
+      </form>
+
+      <div class="auth-footer-banner">
+        <span class="auth-footer-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h5M9 16h6M10 3V1m4 2V1"/></svg></span>
+        <p>សម្រាប់បុគ្គលិក ឬម្ចាស់ធនាគារ? <a href="./login.html">ចូលទីនេះ · Staff or Admin? Sign in <span class="footer-arrow">here&nbsp;→</span></a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="./js/api.js"></script>
+  <script>
+    let currentStep = 2;
+    const steps = document.querySelectorAll('.step-item');
+    let timer = setInterval(() => activateStep((currentStep + 1) % steps.length), 6000);
+
+    function activateStep(index) {
+      currentStep = index;
+      steps.forEach((el, i) => {
+        el.classList.remove('active');
+        if (i === index) {
+          void el.offsetWidth;
+          el.classList.add('active');
+        }
+      });
+      clearInterval(timer);
+      timer = setInterval(() => activateStep((currentStep + 1) % steps.length), 6000);
+    }
+
+    // 15s Guide Modal Simulator
+    const guideFrames = [
+      { title: 'Step 1/3: Select ABA Pay, KHQR, or Wing', sub: 'Open your active loan inside Loan Tracker and tap "Pay Now".' },
+      { title: 'Step 2/3: Scan QR & Confirm Payment', sub: 'Scan the generated KHQR code with ABA Mobile, Wing, or Bakong.' },
+      { title: 'Step 3/3: Instant Receipt & Updated Balance ✓', sub: 'Your payment is confirmed automatically and your balance updates live.' }
+    ];
+    let modalTimer = null;
+    function openGuideModal() {
+      document.getElementById('guideModal').classList.add('open');
+      let frame = 0, pct = 0;
+      const bar = document.getElementById('stageBar');
+      const title = document.getElementById('stageTitle');
+      const sub = document.getElementById('stageSub');
+      title.textContent = guideFrames[0].title;
+      sub.textContent = guideFrames[0].sub;
+      bar.style.width = '0%';
+      clearInterval(modalTimer);
+      modalTimer = setInterval(() => {
+        pct += 2;
+        if (pct > 100) pct = 0;
+        bar.style.width = pct + '%';
+        const nextFrame = Math.min(2, Math.floor(pct / 34));
+        if (nextFrame !== frame) {
+          frame = nextFrame;
+          title.textContent = guideFrames[frame].title;
+          sub.textContent = guideFrames[frame].sub;
+        }
+      }, 300);
+    }
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.remove('open');
+      clearInterval(modalTimer);
+    }
+
+    function switchMode(mode) {
+      const isRegister = mode === 'register';
+      const loginTab = document.getElementById('tabLogin');
+      const registerTab = document.getElementById('tabRegister');
+      loginTab.classList.toggle('active', !isRegister);
+      registerTab.classList.toggle('active', isRegister);
+      loginTab.setAttribute('aria-selected', String(!isRegister));
+      registerTab.setAttribute('aria-selected', String(isRegister));
+      document.getElementById('customerLoginForm').classList.toggle('hidden', isRegister);
+      document.getElementById('customerRegisterForm').classList.toggle('hidden', !isRegister);
+      document.getElementById('formHeadingKh').textContent = isRegister ? 'ចុះឈ្មោះគណនីអតិថិជន' : 'ចូលគណនីអតិថិជន';
+      document.getElementById('formHeadingEn').textContent = isRegister ? 'Create Customer Account' : 'Customer Sign In';
+      document.getElementById('formSub').textContent = isRegister
+        ? 'Fill in your details below to register a new customer account.'
+        : 'Enter your email, phone number, or customer ID to access your account.';
+      document.querySelector('.auth-panel').classList.toggle('register-mode', isRegister);
+      clearCustomerAuthStatus();
+      if (isRegister) document.querySelector('.auth-panel').scrollTop = 0;
+    }
+
+    function togglePw(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark', isDark);
+      localStorage.setItem('loan_tracker_theme', isDark ? 'dark' : 'light');
+      const button = document.getElementById('themeToggle');
+      button.setAttribute('aria-pressed', String(isDark));
+      const language = document.documentElement.lang;
+      button.setAttribute('aria-label', isDark
+        ? (language === 'km' ? 'ប្ដូរទៅរូបរាងភ្លឺ' : 'Switch to light mode')
+        : (language === 'km' ? 'ប្ដូរទៅរូបរាងងងឹត' : 'Switch to dark mode'));
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    function setLang(btn) {
+      const lang = btn.textContent.trim().toLowerCase() === 'en' ? 'en' : 'km';
+      btn.parentElement.querySelectorAll('button').forEach(button => {
+        const active = button === btn;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      localStorage.setItem('loan_tracker_lang', lang);
+      localStorage.setItem('lt_lang', lang);
+      document.documentElement.lang = lang;
+      const themeButton = document.getElementById('themeToggle');
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeButton.title = lang === 'km' ? 'ប្ដូររូបរាង' : 'Toggle theme';
+      themeButton.setAttribute('aria-label', isDark
+        ? (lang === 'km' ? 'ប្ដូរទៅរូបរាងភ្លឺ' : 'Switch to light mode')
+        : (lang === 'km' ? 'ប្ដូរទៅរូបរាងងងឹត' : 'Switch to dark mode'));
+    }
+
+    (function restorePrefs() {
+      const theme = localStorage.getItem('loan_tracker_theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(theme);
+      const lang = localStorage.getItem('loan_tracker_lang');
+      const buttons = document.querySelectorAll('.pill-toggle button');
+      const target = lang === 'en' ? buttons[1] : buttons[0];
+      if (target) setLang(target);
+    })();
+
+    function showCustomerAuthStatus(message) {
+      const banner = document.getElementById('customerAuthStatus');
+      banner.textContent = message;
+      banner.classList.add('visible');
+    }
+    function clearCustomerAuthStatus() {
+      const banner = document.getElementById('customerAuthStatus');
+      banner.textContent = '';
+      banner.classList.remove('visible');
+    }
+    function normalizeCambodianPhone(value) {
+      let digits = String(value || '').replace(/\D/g, '');
+      if (digits.startsWith('00855')) digits = digits.slice(2);
+      if (digits.startsWith('855')) digits = digits.slice(3);
+      if (digits.startsWith('0')) digits = digits.slice(1);
+      return digits ? `+855${digits}` : '';
+    }
+    function updateCustomerPrefix() {
+      const identifier = document.getElementById('customerId').value.trim();
+      const isEmailOrCode = identifier.includes('@') || /^C-/i.test(identifier);
+      document.getElementById('customerPhonePrefix').classList.toggle('hidden', isEmailOrCode);
+    }
+    const customerIdInput = document.getElementById('customerId');
+    customerIdInput.addEventListener('input', updateCustomerPrefix);
+    customerIdInput.addEventListener('change', updateCustomerPrefix);
+
+    function saveCustomerSession(data) {
+      localStorage.setItem('loan_tracker_token', data.token);
+      localStorage.setItem('loan_tracker_customer', JSON.stringify(data.customer));
+      // Keep the shared API client's existing session keys in sync.
+      Api.token = data.token;
+      Api.user = data.customer;
+      window.location.assign('./customer-portal.html');
+    }
+    document.getElementById('customerLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearCustomerAuthStatus();
+      const button = e.currentTarget.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        const data = await Api.postPublic('/api/auth/customer/login', {
+          identifier: customerIdInput.value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        if (!data.token || !data.customer) throw new Error(data.message || 'Login response was incomplete');
+        saveCustomerSession(data);
+      } catch (error) {
+        showCustomerAuthStatus(error.message || 'Unable to sign in. Please try again.');
+      } finally { button.disabled = false; }
+    });
+
+    document.getElementById('customerRegisterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearCustomerAuthStatus();
+      const fullName = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      if (!email && !phone) {
+        showCustomerAuthStatus('Please enter your phone number or email address. · សូមបញ្ចូលលេខទូរស័ព្ទ ឬអ៊ីមែល។');
+        return;
+      }
+      if (password !== document.getElementById('regConfirm').value) {
+        showCustomerAuthStatus('Passwords do not match. · ពាក្យសម្ងាត់មិនត្រូវគ្នាទេ។');
+        return;
+      }
+
+      const button = e.currentTarget.querySelector('[type="submit"]');
+      button.disabled = true;
+      try {
+        const data = await Api.postPublic('/api/auth/customer/register', {
+          full_name: fullName,
+          email,
+          phone: normalizeCambodianPhone(phone),
+          password
+        });
+        if (!data.token || !data.customer) throw new Error(data.message || 'Registration response was incomplete');
+        saveCustomerSession(data);
+      } catch (error) {
+        showCustomerAuthStatus(error.message || 'Unable to register. Please try again.');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+  </script>
+</body>
+</html>

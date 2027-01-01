@@ -148,6 +148,18 @@ button {
   object-fit: contain;
 }
 
+.brand-icon-fallback {
+  display: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #0ea5e9, #10b981);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
 .brand-copy {
   min-width: 0;
 }
@@ -238,7 +250,11 @@ button {
   flex: 1 1 auto;
   overflow-y: auto;
   padding: 8px 12px 16px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+
+.side-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-section {
@@ -337,30 +353,47 @@ button {
   position: sticky;
   top: 0;
   z-index: 100;
-  min-height: 68px;
+  height: 60px;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 12px 24px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface) 94%, transparent);
   backdrop-filter: blur(14px);
-}
-
-.page-title {
-  min-width: 150px;
-  color: var(--text);
-  font-size: 1.05rem;
-  font-weight: 800;
-}
-
-.topbar-spacer {
-  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .menu-btn {
-  display: none;
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
 }
+
+.menu-btn svg { width: 20px; height: 20px; }
+
+.page-title {
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.topbar > .page-title { flex: 1; min-width: 0; }
+
+.topbar-spacer { flex: 1; min-width: 0; }
 
 .icon-btn,
 .theme-switch {
@@ -1618,193 +1651,28 @@ tbody tr:hover td {
 }
 
 
-/* === PRO 3D CHRISTMAS .sidebar-promo (SAFE APPEND - NO TEXT OVERLAP) === */
+/* Simple static sidebar brand card */
 .sidebar-promo {
-  position: relative !important;
-  overflow: hidden !important;
-  border-radius: 16px !important;
-  min-height: 112px !important;
-  padding: 40px 54px 16px 14px !important; /* Top space reserved for sleigh sky lane */
-  background:
-    radial-gradient(circle at 88% 18%, rgba(254, 240, 138, 0.22), transparent 42%),
-    radial-gradient(circle at 15% 100%, rgba(16, 185, 129, 0.16), transparent 55%),
-    linear-gradient(145deg, #061224 0%, #0b2e26 52%, #3a0d1c 100%) !important;
-  border: 1px solid rgba(250, 204, 21, 0.42) !important;
-  box-shadow:
-    0 12px 26px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 0 18px rgba(250, 204, 21, 0.12) !important;
-  perspective: 900px !important;
-  transform-style: preserve-3d !important;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.35s ease,
-              border-color 0.35s ease !important;
+  padding: 14px;
+  border: 1px solid rgba(219, 234, 254, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
 }
 
-.sidebar-promo:hover {
-  transform: translateY(-3px) rotateX(4deg) rotateY(-3deg) scale(1.015) !important;
-  border-color: rgba(250, 204, 21, 0.88) !important;
-  box-shadow:
-    0 16px 32px rgba(0, 0, 0, 0.55),
-    0 0 24px rgba(250, 204, 21, 0.26),
-    0 0 16px rgba(16, 185, 129, 0.22) !important;
-}
-
-/* Crisp twinkling night sky stars (background only) */
-.sidebar-promo::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 1 !important;
-  background-image:
-    radial-gradient(1.2px 1.2px at 14px 14px, rgba(255,255,255,0.9), transparent),
-    radial-gradient(1.5px 1.5px at 58px 22px, rgba(253,224,71,0.9), transparent),
-    radial-gradient(1px 1px at 96px 10px, rgba(255,255,255,0.85), transparent),
-    radial-gradient(1.4px 1.4px at 142px 20px, rgba(255,255,255,0.8), transparent),
-    radial-gradient(1.2px 1.2px at 188px 12px, rgba(253,224,71,0.85), transparent),
-    radial-gradient(1px 1px at 40px 44px, rgba(255,255,255,0.45), transparent),
-    radial-gradient(1px 1px at 130px 66px, rgba(255,255,255,0.4), transparent) !important;
-  pointer-events: none !important;
-  animation: xmasStarsPro 3.2s ease-in-out infinite alternate !important;
-}
-
-/* Clean Golden Silhouette Santa Sleigh gliding strictly in the TOP sky lane */
-.sidebar-promo::after {
-  content: "" !important;
-  position: absolute !important;
-  top: 8px !important;
-  bottom: auto !important;
-  left: -95px !important;
-  width: 84px !important;
-  height: 26px !important;
-  z-index: 2 !important;
-  pointer-events: none !important;
-  background-repeat: no-repeat !important;
-  background-size: contain !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 36' fill='%23fde047'><path d='M6 25c4 0 7-1 10-3l6-1c3 0 5-2 6-4h4c2 0 3 2 3 4 0 3-2 5-5 5H9c-2 0-3-1-3-1zm3-7c0-3 2-5 5-5 2 0 3 1 4 3l4 1-1 3H9v-2zm22 7c6 1 12 0 16-2 1-.5 2 1 1 2-5 3-12 3-18 2-1-.2-1-2 1-2z'/><path d='M36 16c6-1 13-2 20-2 8 0 16 1 24 2' stroke='%23fde047' stroke-width='1' fill='none' opacity='0.75'/><path d='M58 20c2-3 5-5 8-5 2 0 4 1 5 3l3-2c1-1 2 0 1 1l-2 3c1 2 1 4 0 6-1 1-2 0-2-1l-1-2h-5l-2 3c-1 1-2 0-2-1l1-3c-2 0-4-1-4-2zm26-2c2-3 5-5 8-5 2 0 4 1 5 3l3-2c1-1 2 0 1 1l-2 3c1 2 1 4 0 6-1 1-2 0-2-1l-1-2h-5l-2 3c-1 1-2 0-2-1l1-3c-2 0-4-1-4-2z'/><circle cx='103' cy='15' r='2' fill='%23ef4444'/></svg>") !important;
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85)) !important;
-  animation: xmasSleighSkyLane 7.5s cubic-bezier(0.37, 0, 0.63, 1) infinite !important;
-}
-
-/* Crisp Title & Subtitle — Protected on top layer with zero overlap */
 .sidebar-promo strong {
-  position: relative !important;
-  z-index: 4 !important;
-  display: block !important;
-  font-size: 0.96rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.05em !important;
-  color: #fde047 !important;
-  text-shadow: 0 0 12px rgba(250, 204, 21, 0.45), 0 2px 6px rgba(0, 0, 0, 0.65) !important;
-  margin-bottom: 3px !important;
+  display: block;
+  margin-bottom: 3px;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .sidebar-promo span {
-  position: relative !important;
-  z-index: 4 !important;
-  display: block !important;
-  font-size: 0.75rem !important;
-  line-height: 1.35 !important;
-  color: rgba(241, 245, 249, 0.92) !important;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
-}
-
-/* Glowing Moon & Tree neatly tucked on the right */
-.sidebar-promo-moon {
-  position: absolute !important;
-  top: 8px !important;
-  right: 12px !important;
-  font-size: 16px !important;
-  z-index: 3 !important;
-  filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.9)) !important;
-  pointer-events: none !important;
-  animation: xmasMoonGlow 3.6s ease-in-out infinite alternate !important;
-}
-
-.sidebar-promo-tree {
-  position: absolute !important;
-  right: 10px !important;
-  bottom: 10px !important;
-  font-size: 32px !important;
-  z-index: 3 !important;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.75)) !important;
-  pointer-events: none !important;
-  animation: xmasTreeGlowPro 2.8s ease-in-out infinite alternate !important;
-}
-
-@keyframes xmasStarsPro {
-  0%   { opacity: 0.45; }
-  100% { opacity: 0.95; }
-}
-
-@keyframes xmasSleighSkyLane {
-  0%   { transform: translateX(0px) translateY(2px) scale(0.92); opacity: 0; }
-  10%  { opacity: 1; }
-  50%  { transform: translateX(155px) translateY(-4px) scale(1.02); opacity: 1; }
-  88%  { opacity: 1; }
-  100% { transform: translateX(300px) translateY(1px) scale(0.92); opacity: 0; }
-}
-
-@keyframes xmasMoonGlow {
-  0%   { transform: scale(1); filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.65)); }
-  100% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(254, 240, 138, 1)); }
-}
-
-@keyframes xmasTreeGlowPro {
-  0%   { transform: scale(1) rotate(-2deg); }
-  100% { transform: scale(1.06) rotate(2deg); }
-}
-/* === REAL PNG SANTA SLEIGH OVERRIDE (NO BLOB SVG) === */
-.sidebar-promo::after {
-  content: "" !important;
-  position: absolute !important;
-  top: 4px !important;
-  left: -130px !important;
-  width: 118px !important;
-  height: 40px !important;
-  z-index: 2 !important;
-  pointer-events: none !important;
-  background-image: url("../assets/santa-sleigh.png") !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.55)) !important;
-  animation: realSleighGlide 8s linear infinite !important;
-}
-
-@keyframes realSleighGlide {
-  0%   { transform: translateX(0px) translateY(2px); opacity: 0; }
-  8%   { opacity: 1; }
-  50%  { transform: translateX(175px) translateY(-4px); opacity: 1; }
-  90%  { opacity: 1; }
-  100% { transform: translateX(340px) translateY(1px); opacity: 0; }
-}
-
-
-/* === CONNECTED SANTA SLEIGH + REINS + STARDUST TRAIL === */
-.sidebar-promo::after {
-  content: "" !important;
-  position: absolute !important;
-  top: 6px !important;
-  left: -135px !important;
-  width: 128px !important;
-  height: 30px !important;
-  z-index: 2 !important;
-  pointer-events: none !important;
-  background-repeat: no-repeat !important;
-  background-size: contain !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 52'%3E%3Cdefs%3E%3ClinearGradient id='gold' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23facc15' stop-opacity='0'/%3E%3Cstop offset='60%25' stop-color='%23fde047'/%3E%3Cstop offset='100%25' stop-color='%23fef9c3'/%3E%3C/linearGradient%3E%3C/defs%3E%3C!-- Stardust trail --%3E%3Cpath d='M0 36 Q24 30 48 34' stroke='url(%23gold)' stroke-width='2.5' stroke-linecap='round' fill='none' opacity='0.8'/%3E%3Ccircle cx='14' cy='31' r='1.5' fill='%23fef08a' opacity='0.7'/%3E%3Ccircle cx='28' cy='37' r='1.2' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='39' cy='29' r='1.8' fill='%23fde047' opacity='0.9'/%3E%3C!-- Golden Reins connecting sleigh to deer --%3E%3Cpath d='M84 26 Q116 32 152 24' stroke='%23fde047' stroke-width='1.4' fill='none' opacity='0.9'/%3E%3Cpath d='M84 28 Q128 36 184 23' stroke='%23facc15' stroke-width='1.1' fill='none' opacity='0.75'/%3E%3C!-- Sleigh runner --%3E%3Cpath d='M42 40 L84 40 Q94 40 94 31' stroke='%23fde047' stroke-width='2.8' stroke-linecap='round' fill='none'/%3E%3Cpath d='M52 34 L52 40 M76 34 L76 40' stroke='%23fde047' stroke-width='2.2'/%3E%3C!-- Sleigh body --%3E%3Cpath d='M44 26 Q48 36 58 36 L82 36 Q89 36 90 25 L80 25 Q76 30 62 30 Q52 30 48 22 Z' fill='%23dc2626' stroke='%23fde047' stroke-width='1.2'/%3E%3C!-- Santa inside sleigh --%3E%3Ccircle cx='66' cy='18' r='5.5' fill='%23fed7aa'/%3E%3Cpath d='M60 15 Q66 6 73 14 Z' fill='%23dc2626'/%3E%3Ccircle cx='74' cy='14' r='2' fill='%23fff'/%3E%3Cpath d='M62 20 Q66 26 71 20 Z' fill='%23fff'/%3E%3Crect x='58' y='23' width='16' height='7' rx='3' fill='%23b91c1c'/%3E%3C!-- Gift bag --%3E%3Cellipse cx='54' cy='24' rx='5' ry='6' fill='%2316a34a'/%3E%3C!-- Reindeer 1 --%3E%3Cg transform='translate(136,12)'%3E%3Cpath d='M4 18 Q12 10 24 14 Q28 15 30 10 L32 6' stroke='%23d97706' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8 20 L4 29 M12 20 L14 29 M22 18 L24 28 M26 17 L31 25' stroke='%23b45309' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='6' r='3.6' fill='%23d97706'/%3E%3Cpath d='M33 3 L31 -3 M35 2 L38 -3' stroke='%23fde047' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C!-- Lead Reindeer (Rudolph) --%3E%3Cg transform='translate(174,10)'%3E%3Cpath d='M4 18 Q12 10 24 14 Q28 15 30 10 L32 6' stroke='%23f59e0b' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M8 20 L4 29 M12 20 L14 29 M22 18 L24 28 M26 17 L31 25' stroke='%23b45309' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='6' r='3.6' fill='%23f59e0b'/%3E%3Ccircle cx='39.5' cy='6.5' r='2.1' fill='%23ef4444'/%3E%3Cpath d='M33 3 L31 -3 M35 2 L38 -3' stroke='%23fde047' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") !important;
-  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7)) !important;
-  animation: sleighTrailFly 6.8s ease-in-out infinite !important;
-}
-
-@keyframes sleighTrailFly {
-  0%   { transform: translateX(0px) translateY(3px) rotate(-2deg); opacity: 0; }
-  10%  { opacity: 1; }
-  30%  { transform: translateX(95px) translateY(-3px) rotate(1.5deg); }
-  55%  { transform: translateX(180px) translateY(2px) rotate(-1.5deg); opacity: 1; }
-  88%  { opacity: 1; }
-  100% { transform: translateX(305px) translateY(-1px) rotate(1deg); opacity: 0; }
+  display: block;
+  color: var(--sidebar-text);
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
 /* === CLEAN HEADER TOGGLES POLISH (LANG + THEME SWITCH) === */
 /* Language switcher (ខ្មែរ / EN) */
@@ -2664,6 +2532,46 @@ tbody td span[class*="paid"] {
 /* === GLOBAL PRIMARY FONT: NOTO SANS KHMER === */
 :root {
   --app-font: 'Noto Sans Khmer', sans-serif;
+  --fs-page-title: 1.25rem;
+  --fs-section-title: 1.0625rem;
+  --fs-kpi-value: 1.5rem;
+  --fs-body: 0.875rem;
+  --fs-meta: 0.8125rem;
+}
+
+body {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.page-title,
+.topbar .page-title {
+  font-size: var(--fs-page-title);
+  line-height: 1.4;
+}
+
+h1 { font-size: var(--fs-page-title); line-height: 1.4; }
+h2, h3 { font-size: var(--fs-section-title); line-height: 1.45; }
+
+.stat-value,
+.kpi-value {
+  font-size: var(--fs-kpi-value);
+  line-height: 1.35;
+}
+
+.stat-label,
+.kpi-label {
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea,
+.btn {
+  font-size: var(--fs-body);
+  line-height: 1.5;
 }
 
 html,
@@ -3308,4 +3216,376 @@ table tbody tr {
 /* Dark mode card surface compatibility */
 :is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) :is(.kpi-card, .stat-card, .summary-card) {
   background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%) !important;
+}
+
+/* Shared dashboard KPI card treatment (Owner/Admin and Accountant). */
+.stats-grid,
+.kpi-grid,
+.dashboard-kpis {
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+.stats-grid > .stat-card,
+.kpi-grid > .kpi-card,
+.dashboard-kpis > .kpi-card {
+  box-sizing: border-box !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  min-height: 108px !important;
+  padding: 18px 20px !important;
+  overflow: hidden !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 16px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+
+.stats-grid > .stat-card::before,
+.kpi-grid > .kpi-card::before,
+.dashboard-kpis > .kpi-card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--kpi-accent, #4F46E5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.stats-grid > .stat-card:hover,
+.kpi-grid > .kpi-card:hover,
+.dashboard-kpis > .kpi-card:hover {
+  transform: translateY(-2px) !important;
+  border-color: #C7D2FE !important;
+  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.12), 0 4px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+.stats-grid > .stat-card:hover::before,
+.kpi-grid > .kpi-card:hover::before,
+.dashboard-kpis > .kpi-card:hover::before {
+  opacity: 1;
+}
+
+.stats-grid > .stat-card .stat-icon,
+.kpi-grid > .kpi-card .kpi-icon,
+.dashboard-kpis > .kpi-card .kpi-icon {
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.stats-grid > .stat-card:hover .stat-icon,
+.kpi-grid > .kpi-card:hover .kpi-icon,
+.dashboard-kpis > .kpi-card:hover .kpi-icon {
+  transform: scale(1.06) rotate(-3deg) !important;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2) !important;
+}
+
+.stats-grid > .stat-card .stat-value,
+.stats-grid > .stat-card .stat-label,
+.kpi-grid > .kpi-card .kpi-value,
+.kpi-grid > .kpi-card .kpi-label,
+.dashboard-kpis > .kpi-card .kpi-value,
+.dashboard-kpis > .kpi-card .kpi-label {
+  box-sizing: border-box;
+}
+
+.stats-grid > .stat-card .stat-label,
+.kpi-grid > .kpi-card .kpi-label,
+.dashboard-kpis > .kpi-card .kpi-label {
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  color: #64748B !important;
+}
+
+.stats-grid > .stat-card .stat-value,
+.kpi-grid > .kpi-card .kpi-value,
+.dashboard-kpis > .kpi-card .kpi-value {
+  font-size: clamp(1rem, 1.15vw, 1.35rem) !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  word-break: break-word !important;
+}
+
+.stats-grid > :nth-child(1) { --kpi-accent: #2563EB; }
+.stats-grid > :nth-child(2) { --kpi-accent: #4F46E5; }
+.stats-grid > :nth-child(3) { --kpi-accent: #059669; }
+.stats-grid > :nth-child(4) { --kpi-accent: #D97706; }
+.stats-grid > :nth-child(5) { --kpi-accent: #7C3AED; }
+.stats-grid > :nth-child(6) { --kpi-accent: #0D9488; }
+.stats-grid > :nth-child(7) { --kpi-accent: #E11D48; }
+.stats-grid > :nth-child(8) { --kpi-accent: #0284C7; }
+
+@media (max-width: 560px) {
+  .stats-grid,
+  .kpi-grid,
+  .dashboard-kpis {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (min-width: 768px) { .topbar { padding: 0 24px; } }
+
+.co-mobile-card-list { display: none; }
+
+@media (max-width: 768px) {
+  .topbar { padding: 0 12px; }
+  .topbar .page-title { font-size: 1rem; }
+  button, .btn, .icon-btn { min-height: 38px; }
+  .top-action-bar, .toolbar, .filters { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .top-action-bar > *, .toolbar > *, .filters > * { width: 100%; }
+  input, select, button.primary, .btn-primary { width: 100%; height: 42px; }
+  table, thead, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+  thead { display: none !important; }
+  tr {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px !important;
+    padding: 14px !important;
+    margin-bottom: 12px;
+    background: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    box-sizing: border-box !important;
+  }
+  tbody tr,
+  tbody tr:nth-child(even),
+  tbody tr:hover { background: #ffffff !important; }
+  td[data-label] {
+    display: flex !important;
+    width: auto !important;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0 !important;
+    border: 0 !important;
+    text-align: right;
+  }
+  td[data-label]::before {
+    content: attr(data-label) !important;
+    display: block !important;
+    flex: 0 0 auto;
+    max-width: 45%;
+    color: #64748b !important;
+    font-size: 0.78rem !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+  }
+  td:not([data-label]) {
+    display: block !important;
+    width: 100% !important;
+    padding: 6px 0 !important;
+    border: 0 !important;
+  }
+  td[colspan] { text-align: center !important; }
+  .co-table-card {
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .co-table-wrap { display: none !important; }
+  .co-mobile-card-list {
+    display: grid;
+    gap: 0;
+    width: 100%;
+  }
+  .co-mobile-empty {
+    padding: 18px;
+    color: #64748b;
+    text-align: center;
+  }
+  .co-mobile-card {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .co-mobile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .co-mobile-card-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .co-mobile-avatar {
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .co-mobile-card-copy {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+  }
+  .co-mobile-card-copy strong {
+    overflow: hidden;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .co-mobile-card-copy small {
+    color: #64748b;
+    font-size: 12px;
+  }
+  .co-mobile-status {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .co-mobile-status.active { background: #ecfdf5; color: #059669; }
+  .co-mobile-status.inactive { background: #fef2f2; color: #dc2626; }
+  .co-mobile-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .co-mobile-detail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid #f8fafc;
+  }
+  .co-mobile-detail > span {
+    flex: 0 0 auto;
+    color: #64748b;
+    font-size: 12px;
+  }
+  .co-mobile-detail > strong {
+    min-width: 0;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .co-mobile-capital > strong {
+    display: grid;
+    gap: 2px;
+    font-weight: 600;
+  }
+  .co-mobile-capital small {
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .co-mobile-card-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .co-mobile-action {
+    display: inline-flex !important;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: auto !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .co-mobile-action.disable {
+    border-color: transparent;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  .co-mobile-action.enable {
+    border-color: transparent;
+    background: #ecfdf5;
+    color: #059669;
+  }
+  .co-mobile-action svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (max-width: 640px) {
+  header.topbar {
+    gap: 5px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+  header.topbar .page-title {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.78rem !important;
+  }
+  header.topbar .topbar-spacer { display: none; }
+  header.topbar .icon-btn,
+  header.topbar .theme-switch {
+    width: 36px;
+    height: 36px;
+  }
+  header.topbar .theme-switch,
+  header.topbar #themeBtn {
+    flex: 0 0 44px;
+    width: 44px;
+  }
+  header.topbar .theme-switch-track,
+  #themeBtn > span:first-child {
+    width: 44px !important;
+    min-width: 44px !important;
+  }
+  :is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) #themeBtn > span > span {
+    transform: translateX(14px) !important;
+  }
+  header.topbar .language-control { gap: 0; }
+  header.topbar .lang-toggle { padding: 2px; }
+  header.topbar .lang-toggle button {
+    padding: 4px 5px;
+    font-size: 0.68rem !important;
+  }
 }

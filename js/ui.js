@@ -41,44 +41,8 @@ const ICONS = {
 
 function icon(name) { return ICONS[name] || ''; }
 
-function brandLogoSvg(prefix) {
-  return `<svg class="fintech-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${prefix}-rim" x1="12" y1="8" x2="88" y2="94" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#A5F3FC"/><stop offset=".24" stop-color="#38BDF8"/><stop offset=".62" stop-color="#2563EB"/><stop offset="1" stop-color="#A78BFA"/>
-      </linearGradient>
-      <linearGradient id="${prefix}-shield" x1="24" y1="14" x2="78" y2="87" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#174E9B"/><stop offset=".45" stop-color="#0B2B61"/><stop offset="1" stop-color="#061631"/>
-      </linearGradient>
-      <linearGradient id="${prefix}-bank" x1="30" y1="26" x2="69" y2="75" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#E0F7FF"/><stop offset=".3" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/>
-      </linearGradient>
-      <linearGradient id="${prefix}-shine" x1="0" y1="0" x2="1" y2="1">
-        <stop stop-color="#fff" stop-opacity="0"/><stop offset=".48" stop-color="#fff" stop-opacity=".48"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <filter id="${prefix}-shadow" x="-25%" y="-20%" width="150%" height="150%">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4"/><feOffset dy="2"/>
-        <feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer>
-        <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-      <clipPath id="${prefix}-clip"><path d="M50 6 86 19v27c0 23-13 39-36 49C27 85 14 69 14 46V19L50 6Z"/></clipPath>
-    </defs>
-    <g class="logo-body" filter="url(#${prefix}-shadow)">
-      <path d="M50 6 86 19v27c0 23-13 39-36 49C27 85 14 69 14 46V19L50 6Z" fill="#061631" stroke="url(#${prefix}-rim)" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M50 13 79 24v22c0 18-10 31-29 40-19-9-29-22-29-40V24l29-11Z" fill="url(#${prefix}-shield)" stroke="#7DD3FC" stroke-opacity=".48" stroke-width="1.5"/>
-      <path d="m50 24 24 13v4H26v-4l24-13Z" fill="url(#${prefix}-bank)" stroke="#DDF7FF" stroke-width="1.4" stroke-linejoin="round"/>
-      <path d="M28 44h44v5H28z" fill="#DDF7FF"/>
-      <path d="M33 51h6v17h-6zM47 51h6v17h-6zM61 51h6v17h-6z" fill="url(#${prefix}-bank)" stroke="#BAE6FD" stroke-width="1"/>
-      <path d="M29 69h42v5H29zM26 76h48v4H26z" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1"/>
-      <path d="m31 63 12-6 8 3 16-14" fill="none" stroke="#A5F3FC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="m64 45 9-2-2 9" fill="#A5F3FC" stroke="#A5F3FC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M22 22 49 12" fill="none" stroke="url(#${prefix}-shine)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M50 9 83 21" fill="none" stroke="#E0F7FF" stroke-opacity=".75" stroke-width="1.2" stroke-linecap="round"/>
-    </g>
-    <g class="logo-sheen" clip-path="url(#${prefix}-clip)">
-      <path d="M-18 17 2 10l94 73-20 8Z" fill="url(#${prefix}-shine)"/>
-    </g>
-  </svg>`;
+function brandLogoMarkup() {
+  return '<img class="fintech-logo shell-logo" src="assets/loan-tracker-logo.png" alt="Loan Tracker" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';"><span class="brand-icon-fallback" aria-hidden="true">$</span>';
 }
 
 /* ---------- Theme ---------- */
@@ -121,11 +85,28 @@ function toast(message, type = 'success') {
 
 /* ---------- Confirm dialog ---------- */
 let confirmResolve = null;
-function confirmDialog(message, danger = true) {
+function confirmDialog(message, danger = true, summary = '') {
   return new Promise(resolve => {
     confirmResolve = resolve;
     const m = document.getElementById('confirmModal');
-    document.getElementById('confirmText').textContent = message;
+    const textEl = document.getElementById('confirmText');
+    let summaryEl = document.getElementById('confirmSummary');
+    if (!summaryEl && textEl && textEl.parentNode) {
+      summaryEl = document.createElement('div');
+      summaryEl.id = 'confirmSummary';
+      summaryEl.style.cssText = 'margin:0 0 10px;padding:10px 14px;border-radius:10px;background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.22);color:inherit;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums;text-align:center;';
+      textEl.parentNode.insertBefore(summaryEl, textEl);
+    }
+    if (summaryEl) {
+      if (summary) {
+        summaryEl.textContent = summary;
+        summaryEl.style.display = '';
+      } else {
+        summaryEl.textContent = '';
+        summaryEl.style.display = 'none';
+      }
+    }
+    textEl.textContent = message;
     document.getElementById('confirmYes').className = 'btn ' + (danger ? 'btn-danger' : '');
     m.classList.add('open');
   });
@@ -204,7 +185,7 @@ function renderLayout(activePage) {
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-lockup">
-          <div class="brand-icon">${brandLogoSvg('shell-logo')}</div>
+          <div class="brand-icon">${brandLogoMarkup()}</div>
           <div class="brand-copy"><div class="brand-name">LOAN TRACKER</div><div class="brand-khmer" data-i18n="brand_system">${I18n.lang === 'km' ? '??????????????????????' : 'SMART LOAN MANAGEMENT'}</div></div>
         </div>
       </div>
@@ -233,6 +214,7 @@ function renderLayout(activePage) {
         ${!isAccountant && !isOwnerOrAdmin && ['co','staff'].includes(user.role) ? navItem('loans.html#requests', 'card', 'customer_requests', 'navLoanRequestsBadge') : ''}
         ${isAccountant || isOwnerOrAdmin ? '' : navItem('payments.html', 'card', 'payments', 'navOverdueBadge')}
         ${isAccountant ? '' : (isOwnerOrAdmin ? navItem('cos.html', 'users', 'co_management') : navItem('cos.html', 'wallet', 'co_workspace'))}
+        ${isOwnerOrAdmin ? navItem('admin-borrowers.html', 'users', 'borrowers') : ''}
         ${isOwnerOrAdmin ? navItem('accountants.html', 'users', 'accountant_management') : ''}
         ${isOwnerOrAdmin ? navItem('provinces.html', 'mapPin', 'province_co_management') : ''}
         ${isOwnerOrAdmin ? navItem('cos.html#capital-requests', 'money', 'capital_requests') : ''}
@@ -248,13 +230,13 @@ function renderLayout(activePage) {
         ${isAccountant ? '' : navItem('settings.html', 'gear', 'settings')}
       </nav>
       <div class="side-footer">
-        <div class="sidebar-promo"><div class="sidebar-promo-moon">&#x1F319;</div><div class="sidebar-promo-tree">&#x1F384;</div><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
+        <div class="sidebar-promo"><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
         <button class="sidebar-logout" type="button" id="logoutBtn">${icon('logout')}<span data-i18n="logout">${t('logout')}</span></button>
       </div>
     </aside>
     <div class="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
         <div class="page-title" id="pageTitle"></div>
         ${['co', 'staff'].includes(user.role) ? `<span class="badge" data-i18n="co_portfolio_only" style="background:#dbeafe;color:#1d4ed8;padding:.35rem .65rem;border-radius:999px;font-size:.75rem;font-weight:700;">${t('co_portfolio_only')}</span>` : ''}
         <div class="topbar-spacer"></div>
@@ -361,7 +343,7 @@ function renderCustomerLayout(user) {
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-lockup">
-          <div class="brand-icon">${brandLogoSvg('shell-logo')}</div>
+          <div class="brand-icon">${brandLogoMarkup()}</div>
           <div class="brand-copy"><div class="brand-name">LOAN TRACKER</div><div class="brand-khmer" data-i18n="brand_system">${I18n.lang === 'km' ? '??????????????????????' : 'SMART LOAN MANAGEMENT'}</div></div>
         </div>
       </div>
@@ -382,15 +364,16 @@ function renderCustomerLayout(user) {
         <a class="nav-link" href="#payoff-calculator" data-customer-tab="calculator">${icon('calculator')}<span data-i18n="payoff_calculator">${t('payoff_calculator')}</span></a>
         <a class="nav-link" href="#payment-receipts" data-customer-tab="receipts">${icon('card')}<span data-i18n="payment_receipts">${t('payment_receipts')}</span></a>
         <a class="nav-link" href="#apply-loan" data-customer-tab="apply">${icon('plus')}<span data-i18n="apply_loan">${t('apply_loan')}</span></a>
+        <a class="nav-link" href="#customer-profile" data-customer-tab="profile">${icon('users')}<span data-i18n="profile">${t('profile')}</span></a>
       </nav>
       <div class="side-footer">
-        <div class="sidebar-promo"><div class="sidebar-promo-moon">&#x1F319;</div><div class="sidebar-promo-tree">&#x1F384;</div><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
+        <div class="sidebar-promo"><strong data-i18n="sidebar_promo_title">${t('sidebar_promo_title')}</strong><span data-i18n="sidebar_promo_text">${t('sidebar_promo_text')}</span></div>
         <button class="sidebar-logout" type="button" id="logoutBtn">${icon('logout')}<span data-i18n="logout">${t('logout')}</span></button>
       </div>
     </aside>
     <div class="main">
       <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">${icon('menu')}</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
         <div class="page-title" id="pageTitle">${t('customer_overview')}</div>
         <div class="topbar-spacer"></div>
         <div class="customer-notification-menu">
@@ -721,7 +704,7 @@ function printReceipt(html) {
 // Customer Role Guard: keep customers inside customer-portal.html
 (function enforceCustomerPortal() {
   try {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const user = Api.user || JSON.parse(localStorage.getItem('user') || sessionStorage.getItem('user') || '{}');
     if (['customer', 'borrower'].includes(String(user.role || '').toLowerCase())
       && !window.location.pathname.endsWith('customer-portal.html')) {
       window.location.replace('customer-portal.html');
@@ -731,7 +714,8 @@ function printReceipt(html) {
 
 (function enforceAccountantPortal() {
   try {
-    const user = JSON.parse(localStorage.getItem('lt_user') || localStorage.getItem('user') || '{}');
+    const user = Api.user || JSON.parse(localStorage.getItem('lt_user') || localStorage.getItem('user')
+      || sessionStorage.getItem('lt_user') || sessionStorage.getItem('user') || '{}');
     if (String(user.role || '').toLowerCase() === 'accountant'
       && !window.location.pathname.endsWith('accountant-dashboard.html')
       && !window.location.pathname.endsWith('login.html')) {
@@ -743,7 +727,7 @@ function printReceipt(html) {
 // Auto-load real profile photo into sidebar avatar for Accountants
 (async function syncSidebarAvatarPhoto() {
   try {
-    const token = localStorage.getItem('token') || localStorage.getItem('authToken') || sessionStorage.getItem('token');
+    const token = Api.token;
     if (!token) return;
     const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
     if (!res.ok) return;

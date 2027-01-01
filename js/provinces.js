@@ -17,13 +17,15 @@ const provinceText = {
     noProvinces: 'រកមិនឃើញខេត្ត',
     noCOs: 'មិនទាន់មាន CO ក្នុងខេត្តនេះទេ',
     selectedProvince: 'ខេត្ត/រាជធានីដែលបានជ្រើសរើស',
+    assignedAccountant: 'គណនេយ្យករទទួលខុសត្រូវ',
+    provinceAccountant: 'គណនេយ្យករប្រចាំខេត្ត',
+    unassignedAccountant: 'មិនទាន់កំណត់',
     activeCOs: 'CO សកម្ម',
     totalCOsProvince: 'CO សរុប',
-    borrowers: 'អ្នកខ្ចី',
-    addCO: '+ បន្ថែម CO ក្នុងខេត្តនេះ',
-    colCO: 'ឈ្មោះ CO និងអ៊ីមែល',
-    colDistrict: 'ស្រុក/ខណ្ឌ',
-    colPhone: 'លេខទូរស័ព្ទ',
+    borrowers: 'អ្នកខ្ចីសរុប',
+    addCO: '+ បន្ថែម CO',
+    colCO: 'មន្ត្រី CO និងអ៊ីមែល',
+    colPhoneDistrict: 'លេខទូរស័ព្ទ & តំបន់',
     colCapital: 'កញ្ចប់ទុន',
     colActivity: 'អ្នកខ្ចីសកម្ម / កម្ចី',
     colStatus: 'ស្ថានភាព',
@@ -73,13 +75,15 @@ const provinceText = {
     noProvinces: 'No matching provinces',
     noCOs: 'No COs are assigned to this province yet',
     selectedProvince: 'Selected province',
+    assignedAccountant: 'Assigned accountant',
+    provinceAccountant: 'Province accountant',
+    unassignedAccountant: 'Unassigned',
     activeCOs: 'Active COs',
     totalCOsProvince: 'Total COs',
-    borrowers: 'Borrowers',
-    addCO: '+ Add CO to Province',
-    colCO: 'CO Name & Email',
-    colDistrict: 'District',
-    colPhone: 'Phone',
+    borrowers: 'Total Borrowers',
+    addCO: '+ Add CO',
+    colCO: 'CO Officer & Email',
+    colPhoneDistrict: 'Phone & District',
     colCapital: 'Capital Limit',
     colActivity: 'Active Borrowers / Loans',
     colStatus: 'Status',
@@ -176,10 +180,36 @@ function getProvinceCOs(provinceName) {
   return provinceCOs.filter(co => provinceKey(coProvinceValue(co)) === provinceName);
 }
 
+function provinceInitials(name) {
+  return String(name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toLocaleUpperCase() || '—';
+}
+
+function provinceAccountantInitials(name) {
+  return String(name || '').split('/').map(provinceInitials).join('/');
+}
+
+function getProvinceAccountant(officers) {
+  const assigned = new Map();
+  officers.forEach(co => {
+    const name = String(co.accountant_name || co.assigned_accountant_name || '').trim();
+    if (!name) return;
+    const accountantId = co.accountant_id || co.assigned_accountant_id || '';
+    const key = String(accountantId || name.toLocaleLowerCase());
+    const status = co.accountant_status ?? co.assigned_accountant_status;
+    const isActive = status === true || String(status).toLowerCase() === 'true';
+    const match = assigned.get(key) || { id: accountantId, name, isActive, count: 0 };
+    match.count += 1;
+    match.isActive = match.isActive || isActive;
+    assigned.set(key, match);
+  });
+  return [...assigned.values()].sort((a, b) => b.count - a.count || Number(b.isActive) - Number(a.isActive))[0] || null;
+}
+
 function provinceStats(provinceName) {
   const officers = getProvinceCOs(provinceName);
   return {
     officers,
+    accountant: getProvinceAccountant(officers),
     total: officers.length,
     active: officers.filter(co => co.is_active).length,
     borrowers: officers.reduce((sum, co) => sum + Number(co.total_borrowers || 0), 0),
@@ -242,21 +272,34 @@ function mountProvincePage() {
             <div>
               <p id="selectedProvinceLabel"></p>
               <h2 id="selectedProvinceName"></h2>
+              <p class="province-accountant-subtitle" id="selectedProvinceAccountant"></p>
             </div>
           </div>
-          <button type="button" class="btn" id="addProvinceCO">${icon('plus')} <span id="addProvinceCOText"></span></button>
+          <button type="button" class="btn btn-primary province-add-co-btn" id="addProvinceCO"><span id="addProvinceCOText"></span></button>
         </div>
         <div class="province-detail-stats">
-          <div class="province-detail-stat"><div class="label" id="detailActiveLabel"></div><div class="value" id="detailActive"></div></div>
-          <div class="province-detail-stat"><div class="label" id="detailTotalLabel"></div><div class="value" id="detailTotal"></div></div>
+          <div class="province-detail-stat">
+            <div class="label" id="detailActiveLabel"></div>
+            <div class="value province-active-value"><span class="province-active-dot" aria-hidden="true"></span><span id="detailActive"></span><span class="province-active-separator">/</span><span id="detailTotal"></span></div>
+          </div>
           <div class="province-detail-stat"><div class="label" id="detailBorrowersLabel"></div><div class="value" id="detailBorrowers"></div></div>
-          <div class="province-detail-stat"><div class="label" id="detailCapitalLabel"></div><div class="value" id="detailCapital"></div></div>
+          <div class="province-detail-stat"><div class="label" id="detailCapitalLabel"></div><div class="value province-capital-value" id="detailCapital"></div></div>
+          <div class="province-detail-stat province-accountant-stat">
+            <div class="label" id="detailAccountantLabel"></div>
+            <div class="province-accountant-kpi">
+              <span class="province-accountant-avatar" id="detailAccountantAvatar" aria-hidden="true">—</span>
+              <div class="province-accountant-kpi-copy">
+                <strong id="detailAccountantName"></strong>
+                <span class="province-accountant-status" id="detailAccountantStatus"></span>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="province-table-wrap">
           <table class="province-co-table">
             <thead>
               <tr>
-                <th id="colCO"></th><th id="colDistrict"></th><th id="colPhone"></th>
+                <th id="colCO"></th><th id="colPhoneDistrict"></th>
                 <th id="colCapital"></th><th id="colActivity"></th><th id="colStatus"></th><th id="colActions"></th>
               </tr>
             </thead>
@@ -352,12 +395,11 @@ function applyProvinceText() {
   document.getElementById('selectedProvinceLabel').textContent = provinceLabel('selectedProvince');
   document.getElementById('addProvinceCOText').textContent = provinceLabel('addCO');
   document.getElementById('detailActiveLabel').textContent = provinceLabel('activeCOs');
-  document.getElementById('detailTotalLabel').textContent = provinceLabel('totalCOsProvince');
   document.getElementById('detailBorrowersLabel').textContent = provinceLabel('borrowers');
   document.getElementById('detailCapitalLabel').textContent = provinceLabel('capitalLimits');
+  document.getElementById('detailAccountantLabel').textContent = provinceLabel('provinceAccountant');
   document.getElementById('colCO').textContent = provinceLabel('colCO');
-  document.getElementById('colDistrict').textContent = provinceLabel('colDistrict');
-  document.getElementById('colPhone').textContent = provinceLabel('colPhone');
+  document.getElementById('colPhoneDistrict').textContent = provinceLabel('colPhoneDistrict');
   document.getElementById('colCapital').textContent = provinceLabel('colCapital');
   document.getElementById('colActivity').textContent = provinceLabel('colActivity');
   document.getElementById('colStatus').textContent = provinceLabel('colStatus');
@@ -428,11 +470,16 @@ function renderProvinceDirectory() {
 
   list.innerHTML = visible.map(province => {
     const stats = provinceStats(province.km);
+    const accountantName = stats.accountant?.name || provinceLabel('unassignedAccountant');
+    const accountantDisplay = stats.accountant
+      ? `${accountantName} · ${provinceLabel(stats.accountant.isActive ? 'activeLabel' : 'inactiveLabel')}`
+      : accountantName;
     return `
       <button type="button" class="province-list-item ${selectedProvince === province.km ? 'selected' : ''}" data-province="${esc(province.km)}">
         <span class="province-name">${esc(provinceLanguage() === 'km' ? province.km : province.en)}</span>
         <span class="province-co-count">${provinceNumber(stats.active)} ${provinceLanguage() === 'en' ? 'COs' : 'CO'}</span>
         <span class="province-list-metrics">${provinceLabel('capitalLimits')}: ${provinceCurrency(stats.limitUsd, 'USD')} • ${provinceCurrency(stats.limitKhr, 'KHR')} &nbsp;|&nbsp; ${provinceLabel('borrowers')}: ${provinceNumber(stats.borrowers)}</span>
+        <span class="province-accountant-tag ${stats.accountant ? '' : 'unassigned'}"><span aria-hidden="true">👤</span><span>${esc(accountantDisplay)}</span></span>
       </button>
     `;
   }).join('');
@@ -442,33 +489,46 @@ function renderProvinceDetail() {
   const province = CAMBODIA_PROVINCES.find(item => item.km === selectedProvince) || CAMBODIA_PROVINCES[0];
   selectedProvince = province.km;
   const stats = provinceStats(province.km);
+  const accountant = stats.accountant;
+  const accountantName = accountant?.name || provinceLabel('unassignedAccountant');
+  const accountantDisplay = accountant
+    ? `${accountantName} · ${provinceLabel(accountant.isActive ? 'activeLabel' : 'inactiveLabel')}`
+    : accountantName;
   document.getElementById('selectedProvinceName').textContent =
-    provinceLanguage() === 'km' ? province.km : province.en;
+    provinceLanguage() === 'km' ? `${province.km} • ${province.en}` : `${province.en} • ${province.km}`;
+  document.getElementById('selectedProvinceAccountant').textContent =
+    `${provinceLabel('assignedAccountant')}: ${accountantDisplay}`;
   document.getElementById('detailActive').textContent = provinceNumber(stats.active);
   document.getElementById('detailTotal').textContent = provinceNumber(stats.total);
   document.getElementById('detailBorrowers').textContent = provinceNumber(stats.borrowers);
   document.getElementById('detailCapital').innerHTML =
     `${provinceCurrency(stats.limitUsd, 'USD')}<span class="province-co-sub">${provinceCurrency(stats.limitKhr, 'KHR')}</span>`;
+  document.getElementById('detailAccountantName').textContent = accountantName;
+  document.getElementById('detailAccountantAvatar').textContent = accountant ? provinceAccountantInitials(accountant.name) : '—';
+  const accountantStatus = document.getElementById('detailAccountantStatus');
+  accountantStatus.className = `province-accountant-status ${accountant ? (accountant.isActive ? 'active' : 'inactive') : 'unassigned'}`;
+  accountantStatus.textContent = accountant
+    ? provinceLabel(accountant.isActive ? 'activeLabel' : 'inactiveLabel')
+    : '';
   const body = document.getElementById('provinceCOBody');
   if (!stats.officers.length) {
-    body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${esc(provinceLabel('noCOs'))}</div></td></tr>`;
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state">${esc(provinceLabel('noCOs'))}</div></td></tr>`;
     renderProvinceDirectory();
     return;
   }
 
   body.innerHTML = stats.officers.map(co => `
     <tr>
-      <td><span class="province-co-name">${esc(co.full_name)}</span><span class="province-co-email">${esc(co.email || '-')}</span></td>
-      <td>${esc(co.district || '-')}</td>
-      <td>${esc(co.phone || co.phone_number || '-')}</td>
-      <td>${provinceCurrency(co.capital_limit_usd, 'USD')}<span class="province-co-sub">${provinceCurrency(co.capital_limit_khr, 'KHR')}</span></td>
-      <td>${provinceNumber(co.active_borrowers)} / ${provinceNumber(co.active_loans)}</td>
+      <td><span class="province-co-identity"><span class="province-co-avatar" aria-hidden="true">${esc(provinceInitials(co.full_name))}</span><span class="province-co-person"><span class="province-co-name">${esc(co.full_name)}</span><span class="province-co-email">${esc(co.email || '-')}</span></span></span></td>
+      <td><span class="province-co-phone">${esc(co.phone || co.phone_number || '-')}</span><span class="province-co-sub">${esc(co.district || '-')}</span></td>
+      <td><span class="province-co-money">${provinceCurrency(co.capital_limit_usd, 'USD')}</span><span class="province-co-sub">${provinceCurrency(co.capital_limit_khr, 'KHR')}</span></td>
+      <td class="province-co-activity">${provinceNumber(co.active_borrowers)} / ${provinceNumber(co.active_loans)}</td>
       <td><span class="province-status ${co.is_active ? 'active' : 'inactive'}">${provinceLabel(co.is_active ? 'activeLabel' : 'inactiveLabel')}</span></td>
       <td>
         <div class="province-actions">
-          <button type="button" class="btn btn-secondary" data-co-action="edit" data-co-id="${esc(co.id)}">${provinceLabel('edit')}</button>
-          <button type="button" class="btn btn-secondary" data-co-action="move" data-co-id="${esc(co.id)}">${provinceLabel('move')}</button>
-          <button type="button" class="btn ${co.is_active ? 'btn-danger' : 'btn-success'}" data-co-action="toggle" data-co-id="${esc(co.id)}">${provinceLabel(co.is_active ? 'deactivate' : 'activate')}</button>
+          <button type="button" class="btn btn-secondary province-action-edit" data-co-action="edit" data-co-id="${esc(co.id)}">${provinceLabel('edit')}</button>
+          <button type="button" class="btn btn-secondary province-action-move" data-co-action="move" data-co-id="${esc(co.id)}">${provinceLabel('move')}</button>
+          <button type="button" class="btn ${co.is_active ? 'btn-danger' : 'btn-success'} province-action-toggle" data-co-action="toggle" data-co-id="${esc(co.id)}">${provinceLabel(co.is_active ? 'deactivate' : 'activate')}</button>
         </div>
       </td>
     </tr>

@@ -1,14 +1,14 @@
-const customerToken = localStorage.getItem('lt_token')
+const customerToken = Api.token || localStorage.getItem('loan_tracker_token')
   || localStorage.getItem('token')
   || localStorage.getItem('authToken')
   || localStorage.getItem('accessToken');
 
 if (!customerToken) {
-  location.href = 'login.html';
+  location.href = 'customer-login.html';
 }
 
-if (customerToken && !localStorage.getItem('lt_token')) {
-  localStorage.setItem('lt_token', customerToken);
+if (customerToken && !Api.token) {
+  Api.token = customerToken;
 }
 
 let profile = {};
@@ -35,6 +35,7 @@ let customerNotificationIds = null;
 let customerNotificationErrorLogged = false;
 let profileAvatarDraft;
 let payoffMode = 'early';
+let selectedInterestMonths = '1';
 
 const cambodianProvinces = window.CAMBODIA_PROVINCES;
 
@@ -165,6 +166,20 @@ const copy = {
     payoffInterestOnly: 'បង់តែការប្រាក់',
     payoffDate: 'ថ្ងៃបង់ផ្ដាច់',
     payoffFee: 'ថ្លៃសេវាបង់ផ្ដាច់មុន (%)',
+    payoffRemainingTerm: 'រយៈពេលនៅសល់',
+    payoffRate: 'អត្រាការប្រាក់',
+    payoffPaymentMethod: 'វិធីទូទាត់ប្រាក់',
+    payoffKhqr: 'ABA KHQR',
+    payoffCash: 'ប្រគល់សាច់ប្រាក់ផ្ទាល់ / Cash',
+    payoffNotes: 'ចំណាំបន្ថែម (ជាជម្រើស)',
+    payoffSummary: 'សង្ខេបការបង់ផ្ដាច់',
+    payoffAsOf: 'គណនាគិតត្រឹមថ្ងៃទី',
+    payoffEarlyFee: 'ថ្លៃសេវាបង់ផ្តាច់មុន',
+    payoffMonthsSelected: 'ចំនួនខែដែលបានជ្រើស',
+    payoffInterestRemaining: 'ការប្រាក់តាមកាលវិភាគនៅសល់',
+    payoffInterestTotal: 'ការប្រាក់សរុបត្រូវបង់',
+    payoffSubmit: 'ស្នើសុំបង់ផ្តាច់',
+    payoffSubmitting: 'កំពុងបញ្ជូន...',
     remainingPrincipal: 'ប្រាក់ដើមនៅសល់',
     accruedInterest: 'ការប្រាក់ដល់ថ្ងៃផ្ដាច់',
     totalPayoff: 'សរុបត្រូវបង់ផ្ដាច់',
@@ -235,6 +250,16 @@ const copy = {
     requestTitle: 'ស្នើសុំកម្ចីថ្មី',
     requestIntro: 'បំពេញព័ត៌មានខាងក្រោម។ សំណើរបស់អ្នកនឹងត្រូវបានបញ្ជូនទៅគណនេយ្យករនៃខេត្ត/សាខាដែលអ្នកបានជ្រើសរើស។',
     borrowingEligibility: 'កម្ចីសកម្ម៖ {active} / {max} • ឥណទាននៅសល់៖ ${available} • អប្បបរមា៖ $10',
+    activeLoansPill: 'កម្ចីសកម្ម',
+    remainingLimitPill: 'ឥណទាននៅសល់',
+    minimumAmountPill: 'ចំនួនអប្បបរមា',
+    pendingRequestNotice: 'សំណើកម្ចីរបស់អ្នកកំពុងរង់ចាំការអនុម័ត',
+    officerAvailable: 'អាចជ្រើសរើសបាន',
+    digitalCardTitle: 'ឌីជីថល / ផ្ទេរតាម QR',
+    digitalCardDesc: 'ទទួលប្រាក់តាម KHQR ឬធនាគារ',
+    cashCardTitle: 'ប្រគល់សាច់ប្រាក់ផ្ទាល់',
+    cashCardDesc: 'ជួបមន្ត្រី CO ដើម្បីទទួលសាច់ប្រាក់',
+    methodRequired: 'សូមជ្រើសរើសវិធីទទួលប្រាក់កម្ចី។',
     minimumLoanError: 'ចំនួនប្រាក់កម្ចីអប្បបរមាគឺ $10 ។',
     activeLoansError: 'អ្នកបានឈានដល់ចំនួនកម្ចីសកម្មអតិបរមា ៥។ សូមសងកម្ចីដែលមានស្រាប់មួយជាមុនសិន។',
     creditLimitError: 'សំណើនេះលើសកម្រិតឥណទានអតិបរមា ${limit} ។',
@@ -484,6 +509,20 @@ const copy = {
     payoffInterestOnly: 'Interest-Only',
     payoffDate: 'Payoff Date',
     payoffFee: 'Early Payoff Fee (%)',
+    payoffRemainingTerm: 'Remaining term',
+    payoffRate: 'Interest rate',
+    payoffPaymentMethod: 'Payment method',
+    payoffKhqr: 'ABA KHQR',
+    payoffCash: 'Cash',
+    payoffNotes: 'Additional notes (optional)',
+    payoffSummary: 'Payoff Summary',
+    payoffAsOf: 'Calculated as of',
+    payoffEarlyFee: 'Early payoff fee',
+    payoffMonthsSelected: 'Selected months',
+    payoffInterestRemaining: 'Scheduled interest remaining',
+    payoffInterestTotal: 'Total interest due',
+    payoffSubmit: 'Request Early Payoff',
+    payoffSubmitting: 'Submitting...',
     remainingPrincipal: 'Remaining Principal',
     accruedInterest: 'Accrued Interest',
     totalPayoff: 'Total Payoff Amount',
@@ -554,6 +593,16 @@ const copy = {
     requestTitle: 'Apply for New Loan',
     requestIntro: 'Complete the form below. Your request will be sent to the Accountant assigned to your selected province/branch.',
     borrowingEligibility: 'Active Loans: {active} / {max} • Available Credit: ${available} • Min: $10',
+    activeLoansPill: 'Active Loans',
+    remainingLimitPill: 'Remaining Limit',
+    minimumAmountPill: 'Minimum Amount',
+    pendingRequestNotice: 'Your loan request is pending approval',
+    officerAvailable: 'Available',
+    digitalCardTitle: 'Digital / QR Transfer',
+    digitalCardDesc: 'Receive funds by KHQR or bank transfer',
+    cashCardTitle: 'Direct Cash Handover',
+    cashCardDesc: 'Meet a CO officer to receive cash',
+    methodRequired: 'Please select a loan disbursement method.',
     minimumLoanError: 'Minimum loan amount is $10.',
     activeLoansError: 'You have reached the maximum limit of 5 active loans. Please pay off an existing loan first.',
     creditLimitError: 'This request exceeds your maximum credit limit of ${limit}.',
@@ -702,11 +751,22 @@ function renderBorrowingEligibility() {
   const submitButton = document.getElementById('submitLoanRequest');
   if (!badge || !borrowingEligibility) return;
 
-  badge.textContent = text('borrowingEligibility')
-    .replace('{active}', borrowingEligibility.activeLoansCount)
-    .replace('{max}', borrowingEligibility.maxActiveLoans)
-    .replace('{available}', Number(borrowingEligibility.availableCredit || 0).toFixed(2));
-  const reason = getBorrowingReason(borrowingEligibility);
+  const active = Number(borrowingEligibility.activeLoansCount) || 0;
+  const max = Number(borrowingEligibility.maxActiveLoans) || 5;
+  const available = money(borrowingEligibility.availableCredit || 0, 'USD');
+  badge.innerHTML = `
+    <div class="loan-request-kpis">
+      <div class="loan-request-kpi"><span>${esc(text('activeLoansPill'))}</span><strong>${active} <i>/ ${max}</i></strong></div>
+      <div class="loan-request-kpi"><span>${esc(text('remainingLimitPill'))}</span><strong>${esc(available)}</strong></div>
+      <div class="loan-request-kpi"><span>${esc(text('minimumAmountPill'))}</span><strong>$10</strong></div>
+    </div>
+    <div class="loan-request-status-side">
+      ${borrowingEligibility.hasPendingRequest ? `<span class="loan-pending-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 1.9 18.4A1.8 1.8 0 0 0 3.5 21h17a1.8 1.8 0 0 0 1.6-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+        <span>${esc(text('pendingRequestNotice'))}</span>
+      </span>` : ''}
+    </div>`;
+  const reason = borrowingEligibility.hasPendingRequest ? '' : getBorrowingReason(borrowingEligibility);
   reasonBox.textContent = reason;
   reasonBox.hidden = !reason;
   if (submitButton) submitButton.disabled = !borrowingEligibility.canBorrow;
@@ -807,7 +867,7 @@ function mountPortalContent() {
           </div>
         </article>
         <article class="customer-promo-card">
-          <div class="promo-mark">${icon('wallet')}<span>LOAN TRACKER</span></div>
+          <div class="promo-mark"><img src="assets/loan-tracker-logo.png" alt="Loan Tracker" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';"><span class="promo-mark-fallback" aria-hidden="true">$</span><span>LOAN TRACKER</span></div>
           <h2 id="applyPromoTitle"></h2><p id="applyPromoText"></p>
           <button type="button" class="promo-cta" id="promoApplyLoanBtn"></button>
         </article>
@@ -936,7 +996,7 @@ function mountPortalContent() {
         <div><h1 id="payoffPageTitle"></h1><p id="payoffPageSubtitle"></p></div>
       </div>
       <div class="payoff-approved-banner-list" id="payoffApprovedBanner"></div>
-      <section class="card payoff-calculator-card">
+      <section class="payoff-calculator-card">
         <div class="payoff-empty" id="payoffEmptyState" hidden>
           <div class="payoff-empty-icon">📭</div>
           <h2 id="payoffNoActiveLoan"></h2>
@@ -944,63 +1004,112 @@ function mountPortalContent() {
           <button class="btn" type="button" id="payoffRequestLoanBtn"></button>
         </div>
         <div id="payoffCalculatorContent" hidden>
-          <div class="payoff-toolbar">
-            <div class="form-group">
-              <label id="payoffSelectLoanLabel" for="payoffLoanSelect"></label>
-              <select class="form-control" id="payoffLoanSelect"></select>
-            </div>
-            <div class="payoff-tabs" role="tablist" aria-label="Payoff calculator modes">
-              <button type="button" class="active" data-payoff-tab="early" id="payoffEarlyTab"></button>
-              <button type="button" data-payoff-tab="interest" id="payoffInterestTab"></button>
-            </div>
-          </div>
+          <div class="payoff-layout">
+            <section class="card payoff-input-card">
+              <div class="payoff-tabs" role="tablist" aria-label="Payoff calculator modes">
+                <button type="button" class="active" data-payoff-tab="early" id="payoffEarlyTab"></button>
+                <button type="button" data-payoff-tab="interest" id="payoffInterestTab"></button>
+              </div>
+              <div class="form-group payoff-loan-field">
+                <label id="payoffSelectLoanLabel" for="payoffLoanSelect"></label>
+                <select class="form-control" id="payoffLoanSelect"></select>
+              </div>
+              <div class="payoff-loan-info" aria-live="polite">
+                <div><span id="payoffRemainingTermLabel"></span><strong id="payoffRemainingTermValue">—</strong></div>
+                <div><span id="payoffRateLabel"></span><strong id="payoffRateValue">—</strong></div>
+                <div><span id="payoffPrincipalInfoLabel"></span><strong id="payoffPrincipalInfoValue">—</strong></div>
+              </div>
 
-          <section class="payoff-mode" data-payoff-mode="early">
-            <div class="payoff-controls">
-              <div class="form-group">
-                <label id="payoffDateLabel" for="payoffDate"></label>
-                <input class="form-control" id="payoffDate" type="date">
-              </div>
-              <div class="form-group">
-                <label id="payoffFeeLabel" for="payoffFee"></label>
-                <input class="form-control" id="payoffFee" type="number" min="0" max="100" step="0.01" value="0">
-              </div>
-            </div>
-            <div class="payoff-summary-grid">
-              <article class="payoff-summary-card"><span id="remainingPrincipalLabel"></span><strong id="remainingPrincipalValue">$0.00</strong></article>
-              <article class="payoff-summary-card"><span id="accruedInterestLabel"></span><strong id="accruedInterestValue">$0.00</strong></article>
-              <article class="payoff-summary-card payoff-highlight"><span id="totalPayoffLabel"></span><strong id="totalPayoffValue">$0.00</strong></article>
-            </div>
-            <div class="payoff-save-badge" id="payoffSaveBadge"></div>
-            <div class="payoff-actions">
-              <button class="btn btn-primary" type="button" id="requestEarlyPayoffBtn"></button>
-            </div>
-          </section>
+              <section class="payoff-mode" data-payoff-mode="early">
+                <div class="payoff-controls">
+                  <div class="form-group">
+                    <label id="payoffDateLabel" for="payoffDate"></label>
+                    <input class="form-control" id="payoffDate" type="date">
+                  </div>
+                  <div class="form-group">
+                    <label id="payoffFeeLabel" for="payoffFee"></label>
+                    <input class="form-control" id="payoffFee" type="number" min="0" max="100" step="0.01" value="0">
+                  </div>
+                </div>
+                <div class="form-group payoff-method-field">
+                  <label id="payoffPaymentMethodLabel"></label>
+                  <div class="payoff-method-cards" role="group" aria-labelledby="payoffPaymentMethodLabel">
+                    <button class="payoff-method-card active" type="button" data-payment-method="ABA KHQR" aria-pressed="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+                      <span id="payoffKhqrLabel"></span>
+                    </button>
+                    <button class="payoff-method-card" type="button" data-payment-method="Cash" aria-pressed="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M7 9h.01M17 15h.01"/></svg>
+                      <span id="payoffCashLabel"></span>
+                    </button>
+                  </div>
+                  <select id="payoffPaymentMethod" class="payoff-method-value" aria-hidden="true" tabindex="-1">
+                    <option value="ABA KHQR">ABA KHQR</option>
+                    <option value="Cash">Cash</option>
+                  </select>
+                </div>
+                <div class="form-group payoff-notes-field">
+                  <label id="payoffNotesLabel" for="payoffNotes"></label>
+                  <textarea class="form-control" id="payoffNotes" rows="2" maxlength="500"></textarea>
+                </div>
+              </section>
 
-          <section class="payoff-mode" data-payoff-mode="interest" hidden>
-            <div class="payoff-summary-grid">
-              <article class="payoff-summary-card"><span id="monthlyInterestLabel"></span><strong id="monthlyInterestValue">$0.00</strong></article>
-              <article class="payoff-summary-card"><span id="finalMonthPayoffLabel"></span><strong id="finalMonthPayoffValue">$0.00</strong></article>
-              <article class="payoff-summary-card payoff-highlight"><span id="totalCostLabel"></span><strong id="totalCostValue">$0.00</strong></article>
-            </div>
-            <section class="payoff-comparison">
-              <h2 id="payoffComparisonTitle"></h2>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr>
-                    <th id="payoffMonthHeader"></th>
-                    <th id="currentScheduleHeader"></th>
-                    <th id="interestOnlyScheduleHeader"></th>
-                    <th id="payoffDifferenceHeader"></th>
-                  </tr></thead>
-                  <tbody id="payoffComparisonBody"></tbody>
-                </table>
-              </div>
+              <section class="payoff-mode payoff-interest-mode" data-payoff-mode="interest" hidden>
+                <div class="interest-months-bar">
+                  <div class="interest-months-left">
+                    <span class="interest-months-label" id="interestMonthsLabel">ជ្រើសរើសចំនួនខែបង់ការប្រាក់</span>
+                    <div class="interest-months-pills" role="group" aria-label="Interest months selector">
+                      <button type="button" class="interest-month-pill active" data-interest-months="1" id="interestOpt1">1 ខែ</button>
+                      <button type="button" class="interest-month-pill" data-interest-months="2" id="interestOpt2">2 ខែ</button>
+                      <button type="button" class="interest-month-pill" data-interest-months="3" id="interestOpt3">3 ខែ</button>
+                      <button type="button" class="interest-month-pill" data-interest-months="all" id="interestOptAll">ទាំងអស់</button>
+                    </div>
+                  </div>
+                  <div class="interest-selected-summary" id="interestSelectedSummary">
+                    <span id="interestSelectedTotalLabel">សរុបត្រូវបង់:</span>
+                    <strong id="interestSelectedTotalValue">$0.00</strong>
+                  </div>
+                </div>
+                <div class="payoff-summary-grid">
+                  <article class="payoff-summary-card"><span id="monthlyInterestLabel"></span><strong id="monthlyInterestValue">$0.00</strong></article>
+                  <article class="payoff-summary-card"><span id="finalMonthPayoffLabel"></span><strong id="finalMonthPayoffValue">$0.00</strong></article>
+                  <article class="payoff-summary-card payoff-highlight"><span id="totalCostLabel"></span><strong id="totalCostValue">$0.00</strong></article>
+                </div>
+                <section class="payoff-comparison">
+                  <h2 id="payoffComparisonTitle"></h2>
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr>
+                        <th id="payoffMonthHeader"></th>
+                        <th id="currentScheduleHeader"></th>
+                        <th id="interestOnlyScheduleHeader"></th>
+                        <th id="payoffDifferenceHeader"></th>
+                      </tr></thead>
+                      <tbody id="payoffComparisonBody"></tbody>
+                    </table>
+                  </div>
+                </section>
+              </section>
             </section>
-            <div class="payoff-actions">
-              <button class="btn btn-primary" type="button" id="requestInterestOnlyBtn"></button>
-            </div>
-          </section>
+
+            <aside class="card payoff-live-summary" aria-live="polite">
+              <header class="payoff-summary-header">
+                <h2 id="payoffSummaryTitle"></h2>
+                <p><span id="payoffAsOfLabel"></span> <strong id="payoffAsOfValue"></strong></p>
+              </header>
+              <div class="payoff-summary-body">
+                <div class="payoff-breakdown-row"><span id="remainingPrincipalLabel"></span><strong id="remainingPrincipalValue">$0.00</strong></div>
+                <div class="payoff-breakdown-row"><span id="accruedInterestLabel"></span><strong id="accruedInterestValue">$0.00</strong></div>
+                <div class="payoff-breakdown-row"><span id="payoffEarlyFeeLabel"></span><strong id="payoffFeeValue">$0.00</strong></div>
+                <div class="payoff-total-box">
+                  <span id="totalPayoffLabel"></span>
+                  <strong id="totalPayoffValue">$0.00</strong>
+                </div>
+                <div class="payoff-save-badge" id="payoffSaveBadge"></div>
+                <button class="btn btn-primary payoff-submit-button" type="button" id="requestEarlyPayoffBtn"></button>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
     </section>
@@ -1022,51 +1131,75 @@ function mountPortalContent() {
         <div><h1 id="loanRequestTitle"></h1><p id="loanRequestIntro"></p></div>
       </div>
       <section class="card application-card">
-        <div id="borrowingEligibilityBadge" class="nearby-co-card" role="status" aria-live="polite"></div>
+        <div id="borrowingEligibilityBadge" class="loan-request-summary" role="status" aria-live="polite"></div>
         <div id="borrowingEligibilityReason" class="nearby-co-card" role="alert" hidden></div>
-        <form id="loanRequestForm" class="loan-request-form">
+        <form id="loanRequestForm" class="loan-request-form" novalidate>
           <div class="loan-request-grid">
             <section class="loan-request-panel loan-details-panel">
               <h2 id="requestDetailsTitle"></h2>
               <div class="form-group loan-field-full">
                 <label id="requestFullNameLabel" for="requestFullName"></label>
-                <input class="form-control" id="requestFullName" name="full_name" type="text" maxlength="255" required>
+                <div class="loan-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                  <input class="form-control" id="requestFullName" name="full_name" type="text" maxlength="255" required>
+                </div>
               </div>
               <div class="loan-field-grid">
-                <div class="form-group">
+                <div class="form-group loan-field-full loan-amount-field">
                   <label id="requestAmountLabel" for="requestAmount">ចំនួនទឹកប្រាក់ស្នើសុំ <span class="req">*</span></label>
-                  <input class="form-control" id="requestAmount" name="amount" type="number" min="10" step="0.01" required>
-                </div>
-                <div class="form-group">
-                  <label id="requestCurrencyLabel" for="requestCurrency">រូបិយប័ណ្ណ</label>
-                  <select class="form-control" id="requestCurrency" name="currency">
-                    <option id="requestCurrencyUsdOption" value="USD">USD</option>
-                    <option id="requestCurrencyKhrOption" value="KHR">KHR</option>
-                  </select>
+                  <div class="loan-amount-group">
+                    <div class="loan-input-wrap loan-amount-input-wrap">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-16H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg>
+                      <input class="form-control" id="requestAmount" name="amount" type="number" min="10" step="0.01" required>
+                    </div>
+                    <label class="sr-only" id="requestCurrencyLabel" for="requestCurrency">រូបិយប័ណ្ណ</label>
+                    <select class="form-control loan-currency-select" id="requestCurrency" name="currency">
+                      <option id="requestCurrencyUsdOption" value="USD">USD</option>
+                      <option id="requestCurrencyKhrOption" value="KHR">KHR</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestTermLabel" for="requestTerm">រយៈពេលខ្ចី <span class="req">*</span></label>
-                  <input class="form-control" id="requestTerm" name="term_months" type="number" min="1" max="120" required>
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                    <input class="form-control" id="requestTerm" name="term_months" type="number" min="1" max="120" required>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestPhoneLabel" for="requestPhone">លេខទូរស័ព្ទ <span class="req">*</span></label>
-                  <input class="form-control" id="requestPhone" name="phone" type="tel" required>
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2c0 8.8 7.2 16 16 16a2 2 0 0 0 2-2v-2l-5-2-2 3a14 14 0 0 1-8-8l3-2-2-5Z"/></svg>
+                    <input class="form-control" id="requestPhone" name="phone" type="tel" required>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestBorrowDateLabel" for="requestBorrowDate"></label>
-                  <input class="form-control" id="requestBorrowDate" name="borrow_date" type="date" required>
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m4 5h.01"/></svg>
+                    <input class="form-control" id="requestBorrowDate" name="borrow_date" type="date" required>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestRepaymentDateLabel" for="requestRepaymentDate"></label>
-                  <input class="form-control" id="requestRepaymentDate" name="repayment_date" type="date" required>
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v4m-2-2h4"/></svg>
+                    <input class="form-control" id="requestRepaymentDate" name="repayment_date" type="date" required>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestProvinceLabel" for="requestProvince"></label>
-                  <select class="form-control" id="requestProvince" name="province"></select>
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z"/></svg>
+                    <select class="form-control" id="requestProvince" name="province"></select>
+                  </div>
                 </div>
                 <div class="form-group">
                   <label id="requestDistrictLabel" for="requestDistrict"></label>
-                  <input class="form-control" id="requestDistrict" name="address" list="districtSuggestions" maxlength="100">
+                  <div class="loan-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <input class="form-control" id="requestDistrict" name="address" list="districtSuggestions" maxlength="100">
+                  </div>
                   <datalist id="districtSuggestions"></datalist>
                 </div>
               </div>
@@ -1190,13 +1323,26 @@ function mountPortalContent() {
               </section>
               <section class="customer-tier-fields loan-disbursement-panel">
                 <h3 id="requestDisbursementTitle"></h3>
-                <div class="form-group">
-                  <label id="requestDisbursementMethodLabel" for="requestDisbursementMethod"></label>
-                  <select class="form-control" id="requestDisbursementMethod" name="disbursement_method" required>
+                <div class="form-group loan-method-group">
+                  <label class="sr-only" id="requestDisbursementMethodLabel" for="requestDisbursementMethod"></label>
+                  <select class="loan-disbursement-native" id="requestDisbursementMethod" name="disbursement_method" required tabindex="-1" aria-hidden="true">
                     <option value="">—</option>
                     <option value="digital_qr" id="digitalDisbursementOption"></option>
                     <option value="in_person" id="inPersonDisbursementOption"></option>
                   </select>
+                  <div class="loan-method-cards" role="radiogroup" aria-labelledby="requestDisbursementTitle">
+                    <button class="loan-method-card" type="button" role="radio" aria-checked="false" data-disbursement-method="digital_qr">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"/></svg>
+                      <span><strong id="digitalDisbursementCardTitle"></strong><small id="digitalDisbursementCardDesc"></small></span>
+                      <i aria-hidden="true"></i>
+                    </button>
+                    <button class="loan-method-card" type="button" role="radio" aria-checked="false" data-disbursement-method="in_person">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10V6l7-3 7 3v4M5 21v-8m14 8v-8M3 21h18M9 14h6v4H9z"/></svg>
+                      <span><strong id="inPersonDisbursementCardTitle"></strong><small id="inPersonDisbursementCardDesc"></small></span>
+                      <i aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <small class="loan-field-error" data-field-error="requestDisbursementMethod" hidden></small>
                 </div>
                 <div id="inPersonDisbursementFields" hidden>
                   <div class="form-group">
@@ -1215,13 +1361,20 @@ function mountPortalContent() {
                   </div>
                 </div>
               </section>
-              <div id="loanRequestError" class="nearby-co-card" role="alert" hidden></div>
+              <div id="loanRequestError" class="loan-request-error" role="alert" aria-live="assertive" hidden></div>
               <div class="application-actions loan-request-actions">
                 <button class="btn btn-primary" type="submit" id="submitLoanRequest"></button>
               </div>
             </section>
           </div>
         </form>
+      </section>
+    </section>
+
+    <section class="customer-tab" id="customerProfileView" data-view="profile" hidden>
+      <section class="card portal-panel">
+        <h2 id="customerProfileViewTitle"></h2>
+        <div id="customerProfileViewContent" aria-live="polite"></div>
       </section>
     </section>
 
@@ -1288,16 +1441,16 @@ function updateLoanTierNotice() {
   tier3.hidden = !isTier3;
   tier3.style.display = isTier3 ? '' : 'none';
   tier3.setAttribute('aria-hidden', String(!isTier3));
-  tier2.querySelectorAll('.tier-required').forEach(input => { input.required = isTier2; });
-  tier3.querySelectorAll('.tier-required').forEach(input => { input.required = isTier3; });
+  ['requestBirthCertificate', 'requestCollateralType', 'requestCollateralDoc']
+    .forEach(id => { document.getElementById(id).required = isTier2; });
+  ['requestGuarantorName', 'requestGuarantorPhone', 'requestGuarantorId']
+    .forEach(id => { document.getElementById(id).required = isTier3; });
 
   const fileInput = document.getElementById('requestIdCardFile');
   fileInput.required = true;
 
   const guarantorNumberInput = document.getElementById('requestGuarantorIdNumber');
-  const guarantorFileInput = document.getElementById('requestGuarantorId');
   guarantorNumberInput.required = false;
-  guarantorFileInput.required = isTier3;
 }
 
 function updateDisbursementFields() {
@@ -1308,7 +1461,24 @@ function updateDisbursementFields() {
     inPersonFields.hidden = !isInPerson;
     inPersonFields.style.display = isInPerson ? '' : 'none';
   }
-  document.getElementById('meetingLocation').required = isInPerson;
+  const meetingLocation = document.getElementById('meetingLocation');
+  meetingLocation.required = isInPerson;
+  document.querySelectorAll('.loan-method-card').forEach(card => {
+    const selected = card.dataset.disbursementMethod === method;
+    card.classList.toggle('is-selected', selected);
+    card.setAttribute('aria-checked', String(selected));
+  });
+}
+
+function setUploadSelected(inputId, selected) {
+  const input = document.getElementById(inputId);
+  const card = input?.closest('.doc-upload-item')?.querySelector('.doc-upload-card');
+  if (card) {
+    card.classList.toggle('has-file', Boolean(selected));
+    card.setAttribute('aria-label', selected
+      ? `${card.querySelector('strong')?.textContent || ''} ✓`
+      : card.querySelector('strong')?.textContent || '');
+  }
 }
 
 function googleMapsPreviewUrl(value) {
@@ -1402,6 +1572,7 @@ function clearLoanIdCardPreview() {
   preview.hidden = true;
   document.getElementById('requestIdCardPlaceholder').hidden = false;
   document.getElementById('removeRequestIdCard').hidden = true;
+  setUploadSelected('requestIdCardFile', false);
 }
 
 function updateLoanIdCardPreview(file) {
@@ -1442,6 +1613,7 @@ function updateLoanIdCardPreview(file) {
   preview.hidden = false;
   document.getElementById('requestIdCardPlaceholder').hidden = true;
   document.getElementById('removeRequestIdCard').hidden = false;
+  setUploadSelected('requestIdCardFile', true);
 }
 
 async function readOptionalImageUpload(inputId) {
@@ -1477,6 +1649,7 @@ function clearBorrowerPhotoPreview() {
   document.getElementById('borrowerPhotoPreview').hidden = true;
   document.getElementById('borrowerPhotoPlaceholder').hidden = false;
   document.getElementById('removeBorrowerPhoto').hidden = true;
+  setUploadSelected('borrowerPhotoFile', false);
 }
 
 function updateBorrowerPhotoPreview(file) {
@@ -1506,6 +1679,7 @@ function updateBorrowerPhotoPreview(file) {
   document.getElementById('borrowerPhotoPreview').hidden = false;
   document.getElementById('borrowerPhotoPlaceholder').hidden = true;
   document.getElementById('removeBorrowerPhoto').hidden = false;
+  setUploadSelected('borrowerPhotoFile', true);
 }
 
 function clearBorrowerBankQrPreview() {
@@ -1519,6 +1693,7 @@ function clearBorrowerBankQrPreview() {
   preview.hidden = true;
   document.getElementById('borrowerBankQrPlaceholder').hidden = false;
   document.getElementById('removeBorrowerBankQr').hidden = true;
+  setUploadSelected('borrowerBankQr', false);
 }
 
 function updateBorrowerBankQrPreview(file) {
@@ -1548,18 +1723,11 @@ function updateBorrowerBankQrPreview(file) {
   document.getElementById('borrowerBankQrPreview').hidden = false;
   document.getElementById('borrowerBankQrPlaceholder').hidden = true;
   document.getElementById('removeBorrowerBankQr').hidden = false;
+  setUploadSelected('borrowerBankQr', true);
 }
 
 async function apiRequest(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (customerToken) headers.Authorization = `Bearer ${customerToken}`;
-  const response = await fetch(path, { ...options, headers });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.success === false) {
-    if (response.status === 401) location.href = 'login.html';
-    throw new Error(data.message || text('error'));
-  }
-  return data;
+  return Api.request(path, options);
 }
 
 function applyProfileText() {
@@ -1674,7 +1842,8 @@ function applyText() {
     schedule: text('schedule'),
     calculator: text('payoffCalculator'),
     receipts: text('receipts'),
-    apply: text('requestTitle')
+    apply: text('requestTitle'),
+    profile: text('profileTitle')
   };
   (() => { const el = document.getElementById('pageTitle'); if (el) el.textContent = tabTitles[activeCustomerTab]; })();
   const displayName = profile.full_name || profile.fullName || profile.name || profile.username || profile.email || 'User';
@@ -1725,14 +1894,23 @@ function applyText() {
   (() => { const el = document.getElementById('payoffInterestTab'); if (el) el.textContent = text('payoffInterestOnly'); })();
   (() => { const el = document.getElementById('payoffDateLabel'); if (el) el.textContent = text('payoffDate'); })();
   (() => { const el = document.getElementById('payoffFeeLabel'); if (el) el.textContent = text('payoffFee'); })();
+  (() => { const el = document.getElementById('payoffRemainingTermLabel'); if (el) el.textContent = text('payoffRemainingTerm'); })();
+  (() => { const el = document.getElementById('payoffRateLabel'); if (el) el.textContent = text('payoffRate'); })();
+  (() => { const el = document.getElementById('payoffPrincipalInfoLabel'); if (el) el.textContent = text('remainingPrincipal'); })();
+  (() => { const el = document.getElementById('payoffPaymentMethodLabel'); if (el) el.textContent = text('payoffPaymentMethod'); })();
+  (() => { const el = document.getElementById('payoffKhqrLabel'); if (el) el.textContent = text('payoffKhqr'); })();
+  (() => { const el = document.getElementById('payoffCashLabel'); if (el) el.textContent = text('payoffCash'); })();
+  (() => { const el = document.getElementById('payoffNotesLabel'); if (el) el.textContent = text('payoffNotes'); })();
+  (() => { const el = document.getElementById('payoffSummaryTitle'); if (el) el.textContent = text('payoffSummary'); })();
+  (() => { const el = document.getElementById('payoffAsOfLabel'); if (el) el.textContent = text('payoffAsOf'); })();
   (() => { const el = document.getElementById('remainingPrincipalLabel'); if (el) el.textContent = text('remainingPrincipal'); })();
   (() => { const el = document.getElementById('accruedInterestLabel'); if (el) el.textContent = text('accruedInterest'); })();
+  (() => { const el = document.getElementById('payoffEarlyFeeLabel'); if (el) el.textContent = text('payoffEarlyFee'); })();
   (() => { const el = document.getElementById('totalPayoffLabel'); if (el) el.textContent = text('totalPayoff'); })();
   (() => { const el = document.getElementById('monthlyInterestLabel'); if (el) el.textContent = text('monthlyInterestOnly'); })();
   (() => { const el = document.getElementById('finalMonthPayoffLabel'); if (el) el.textContent = text('finalMonthPayoff'); })();
   (() => { const el = document.getElementById('totalCostLabel'); if (el) el.textContent = text('totalCost'); })();
   (() => { const el = document.getElementById('requestEarlyPayoffBtn'); if (el) el.textContent = text('requestEarlyPayoff'); })();
-  (() => { const el = document.getElementById('requestInterestOnlyBtn'); if (el) el.textContent = text('requestInterestOnly'); })();
   (() => { const el = document.getElementById('payoffComparisonTitle'); if (el) el.textContent = text('payoffComparison'); })();
   (() => { const el = document.getElementById('payoffMonthHeader'); if (el) el.textContent = text('payoffMonth'); })();
   (() => { const el = document.getElementById('currentScheduleHeader'); if (el) el.textContent = text('currentSchedule'); })();
@@ -1741,6 +1919,7 @@ function applyText() {
   (() => { const el = document.getElementById('payoffNoActiveLoan'); if (el) el.textContent = text('noActiveLoan'); })();
   (() => { const el = document.getElementById('payoffNoActiveLoanDesc'); if (el) el.textContent = text('noActiveLoanDesc'); })();
   (() => { const el = document.getElementById('payoffRequestLoanBtn'); if (el) el.textContent = text('requestLoan'); })();
+  (() => { const el = document.getElementById('customerProfileViewTitle'); if (el) el.textContent = text('profileTitle'); })();
   (() => { const el = document.getElementById('assignedOfficerTitle'); if (el) el.textContent = text('assignedOfficer'); })();
   (() => { const el = document.getElementById('scheduleHint'); if (el) el.textContent = text('scheduleHint'); })();
   (() => { const el = document.getElementById('scheduleMonth'); if (el) el.textContent = text('month'); })();
@@ -1825,6 +2004,10 @@ function applyText() {
   (() => { const el = document.getElementById('requestDisbursementMethodLabel'); if (el) el.textContent = text('disbursementMethod'); })();
   (() => { const el = document.getElementById('digitalDisbursementOption'); if (el) el.textContent = text('digitalDisbursement'); })();
   (() => { const el = document.getElementById('inPersonDisbursementOption'); if (el) el.textContent = text('inPersonDisbursement'); })();
+  (() => { const el = document.getElementById('digitalDisbursementCardTitle'); if (el) el.textContent = text('digitalCardTitle'); })();
+  (() => { const el = document.getElementById('digitalDisbursementCardDesc'); if (el) el.textContent = text('digitalCardDesc'); })();
+  (() => { const el = document.getElementById('inPersonDisbursementCardTitle'); if (el) el.textContent = text('cashCardTitle'); })();
+  (() => { const el = document.getElementById('inPersonDisbursementCardDesc'); if (el) el.textContent = text('cashCardDesc'); })();
   (() => { const el = document.getElementById('borrowerBankQrLabel'); if (el) el.textContent = text('borrowerBankQr'); })();
   (() => { const el = document.getElementById('borrowerBankQrTypes'); if (el) el.textContent = text('borrowerBankQrTypes'); })();
   (() => { const el = document.getElementById('removeBorrowerBankQr'); if (el) el.textContent = '✕'; })();
@@ -2474,16 +2657,80 @@ function renderPayoffCalculator() {
   if (!loan) return;
   select.value = loan.id;
   const metrics = payoffMetrics(loan, document.getElementById('payoffDate').value);
+  const isKmLang = (window.I18n && I18n.lang === 'km') || !window.I18n;
 
-  document.getElementById('remainingPrincipalValue').textContent = money(metrics.remainingPrincipal, metrics.currency);
-  document.getElementById('accruedInterestValue').textContent = money(metrics.accruedInterest, metrics.currency);
-  document.getElementById('totalPayoffValue').textContent = money(metrics.totalPayoff, metrics.currency);
-  document.getElementById('payoffSaveBadge').textContent =
-    `✓ ${text('youSave')}: ${money(metrics.save, metrics.currency)}`;
+  const dateValue = document.getElementById('payoffDate').value;
+  document.getElementById('payoffAsOfValue').textContent = formatDate(dateValue);
+  document.getElementById('payoffRemainingTermValue').textContent = isKmLang
+    ? `${metrics.remainingMonths} ខែ`
+    : `${metrics.remainingMonths} ${metrics.remainingMonths === 1 ? 'month' : 'months'}`;
+  document.getElementById('payoffRateValue').textContent =
+    `${Number(loan.interest_rate || 0)}% ${loan.rate_period === 'year' ? (isKmLang ? 'ក្នុងមួយឆ្នាំ' : 'per year') : (isKmLang ? 'ក្នុងមួយខែ' : 'per month')}`;
+  document.getElementById('payoffPrincipalInfoValue').textContent = money(metrics.remainingPrincipal, metrics.currency);
 
   document.getElementById('monthlyInterestValue').textContent = money(metrics.monthlyInterest, metrics.currency);
   document.getElementById('finalMonthPayoffValue').textContent = money(metrics.finalMonthPayoff, metrics.currency);
   document.getElementById('totalCostValue').textContent = money(metrics.totalCost, metrics.currency);
+
+  // Dynamically enable/disable Interest-Only month options based on remaining unpaid months
+  const remMonths = metrics.remainingMonths;
+  if (selectedInterestMonths !== 'all' && Number(selectedInterestMonths) > remMonths) {
+    selectedInterestMonths = 'all';
+  }
+  const lblEl = document.getElementById('interestMonthsLabel');
+  if (lblEl) lblEl.textContent = isKmLang ? 'ជ្រើសរើសចំនួនខែបង់ការប្រាក់' : 'Select Interest Period';
+  const totLblEl = document.getElementById('interestSelectedTotalLabel');
+  if (totLblEl) totLblEl.textContent = isKmLang ? 'ការប្រាក់ត្រូវបង់:' : 'Interest Total:';
+
+  document.querySelectorAll('[data-interest-months]').forEach(btn => {
+    const val = btn.dataset.interestMonths;
+    if (val === 'all') {
+      btn.textContent = isKmLang ? `ទាំងអស់ (${remMonths} ខែ)` : `All (${remMonths} mo)`;
+      btn.disabled = remMonths <= 0;
+    } else {
+      const m = Number(val);
+      btn.textContent = isKmLang ? `${m} ខែ` : `${m} ${m === 1 ? 'Month' : 'Months'}`;
+      btn.disabled = m > remMonths;
+    }
+    btn.classList.toggle('active', val === String(selectedInterestMonths));
+  });
+
+  const resolvedMonths = selectedInterestMonths === 'all'
+    ? remMonths
+    : Math.min(Number(selectedInterestMonths), remMonths);
+  const selectedInterestTotal = roundMoney(metrics.monthlyInterest * resolvedMonths, metrics.currency);
+  const selTotalEl = document.getElementById('interestSelectedTotalValue');
+  if (selTotalEl) selTotalEl.textContent = money(selectedInterestTotal, metrics.currency);
+  const summaryTotal = payoffMode === 'interest' ? selectedInterestTotal : metrics.totalPayoff;
+  document.getElementById('remainingPrincipalLabel').textContent =
+    text(payoffMode === 'interest' ? 'monthlyInterestOnly' : 'remainingPrincipal');
+  document.getElementById('accruedInterestLabel').textContent =
+    text(payoffMode === 'interest' ? 'payoffMonthsSelected' : 'accruedInterest');
+  document.getElementById('payoffEarlyFeeLabel').textContent =
+    text(payoffMode === 'interest' ? 'payoffInterestRemaining' : 'payoffEarlyFee');
+  document.getElementById('totalPayoffLabel').textContent =
+    text(payoffMode === 'interest' ? 'payoffInterestTotal' : 'totalPayoff');
+  document.getElementById('remainingPrincipalValue').textContent = money(
+    payoffMode === 'interest' ? metrics.monthlyInterest : metrics.remainingPrincipal,
+    metrics.currency
+  );
+  document.getElementById('accruedInterestValue').textContent = payoffMode === 'interest'
+    ? (isKmLang ? `${resolvedMonths} ខែ` : `${resolvedMonths} ${resolvedMonths === 1 ? 'month' : 'months'}`)
+    : money(metrics.accruedInterest, metrics.currency);
+  document.getElementById('payoffFeeValue').textContent = money(
+    payoffMode === 'interest' ? metrics.remainingScheduledInterest : metrics.fee,
+    metrics.currency
+  );
+  document.getElementById('totalPayoffValue').textContent = money(summaryTotal, metrics.currency);
+  const savings = payoffMode === 'interest'
+    ? Math.max(0, roundMoney(metrics.remainingScheduledInterest - selectedInterestTotal, metrics.currency))
+    : metrics.save;
+  document.getElementById('payoffSaveBadge').textContent =
+    `✓ ${text('youSave')}: ${money(savings, metrics.currency)}`;
+  const submitButton = document.getElementById('requestEarlyPayoffBtn');
+  if (submitButton && !submitButton.disabled) {
+    submitButton.textContent = payoffMode === 'interest' ? text('requestInterestOnly') : text('payoffSubmit');
+  }
 
   document.getElementById('payoffComparisonBody').innerHTML = metrics.unpaidRows.length
     ? metrics.unpaidRows.map((row, index) => {
@@ -2509,23 +2756,69 @@ async function submitPayoffRequest(requestType) {
   if (!loan) return;
   const metrics = payoffMetrics(loan, document.getElementById('payoffDate').value);
   const selectedDate = document.getElementById('payoffDate').value;
-  const calculatedAmount = requestType === 'early_payoff' ? metrics.totalPayoff : metrics.totalCost;
-  const confirmed = await confirmDialog(text('payoffConfirm'));
+  const isKmLang = (window.I18n && I18n.lang === 'km') || !window.I18n;
+
+  let calculatedAmount = metrics.totalPayoff;
+  let payload = {
+    loan_id: loan.id,
+    request_type: requestType,
+    selected_date: selectedDate,
+    calculated_amount: calculatedAmount
+  };
+  let summaryLine = '';
+
+  if (requestType === 'interest_only') {
+    const remMonths = metrics.remainingMonths;
+    if (remMonths <= 0) {
+      toast(isKmLang ? 'មិនមានខែការប្រាក់នៅសល់ទេ' : 'No unpaid interest months remaining', 'warning');
+      return;
+    }
+    const chosenPeriod = (selectedInterestMonths !== 'all' && Number(selectedInterestMonths) > remMonths)
+      ? 'all'
+      : selectedInterestMonths;
+    const resolvedMonths = chosenPeriod === 'all' ? remMonths : Number(chosenPeriod);
+    calculatedAmount = roundMoney(metrics.monthlyInterest * resolvedMonths, metrics.currency);
+    const periodLabel = chosenPeriod === 'all'
+      ? (isKmLang ? `ទាំងអស់ (${resolvedMonths} ខែ)` : `All (${resolvedMonths} months)`)
+      : (isKmLang ? `${resolvedMonths} ខែ` : `${resolvedMonths} ${resolvedMonths === 1 ? 'month' : 'months'}`);
+
+    summaryLine = isKmLang
+      ? `ចំនួនខែ: ${periodLabel} | ទឹកប្រាក់សរុប: ${money(calculatedAmount, metrics.currency)}`
+      : `Period: ${periodLabel} | Total Amount: ${money(calculatedAmount, metrics.currency)}`;
+
+    payload = {
+      loan_id: loan.id,
+      request_type: requestType,
+      selected_date: selectedDate,
+      calculated_amount: calculatedAmount,
+      months: chosenPeriod === 'all' ? 'all' : resolvedMonths
+    };
+  }
+
+  const confirmed = await confirmDialog(text('payoffConfirm'), false, summaryLine);
   if (!confirmed) return;
+  const submitButton = document.getElementById('requestEarlyPayoffBtn');
+  const submitLabel = requestType === 'interest_only' ? text('requestInterestOnly') : text('payoffSubmit');
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = text('payoffSubmitting');
+    submitButton.setAttribute('aria-busy', 'true');
+  }
   try {
     await apiRequest('/api/customer/payoff-requests', {
       method: 'POST',
-      body: JSON.stringify({
-        loan_id: loan.id,
-        request_type: requestType,
-        selected_date: selectedDate,
-        calculated_amount: calculatedAmount
-      })
+      body: JSON.stringify(payload)
     });
     toast(text('payoffSubmitted'), 'success');
     await refreshCustomerPayments();
   } catch (error) {
     toast(error.message || text('payoffRequestFailed'), 'error');
+  } finally {
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = submitLabel;
+      submitButton.removeAttribute('aria-busy');
+    }
   }
 }
 
@@ -3060,9 +3353,12 @@ function renderCreditOfficers() {
   preview.innerHTML = `<div class="nearby-co-heading">${esc(text('nearbyCOs'))}</div>` +
     nearby.slice(0, 5).map(co => `
       <button class="nearby-co-item" type="button" data-nearby-co="${esc(co.id)}">
-        <strong>${esc(co.full_name)}</strong>
-        <span>📍 ${esc(officerLocation(co))}</span>
-        <span class="nearby-co-action">${esc(text('selectCO'))}</span>
+        <span class="nearby-co-avatar" aria-hidden="true">${esc(String(co.full_name || '?').trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase())}</span>
+        <span class="nearby-co-copy">
+          <strong>${esc(co.full_name)}</strong>
+          <small>📍 ${esc(officerLocation(co))}</small>
+        </span>
+        <span class="nearby-co-availability">${esc(text('officerAvailable'))}</span>
       </button>
     `).join('');
   preview.querySelectorAll('[data-nearby-co]').forEach(button => {
@@ -3073,8 +3369,49 @@ function renderCreditOfficers() {
   });
 }
 
+async function loadCustomerProfileView() {
+  const target = document.getElementById('customerProfileViewContent');
+  if (!target) return;
+  const isKm = lang() === 'km';
+  target.innerHTML = `<p>${isKm ? 'កំពុងផ្ទុកប្រវត្តិរូប...' : 'Loading profile…'}</p>`;
+  try {
+    const result = await Api.getCustomerProfile();
+    const data = result.data || {};
+    const customer = data.profile || data;
+    const loans = Array.isArray(data.loans) ? data.loans : [];
+    const repayments = Array.isArray(data.repayments) ? data.repayments : [];
+    const summary = data.summary || {};
+    profile = { ...profile, ...customer };
+    localStorage.setItem('lt_user', JSON.stringify(profile));
+    localStorage.setItem('user', JSON.stringify(profile));
+    updateCustomerLayoutProfile(profile);
+    const noLoans = isKm ? 'មិនមានកម្ចី' : 'No loans';
+    const noRepayments = isKm ? 'មិនមានប្រវត្តិសងប្រាក់' : 'No repayment history';
+    const statusText = value => {
+      const v = String(value || '').toLowerCase();
+      if (v === 'active' || v === 'disbursed') return isKm ? 'សកម្ម' : 'Active';
+      if (v === 'overdue') return isKm ? 'ហួសកាលកំណត់' : 'Overdue';
+      if (v === 'paid') return isKm ? 'បានបង់រួច' : 'Paid';
+      return value || '—';
+    };
+    target.innerHTML = `<div class="customer-summary-grid">
+      <article class="customer-summary-card"><div class="customer-summary-copy"><span>${isKm ? 'កម្ចីសរុប' : 'Total loans'}</span><strong>${Number(summary.total_loans || 0)}</strong></div></article>
+      <article class="customer-summary-card"><div class="customer-summary-copy"><span>${isKm ? 'កម្ចីសកម្ម' : 'Active loans'}</span><strong>${Number(summary.active_loans || 0)}</strong></div></article>
+      <article class="customer-summary-card"><div class="customer-summary-copy"><span>${isKm ? 'ការសងប្រាក់' : 'Repayments'}</span><strong>${Number(summary.total_repayments || 0)}</strong></div></article>
+    </div>
+    <div class="card" style="padding:1rem;margin:1rem 0"><h3>${esc(customer.full_name || profile.full_name || '')}</h3>
+      <p>${isKm ? 'អ៊ីមែល' : 'Email'}: ${esc(customer.email || '—')} · ${isKm ? 'ទូរស័ព្ទ' : 'Phone'}: ${esc(customer.phone_number || '—')}</p>
+      <p>${isKm ? 'ខេត្ត' : 'Province'}: ${esc(customer.province || '—')} · ${isKm ? 'អាសយដ្ឋាន' : 'Address'}: ${esc(customer.address || '—')}</p>
+    </div>
+    <section class="card" style="padding:1rem;margin:1rem 0"><h3>${isKm ? 'កម្ចី' : 'Loans'}</h3><div class="table-wrap"><table><thead><tr><th>${isKm ? 'លេខកម្ចី' : 'Loan'}</th><th>${isKm ? 'ប្រាក់ដើម' : 'Principal'}</th><th>${isKm ? 'ស្ថានភាព' : 'Status'}</th><th>${isKm ? 'កាលកំណត់' : 'Due date'}</th></tr></thead><tbody>${loans.length ? loans.map(loan => `<tr><td>${esc(loan.loan_code || '—')}</td><td>${esc(money(loan.principal_amount, loan.currency_code || 'USD'))}</td><td>${esc(statusText(loan.status))}</td><td>${esc(formatDate(loan.due_date))}</td></tr>`).join('') : `<tr><td colspan="4">${noLoans}</td></tr>`}</tbody></table></div></section>
+    <section class="card" style="padding:1rem;margin:1rem 0"><h3>${isKm ? 'ប្រវត្តិសងប្រាក់' : 'Repayment history'}</h3><div class="table-wrap"><table><thead><tr><th>${isKm ? 'ថ្ងៃបង់' : 'Date'}</th><th>${isKm ? 'លេខកម្ចី' : 'Loan'}</th><th>${isKm ? 'ចំនួនទឹកប្រាក់' : 'Amount'}</th><th>${isKm ? 'វិធីបង់' : 'Method'}</th></tr></thead><tbody>${repayments.length ? repayments.map(payment => `<tr><td>${esc(formatDate(payment.payment_date))}</td><td>${esc(payment.loan_code || '—')}</td><td>${esc(money(payment.amount, payment.currency_code || 'USD'))}</td><td>${esc(payment.payment_method || '—')}</td></tr>`).join('') : `<tr><td colspan="4">${noRepayments}</td></tr>`}</tbody></table></div></section>`;
+  } catch (error) {
+    target.innerHTML = `<div class="nearby-co-card" role="alert">${esc(error.message || (isKm ? 'មិនអាចផ្ទុកប្រវត្តិរូបបានទេ' : 'Unable to load profile'))}</div>`;
+  }
+}
+
 function switchCustomerTab(tab) {
-  if (!['overview', 'schedule', 'calculator', 'receipts', 'apply'].includes(tab)) return;
+  if (!['overview', 'schedule', 'calculator', 'receipts', 'apply', 'profile'].includes(tab)) return;
   activeCustomerTab = tab;
   document.querySelectorAll('[data-view]').forEach(view => {
     view.hidden = view.dataset.view !== tab;
@@ -3083,10 +3420,13 @@ function switchCustomerTab(tab) {
     link.classList.toggle('active', link.dataset.customerTab === tab);
   });
   applyText();
-  renderLoan();
-  renderPayoffCalculator();
+  if (tab === 'profile') loadCustomerProfileView();
+  else {
+    renderLoan();
+    renderPayoffCalculator();
+  }
   const params = window.location.hash.split('&').slice(1).join('&');
-  const hash = `#${tab === 'apply' ? 'apply-loan' : tab === 'schedule' ? 'repayment-schedule' : tab === 'calculator' ? 'payoff-calculator' : tab === 'receipts' ? 'payment-receipts' : 'overview'}`;
+  const hash = `#${tab === 'apply' ? 'apply-loan' : tab === 'schedule' ? 'repayment-schedule' : tab === 'calculator' ? 'payoff-calculator' : tab === 'receipts' ? 'payment-receipts' : tab === 'profile' ? 'customer-profile' : 'overview'}`;
   window.history.replaceState(null, '', `${hash}${params ? `&${params}` : ''}`);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -3331,7 +3671,7 @@ function bindEvents() {
   document.getElementById('loanSelect').onchange = renderLoan;
   document.getElementById('payoffLoanSelect').onchange = renderPayoffCalculator;
   document.getElementById('payoffDate').value = new Date().toISOString().slice(0, 10);
-  document.getElementById('payoffDate').onchange = renderPayoffCalculator;
+  document.getElementById('payoffDate').oninput = renderPayoffCalculator;
   document.getElementById('payoffFee').oninput = renderPayoffCalculator;
   document.querySelectorAll('[data-payoff-tab]').forEach(button => {
     button.onclick = () => {
@@ -3340,10 +3680,29 @@ function bindEvents() {
         tab.classList.toggle('active', tab.dataset.payoffTab === payoffMode));
       document.querySelectorAll('[data-payoff-mode]').forEach(mode =>
         mode.hidden = mode.dataset.payoffMode !== payoffMode);
+      renderPayoffCalculator();
     };
   });
-  document.getElementById('requestEarlyPayoffBtn').onclick = () => submitPayoffRequest('early_payoff');
-  document.getElementById('requestInterestOnlyBtn').onclick = () => submitPayoffRequest('interest_only');
+  document.getElementById('requestEarlyPayoffBtn').onclick = () =>
+    submitPayoffRequest(payoffMode === 'interest' ? 'interest_only' : 'early_payoff');
+  document.querySelectorAll('[data-payment-method]').forEach(button => {
+    button.addEventListener('click', () => {
+      const method = button.dataset.paymentMethod;
+      document.getElementById('payoffPaymentMethod').value = method;
+      document.querySelectorAll('[data-payment-method]').forEach(card => {
+        const selected = card === button;
+        card.classList.toggle('active', selected);
+        card.setAttribute('aria-pressed', String(selected));
+      });
+    });
+  });
+  document.querySelectorAll('[data-interest-months]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      selectedInterestMonths = btn.dataset.interestMonths;
+      renderPayoffCalculator();
+    });
+  });
 
   const closePayBtn = document.getElementById('closePayoffPayModal');
   const cancelPayBtn = document.getElementById('cancelPayoffPayModal');
@@ -3472,6 +3831,13 @@ function bindEvents() {
   borrowDateInput.addEventListener('change', validateRequestDates);
   repaymentDateInput.addEventListener('change', validateRequestDates);
   document.getElementById('requestDisbursementMethod').addEventListener('change', updateDisbursementFields);
+  document.querySelectorAll('.loan-method-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const method = document.getElementById('requestDisbursementMethod');
+      method.value = card.dataset.disbursementMethod;
+      method.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
   document.getElementById('googleMapsLink').addEventListener('input', updateGoogleMapsPreview);
   document.getElementById('requestProvince').onchange = renderCreditOfficers;
   document.getElementById('requestDistrict').oninput = renderCreditOfficers;
@@ -3489,46 +3855,218 @@ function bindEvents() {
     requestError.textContent = '';
     button.disabled = true;
     button.textContent = text('loading');
+    button.setAttribute('aria-busy', 'true');
     try {
-      const form = event.target;
+      const form = event.currentTarget;
+      updateLoanTierNotice();
+      updateDisbursementFields();
       const borrowDate = borrowDateInput.value;
       const repaymentDate = repaymentDateInput.value;
-      if (!borrowDate || !repaymentDate || repaymentDate <= borrowDate) {
-        throw new Error(text('repaymentDateInvalid'));
-      }
       const disbursementMethod = document.getElementById('requestDisbursementMethod').value;
       const googleMapsLink = document.getElementById('googleMapsLink').value.trim();
-      if (googleMapsLink && !/^https?:\/\/.+/i.test(googleMapsLink)) {
-        throw new Error(text('invalidGoogleMapsLink'));
+
+      const reportInvalidField = (input, detail = '') => {
+        const fieldLabel = Array.from(form.querySelectorAll('label[for]'))
+          .find(item => item.htmlFor === input.id);
+        const label = input.getAttribute('aria-label') || fieldLabel?.textContent
+          .replace(/\s*\*/g, '')
+          .trim() || input.name || input.id;
+        const message = input.id === 'requestDisbursementMethod' && !input.value
+          ? text('methodRequired')
+          : lang() === 'km'
+            ? `សូមបំពេញ ឬពិនិត្យ «${label}»${detail ? `៖ ${detail}` : '។'}`
+            : `Please complete or check "${label}"${detail ? `: ${detail}` : '.'}`;
+        input.classList.add('is-invalid');
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-errormessage', 'loanRequestError');
+        if (fieldLabel) fieldLabel.classList.add('is-invalid');
+        const methodGroup = input.id === 'requestDisbursementMethod'
+          ? input.closest('.loan-method-group')
+          : null;
+        const visualField = input.type === 'file'
+          ? input.closest('.doc-upload-item')
+          : methodGroup || input.closest('.form-group');
+        const inlineError = Array.from(form.querySelectorAll('[data-field-error]'))
+          .find(item => item.dataset.fieldError === input.id);
+        if (inlineError) {
+          if (!inlineError.id) inlineError.id = `loanFieldError-${input.id}`;
+          inlineError.textContent = message;
+          inlineError.hidden = false;
+          if (input.type !== 'file' && !methodGroup) {
+            const descriptions = new Set((input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+            descriptions.add(inlineError.id);
+            input.setAttribute('aria-describedby', [...descriptions].join(' '));
+          }
+        } else if (visualField) {
+          const error = document.createElement('small');
+          error.className = 'loan-field-error';
+          error.dataset.fieldError = input.id;
+          error.id = `loanFieldError-${input.id}`;
+          error.setAttribute('role', 'status');
+          error.textContent = message;
+          visualField.appendChild(error);
+          if (input.type !== 'file' && !methodGroup) {
+            const descriptions = new Set((input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+            descriptions.add(error.id);
+            input.setAttribute('aria-describedby', [...descriptions].join(' '));
+          }
+        }
+        if (methodGroup) {
+          methodGroup.classList.add('is-invalid');
+          methodGroup.querySelectorAll('.loan-method-card').forEach(card => card.classList.add('is-invalid'));
+        }
+        if (input.type === 'file') {
+          input.closest('.doc-upload-item')?.querySelector('.doc-upload-card')?.classList.add('is-invalid');
+        }
+        requestError.textContent = message;
+        requestError.hidden = false;
+        toast(message, 'error');
+        (visualField || input).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusTarget = methodGroup?.querySelector('.loan-method-card') || input;
+        focusTarget?.focus({ preventScroll: true });
+        return false;
+      };
+
+      validateRequestDates();
+      for (const input of form.querySelectorAll(':required')) {
+        if (!input.checkValidity()) {
+          reportInvalidField(input);
+          return;
+        }
       }
+      if (repaymentDate <= borrowDate) {
+        reportInvalidField(repaymentDateInput, text('repaymentDateInvalid'));
+        return;
+      }
+      if (googleMapsLink && !/^https?:\/\/.+/i.test(googleMapsLink)) {
+        reportInvalidField(document.getElementById('googleMapsLink'), text('invalidGoogleMapsLink'));
+        return;
+      }
+
+      // The API contract is JSON/base64; FormData is used only to confirm selected blobs remain attached.
+      const formData = new FormData(form);
+      const tierAmount = Number(document.getElementById('requestAmount').value);
+      const currency = document.getElementById('requestCurrency').value;
+      const tierUsdAmount = currency === 'KHR' ? tierAmount / tierUsdToKhrRate : tierAmount;
+      const tier = tierUsdAmount < 500 ? 1 : tierUsdAmount < 5000 ? 2 : 3;
+      const uploadRequirements = [
+        {
+          id: 'requestIdCardFile',
+          required: true,
+          types: ['image/png', 'image/jpeg', 'application/pdf'],
+          maxBytes: 10 * 1024 * 1024,
+          unsupportedKey: 'unsupportedIdCardDocument',
+          tooLargeKey: 'documentTooLarge'
+        },
+        {
+          id: 'borrowerPhotoFile',
+          required: true,
+          types: ['image/png', 'image/jpeg', 'image/webp'],
+          maxBytes: 1.5 * 1024 * 1024,
+          unsupportedKey: 'unsupportedBorrowerPhoto',
+          tooLargeKey: 'borrowerPhotoTooLarge'
+        },
+        {
+          id: 'borrowerBankQr',
+          required: disbursementMethod === 'digital_qr',
+          types: ['image/png', 'image/jpeg'],
+          maxBytes: 5 * 1024 * 1024,
+          unsupportedKey: 'unsupportedBorrowerBankQr',
+          tooLargeKey: 'borrowerBankQrTooLarge'
+        },
+        {
+          id: 'requestBirthCertificate',
+          required: tier >= 2,
+          types: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
+          maxBytes: 10 * 1024 * 1024,
+          unsupportedKey: 'unsupportedDocument',
+          tooLargeKey: 'documentTooLarge'
+        },
+        {
+          id: 'requestCollateralDoc',
+          required: tier >= 2,
+          types: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
+          maxBytes: 10 * 1024 * 1024,
+          unsupportedKey: 'unsupportedDocument',
+          tooLargeKey: 'documentTooLarge'
+        },
+        {
+          id: 'requestGuarantorId',
+          required: tier >= 3,
+          types: ['image/png', 'image/jpeg', 'image/webp', 'application/pdf'],
+          maxBytes: 10 * 1024 * 1024,
+          unsupportedKey: 'unsupportedDocument',
+          tooLargeKey: 'documentTooLarge'
+        }
+      ];
+      for (const requirement of uploadRequirements) {
+        const input = document.getElementById(requirement.id);
+        const file = input.files[0];
+        if (requirement.required && !file) {
+          reportInvalidField(input);
+          return;
+        }
+        if (!file) continue;
+        const formDataFile = formData.get(input.name);
+        if (!formDataFile || formDataFile.size !== file.size || formDataFile.name !== file.name) {
+          reportInvalidField(input);
+          return;
+        }
+        if (file.size === 0) {
+          reportInvalidField(input, lang() === 'km' ? 'ឯកសារមិនអាចទទេបានទេ' : 'File must not be empty');
+          return;
+        }
+        if (!requirement.types.includes(file.type)) {
+          reportInvalidField(input, text(requirement.unsupportedKey));
+          return;
+        }
+        if (file.size > requirement.maxBytes) {
+          reportInvalidField(input, text(requirement.tooLargeKey));
+          return;
+        }
+      }
+
       const borrowerBankQr = await readOptionalImageUpload('borrowerBankQr');
       const borrowerPhotoDoc = await readOptionalImageUpload('borrowerPhotoFile');
-      if (!borrowerPhotoDoc) throw new Error(text('borrowerPhotoRequired'));
-      if (disbursementMethod === 'digital_qr' && !borrowerBankQr) {
-        throw new Error(text('borrowerBankQrRequired'));
-      }
-      if (disbursementMethod === 'in_person' && !document.getElementById('meetingLocation').value.trim()) {
-        throw new Error(text('meetingLocation'));
-      }
       const [idCardDoc, birthCertificateDoc, collateralDoc, guarantorIdDoc] = await Promise.all([
         readOptionalUpload('requestIdCardFile'),
         readOptionalUpload('requestBirthCertificate'),
         readOptionalUpload('requestCollateralDoc'),
         readOptionalUpload('requestGuarantorId')
       ]);
+      if (!idCardDoc) {
+        reportInvalidField(document.getElementById('requestIdCardFile'));
+        return;
+      }
+      if (!borrowerPhotoDoc) {
+        reportInvalidField(document.getElementById('borrowerPhotoFile'));
+        return;
+      }
+      if (disbursementMethod === 'digital_qr' && !borrowerBankQr) {
+        reportInvalidField(document.getElementById('borrowerBankQr'));
+        return;
+      }
+      if (tier >= 2 && !birthCertificateDoc) {
+        reportInvalidField(document.getElementById('requestBirthCertificate'));
+        return;
+      }
+      if (tier >= 2 && !collateralDoc) {
+        reportInvalidField(document.getElementById('requestCollateralDoc'));
+        return;
+      }
+      if (tier >= 3 && !guarantorIdDoc) {
+        reportInvalidField(document.getElementById('requestGuarantorId'));
+        return;
+      }
       const result = await apiRequest('/api/customer/loan-requests', {
         method: 'POST',
         body: JSON.stringify({
           full_name: document.getElementById('requestFullName').value.trim(),
           amount: document.getElementById('requestAmount').value,
-          requested_amount: document.getElementById('requestAmount').value,
-          duration: form.term_months.value,
           currency: form.currency.value,
           term_months: form.term_months.value,
           reason: form.reason.value.trim(),
-          purpose: form.reason.value.trim(),
           notes: '',
-          phone: document.getElementById('requestPhone').value,
           phone_number: document.getElementById('requestPhone').value,
           borrow_date: borrowDate,
           repayment_date: repaymentDate,
@@ -3542,11 +4080,8 @@ function bindEvents() {
           guarantor_phone: document.getElementById('requestGuarantorPhone').value.trim(),
           guarantor_id_card_number: document.getElementById('requestGuarantorIdNumber').value.trim(),
           guarantor_id_card_doc: guarantorIdDoc,
-          co_id: document.getElementById('requestCo').value || null,
           assigned_co_id: document.getElementById('requestCo').value || null,
-          province: document.getElementById('requestProvince').value,
           customer_province: document.getElementById('requestProvince').value,
-          address: document.getElementById('requestDistrict').value.trim(),
           customer_district: document.getElementById('requestDistrict').value.trim(),
           disbursement_method: disbursementMethod,
           borrower_bank_account: '',
@@ -3579,19 +4114,64 @@ function bindEvents() {
       renderBorrowingEligibility();
       toast(text('requestSuccess'), 'success');
     } catch (error) {
-      const eligibilityError = error.data?.code
-        ? { reasonCode: error.data.code, maxCreditLimit: borrowingEligibility?.maxCreditLimit, reason: error.message }
+      console.error('LOAN SUBMIT ERROR:', error);
+      const eligibilityError = error?.data?.code
+        ? { reasonCode: error.data.code, maxCreditLimit: borrowingEligibility?.maxCreditLimit, reason: error?.message }
         : null;
-      requestError.textContent = lang() === 'km' && error.data?.message_km
-        ? error.data.message_km
-        : getBorrowingReason(eligibilityError) || error.message;
+      const backendMessage = lang() === 'km'
+        ? error?.data?.message_km || error?.data?.message
+        : error?.data?.message;
+      requestError.textContent = backendMessage || getBorrowingReason(eligibilityError) || error?.message || text('error');
       requestError.hidden = false;
       toast(requestError.textContent, 'error');
     } finally {
       button.disabled = Boolean(borrowingEligibility && !borrowingEligibility.canBorrow);
       button.textContent = text('submitRequest');
+      button.removeAttribute('aria-busy');
     }
   };
+
+  const loanRequestForm = document.getElementById('loanRequestForm');
+  const clearLoanRequestFieldError = event => {
+    const input = event.target;
+    if (!input.matches('input, select, textarea')
+      || !input.classList.contains('is-invalid')
+      || !input.checkValidity()) return;
+
+    const requestError = document.getElementById('loanRequestError');
+    input.classList.remove('is-invalid');
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-errormessage');
+    const fieldLabel = Array.from(loanRequestForm.querySelectorAll('label[for]'))
+      .find(item => item.htmlFor === input.id);
+    if (fieldLabel) fieldLabel.classList.remove('is-invalid');
+    const inlineError = Array.from(loanRequestForm.querySelectorAll('[data-field-error]'))
+      .find(item => item.dataset.fieldError === input.id);
+    if (inlineError) {
+      inlineError.hidden = true;
+      inlineError.textContent = '';
+      if (input.type !== 'file' && input.id !== 'requestDisbursementMethod') {
+        const descriptions = (input.getAttribute('aria-describedby') || '')
+          .split(/\s+/).filter(id => id && id !== inlineError.id);
+        if (descriptions.length) input.setAttribute('aria-describedby', descriptions.join(' '));
+        else input.removeAttribute('aria-describedby');
+      }
+    }
+    if (input.id === 'requestDisbursementMethod') {
+      input.closest('.loan-method-group')?.classList.remove('is-invalid');
+      input.closest('.loan-method-group')?.querySelectorAll('.loan-method-card')
+        .forEach(card => card.classList.remove('is-invalid'));
+    }
+    if (input.type === 'file') {
+      input.closest('.doc-upload-item')?.querySelector('.doc-upload-card')?.classList.remove('is-invalid');
+    }
+    if (!loanRequestForm.querySelector('.is-invalid')) {
+      requestError.hidden = true;
+      requestError.textContent = '';
+    }
+  };
+  loanRequestForm.addEventListener('input', clearLoanRequestFieldError);
+  loanRequestForm.addEventListener('change', clearLoanRequestFieldError);
 
   document.getElementById('paymentForm').onsubmit = async event => {
     event.preventDefault();
@@ -3641,6 +4221,7 @@ bindEvents();
 I18n.setLang(I18n.lang);
 applyText();
 const initialTab = {
+  '#customer-profile': 'profile',
   '#repayment-schedule': 'schedule',
   '#payoff-calculator': 'calculator',
   '#payment-receipts': 'receipts',
@@ -3654,3 +4235,4 @@ window.setInterval(refreshCustomerPayments, 30000);
 window.setInterval(() => {
   if (!document.hidden) loadCustomerNotifications();
 }, 30000);
+
