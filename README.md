@@ -1,4 +1,8 @@
-<div align="center"> <img src="https://capsule-render.vercel.app/api?type=waving&color=0:475569,50:3b82f6,100:38bdf8&height=200&section=header&text=LOAN%20TRACKER%20FRONTEND&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=Customer%20%26%20Staff%20Portals%20%E2%80%A2%20Bilingual%20UI%20%E2%80%A2%20Fintech%20Web%20App&descAlignY=62&descSize=16&animation=fadeIn" width="100%" alt="Loan Tracker Frontend Banner" /> </div>
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:5A6B82,50:5E84EA,100:6EC6F5&height=200&section=header&text=LOAN%20TRACKER%20FRONTEND&fontSize=42&fontColor=ffffff&fontAlignY=38&desc=Customer%20and%20Staff%20Portals%20%7C%20Bilingual%20UI%20%7C%20Dark%20Mode&descAlignY=62&descSize=16&animation=fadeIn" width="100%" alt="Loan Tracker Frontend Banner" />
+</div>
+
+
 
 <div align="center"> <a href="https://git.io/typing-svg"> <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=2563EB&center=true&vCenter=true&width=720&lines=HTML5+%2B+CSS3+%2B+Vanilla+JavaScript+Loan+Management+UI;Customer+Portal+%26+Staff+Management+Split-Screen+Login;Live+Collections+Overview+%E2%80%A2+Khmer+%2F+English+%E2%80%A2+Dark+Mode" alt="Typing SVG" /> </a> </div>
 
@@ -101,9 +105,19 @@ Open the HTML files using **VS Code Live Server**:
 | **Dark Slate** | `#0F172A` | Dark mode right-panel & input backgrounds |
 
 ---
+## Team Members
 
-## 👨‍💻 Author
+| Member | Role | GitHub |
+| :--- | :--- | :--- |
+| **KHON Menghong_WEP A2027** | Full-Stack Developer | [@menghongkhon-cmy](https://github.com/menghongkhon-cmy) |
+| **Somart Dalen_WEP A 2027** | Role (Leader) | [dalen77d-debug](https://github.com/dalen77d-debug) |
+| **Sreymommao_WEP A2027** | Role (Frontend / UI Developer) | [maosreymom-ctrl](https://github.com/maosreymom-ctrl) |
 
-<div align="center"> <strong>KHON Menghong</strong> — Full-Stack Web Development Student @ PNC, Cambodia </div>
+<div align="center">
+  <em>Passerelles Numériques Cambodia (PNC)</em>
+</div>
 
-<div align="center"> <img src="https://capsule-render.vercel.app/api?type=waving&color=0:38bdf8,50:3b82f6,100:475569&height=120&section=footer" width="100%" alt="Footer Wave" /> </div>
+<!-- Animated Footer Wave -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:5A6B82,50:5E84EA,100:6EC6F5&height=120&section=footer" width="100%" alt="Footer Wave" />
+</div>
