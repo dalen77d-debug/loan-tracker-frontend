@@ -1,0 +1,32 @@
+.qr-login-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, .72);
+}
+.qr-login-backdrop.is-open { display: grid; }
+.qr-login-dialog {
+  width: min(100%, 520px);
+  max-height: min(90vh, 760px);
+  overflow: auto;
+  padding: 1.25rem;
+  color: #0f172a;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(2, 6, 23, .3);
+}
+.qr-login-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.qr-login-header h2 { margin: 0; color: #0a1d42; font-size: 1.2rem; }
+.qr-login-close { width: 38px; height: 38px; border: 0; border-radius: 10px; background: #f1f5f9; color: #0f172a; font-size: 1.5rem; cursor: pointer; }
+.qr-login-reader { min-height: 260px; overflow: hidden; border: 1px solid #dbe5f1; border-radius: 14px; }
+.qr-login-reader video { border-radius: 12px; }
+.qr-login-message { min-height: 1.5rem; margin: .75rem 0; color: #475569; font-size: .9rem; }
+.qr-login-message.error { color: #b91c1c; }
+.qr-login-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.qr-login-controls button, .qr-login-upload-label { min-height: 42px; padding: .65rem .9rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
+.qr-login-upload-label { display: inline-flex; align-items: center; }
+.qr-login-controls button:disabled { opacity: .6; cursor: wait; }
+.qr-login-file { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }

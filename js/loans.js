@@ -1324,51 +1324,63 @@ async function openRequestApproval(id, termMonths) {
     }
 
     const needsDisbursement = activeRequestAction === 'disburse';
-    const primaryText = activeRequestAction === 'forward'
+    let primaryText = activeRequestAction === 'forward'
       ? 'បញ្ជូនទៅគណនេយ្យ'
       : isAccountant
         ? 'អនុម័ត និងបញ្ចេញប្រាក់'
         : 'បញ្ចេញប្រាក់';
+    if (!isKhmer) {
+      primaryText = activeRequestAction === 'forward'
+        ? 'Send to Accountant'
+        : isAccountant
+          ? 'Approve and Disburse'
+          : 'Disburse Loan';
+    }
     const extraInfo = [];
     const hasValue = value => value !== null && value !== undefined
       && String(value).trim() !== '' && String(value).trim() !== '—';
     const tier = getLoanRequestTier(request) || 1;
     if (hasValue(request.id_card_number)) {
-      extraInfo.push({ label: 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី / Borrower ID Number', value: request.id_card_number });
+      extraInfo.push({ label: isKhmer ? 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកខ្ចី' : 'Borrower ID Number', value: request.id_card_number });
     }
     if (tier >= 2 && hasValue(request.collateral_type)) {
-      extraInfo.push({ label: 'ប្រភេទទ្រព្យបញ្ចាំ / Collateral Type', value: request.collateral_type });
+      extraInfo.push({ label: isKhmer ? 'ប្រភេទទ្រព្យបញ្ចាំ' : 'Collateral Type', value: request.collateral_type });
     }
     if (tier >= 3) {
-      ['guarantor_name', 'guarantor_phone', 'guarantor_id_card_number'].forEach(key => {
-        if (hasValue(request[key])) extraInfo.push({ label: key.replace(/_/g, ' '), value: request[key] });
+      const guarantorLabels = {
+        guarantor_name: isKhmer ? 'ឈ្មោះអ្នកធានា' : 'Guarantor Name',
+        guarantor_phone: isKhmer ? 'លេខទូរសព្ទអ្នកធានា' : 'Guarantor Phone',
+        guarantor_id_card_number: isKhmer ? 'លេខអត្តសញ្ញាណប័ណ្ណអ្នកធានា' : 'Guarantor ID Number'
+      };
+      Object.entries(guarantorLabels).forEach(([key, label]) => {
+        if (hasValue(request[key])) extraInfo.push({ label, value: request[key] });
       });
     }
     if (request.disbursement_method === 'digital_qr' && hasValue(request.borrower_bank_account)) {
-      extraInfo.push({ label: 'គណនីធនាគារអ្នកខ្ចី / Borrower Bank Account', value: request.borrower_bank_account });
+      extraInfo.push({ label: isKhmer ? 'គណនីធនាគារអ្នកខ្ចី' : 'Borrower Bank Account', value: request.borrower_bank_account });
     }
     if (request.disbursement_method === 'in_person' && hasValue(request.meeting_note)) {
-      extraInfo.push({ label: 'កំណត់ចំណាំជួប / Meeting Note', value: request.meeting_note });
+      extraInfo.push({ label: isKhmer ? 'កំណត់ចំណាំជួប' : 'Meeting Note', value: request.meeting_note });
     }
     if (request.request_type === 'interest_only' || request.interest_months !== null && request.interest_months !== undefined) {
       const months = Number(request.interest_months || 0);
       extraInfo.push({
-        label: 'ប្រភេទសំណើ / Request Type',
-        value: `បង់តែការប្រាក់${months ? ` · ${months} ខែ` : ''}`
+        label: isKhmer ? 'ប្រភេទសំណើ' : 'Request Type',
+        value: `${isKhmer ? 'បង់តែការប្រាក់' : 'Interest Only'}${months ? ` · ${months} ${isKhmer ? 'ខែ' : months === 1 ? 'month' : 'months'}` : ''}`
       });
     }
     const extraDocuments = [];
     if (tier >= 2) {
       extraDocuments.push(
-        { title: 'Birth Certificate', fileName: 'birth-certificate.jpg', url: request.birth_certificate_doc },
-        { title: 'Collateral Document', fileName: 'collateral-title.jpg', url: request.collateral_doc }
+        { title: isKhmer ? 'សំបុត្រកំណើត' : 'Birth Certificate', fileName: 'birth-certificate.jpg', url: request.birth_certificate_doc },
+        { title: isKhmer ? 'ឯកសារទ្រព្យបញ្ចាំ' : 'Collateral Document', fileName: 'collateral-title.jpg', url: request.collateral_doc }
       );
     }
     if (tier >= 3) {
-      extraDocuments.push({ title: 'Guarantor ID', fileName: 'guarantor-id.jpg', url: request.guarantor_id_card_doc });
+      extraDocuments.push({ title: isKhmer ? 'អត្តសញ្ញាណប័ណ្ណអ្នកធានា' : 'Guarantor ID', fileName: 'guarantor-id.jpg', url: request.guarantor_id_card_doc });
     }
     const meetingDetails = request.meeting_location || request.google_maps_link
-      ? `<section class="loan-review-meeting"><strong>ទីតាំងជួបប្រគល់សាច់ប្រាក់ / Meetup Location</strong><div>${escapeHtml(request.meeting_location || '—')} ${request.google_maps_link ? loanGoogleMapsButton(request.google_maps_link) : ''}</div></section>`
+      ? `<section class="loan-review-meeting"><strong>${isKhmer ? 'ទីតាំងជួបប្រគល់សាច់ប្រាក់' : 'Meetup Location'}</strong><div>${escapeHtml(request.meeting_location || '—')} ${request.google_maps_link ? loanGoogleMapsButton(request.google_maps_link) : ''}</div></section>`
       : '';
     LoanReviewModal.mount('requestApprovalModal', {
       role,
@@ -1378,7 +1390,7 @@ async function openRequestApproval(id, termMonths) {
       primaryVisible: Boolean(activeRequestAction),
       primaryDisabled: !activeRequestAction,
       primaryText,
-      rejectText: 'បដិសេធ',
+      rejectText: isKhmer ? 'បដិសេធ' : 'Reject',
       extraInfo,
       extraDocuments,
       meetingDetails

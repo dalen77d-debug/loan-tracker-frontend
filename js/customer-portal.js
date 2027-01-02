@@ -57,8 +57,8 @@ const copy = {
     daysRemaining: 'នៅសល់',
     notificationHeading: 'ការជូនដំណឹង',
     markRead: 'សម្គាល់ថាបានអាន',
-    markAllRead: 'សម្គាល់ទាំងអស់ថាបានអាន',
-    noNotifications: 'មិនមានការជូនដំណឹងថ្មីទេ',
+    markAllRead: 'អានទាំងអស់',
+    noNotifications: 'មិនមានការជូនដំណឹងទេ',
     notificationError: 'មិនអាចផ្ទុកការជូនដំណឹងបានទេ',
     justNow: 'ឥឡូវនេះ',
     minutesAgo: 'នាទីមុន',
@@ -401,7 +401,7 @@ const copy = {
     notificationHeading: 'Notifications',
     markRead: 'Mark as read',
     markAllRead: 'Mark all as read',
-    noNotifications: 'No new notifications',
+    noNotifications: 'No notifications',
     notificationError: 'Could not load notifications',
     justNow: 'just now',
     minutesAgo: 'mins ago',
@@ -1809,9 +1809,16 @@ async function openCustomerProfileSettings() {
     profile = { ...profile, ...(result.data || {}) };
     localStorage.setItem('lt_user', JSON.stringify(profile));
     localStorage.setItem('user', JSON.stringify(profile));
+    document.getElementById('customerMyProfileIdentity').innerHTML = `
+      <h2>${esc(profile.full_name || profile.name || profile.email || 'Customer')}</h2>
+      <div class="my-profile-badges">
+        <span>${esc(window.formatShortDisplayId ? window.formatShortDisplayId(profile) : ((profile.customer_code && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(profile.customer_code)) ? profile.customer_code : ((profile.username && !profile.username.includes('@') && !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(profile.username)) ? profile.username : (profile.id ? 'CUS-' + String(profile.id).replace(/-/g, '').slice(0, 6).toUpperCase() : '-'))))}</span>
+        <span>${esc(text('customerRole'))}</span>
+      </div>`;
     updateCustomerLayoutProfile(profile);
     populateCustomerProfileForm();
     applyProfileText();
+    renderQrProfileCard(document.getElementById('customerProfileQrCard'), profile);
     openModal('customerProfileModal');
     document.getElementById('profileFullName').focus();
   } catch (error) {
@@ -2263,14 +2270,20 @@ async function openCustomerNotification(id, button) {
 
 async function markAllCustomerNotificationsRead() {
   const button = document.getElementById('customerMarkAllRead');
+  const previousNotifications = customerNotifications;
+  const previousUnreadCount = unreadNotificationCount;
   if (button) button.disabled = true;
+  customerNotifications = customerNotifications.map(notification => ({ ...notification, is_read: true }));
+  unreadNotificationCount = 0;
+  updateCustomerNotificationBadge();
+  renderCustomerNotifications();
   try {
     await apiRequest('/api/notifications/read-all', { method: 'POST' });
-    customerNotifications = customerNotifications.map(notification => ({ ...notification, is_read: true }));
-    unreadNotificationCount = 0;
+  } catch (error) {
+    customerNotifications = previousNotifications;
+    unreadNotificationCount = previousUnreadCount;
     updateCustomerNotificationBadge();
     renderCustomerNotifications();
-  } catch (error) {
     toast(error.message, 'error');
   } finally {
     if (button) button.disabled = false;

@@ -42,11 +42,11 @@
   <div class="card" style="padding:1rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;">
     <h3 id="sectionHeaderTitle" data-i18n="co_overview_title" style="margin:0;font-size:1.05rem;">តារាងតាមដានទុន និងស្នាដៃមន្ត្រីឥណទាន (CO)</h3>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
-      <a href="borrowers.html" class="btn btn-secondary" data-i18n="co_manage_customers">គ្រប់គ្រងអតិថិជនខ្ញុំ</a>
-      <a href="loans.html" class="btn btn-secondary" data-i18n="co_submit_loan">ស្នើបញ្ចេញកម្ចីថ្មី</a>
+      <a href="borrowers.html" class="btn btn-secondary co-toolbar-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg><span data-i18n="co_manage_customers">គ្រប់គ្រងអតិថិជនខ្ញុំ</span></a>
+      <a href="loans.html" class="btn btn-secondary co-toolbar-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/><circle cx="16" cy="14" r="2"/></svg><span data-i18n="co_submit_loan">ស្នើបញ្ចេញកម្ចីថ្មី</span></a>
       <button class="btn btn-primary" id="btnRequestCapital" data-i18n="co_request_capital_owner" onclick="openCapReqModal()">+ ស្នើសុំទុនពី Owner</button>
-      <button class="btn btn-secondary" data-i18n="co_submit_collection" onclick="openHandoverModal()">+ បញ្ជូនប្រាក់ប្រមូលប្រចាំថ្ងៃ</button>
-      <button class="btn btn-primary" id="btnAddCO" data-i18n="co_create_new" onclick="openCOModal()">+ បង្កើតគណនី CO ថ្មី</button>
+      <button class="btn btn-secondary co-toolbar-secondary" onclick="openHandoverModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 0 0 4h16v10H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14v4"/><path d="M21 11v6h-5a3 3 0 0 1 0-6z"/><path d="M16 14h.01"/></svg><span data-i18n="co_submit_collection">+ បញ្ជូនប្រាក់ប្រមូលប្រចាំថ្ងៃ</span></button>
+      <button class="btn btn-primary co-toolbar-primary" id="btnAddCO" onclick="openCOModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="co_create_new">+ បង្កើតគណនី CO ថ្មី</span></button>
     </div>
   </div>
 

@@ -178,7 +178,7 @@ function renderLayout(activePage) {
     `<button class="nav-link${section === 'dashboard' ? ' active' : ''}" type="button" data-accountant-sidebar-section="${section}" onclick="switchAccountantSection('${section}')">${icon(ic)}<span data-i18n="${key}">${t(key)}</span>${badgeId ? `<span class="badge" id="${badgeId}" style="display:none"></span>` : ''}</button>`;
   const profileNavItem = isAccountant
     ? `<button class="nav-link" type="button" onclick="openAccountantProfile()">${icon('users')}<span data-i18n="my_profile">${t('my_profile')}</span></button>`
-    : '';
+    : `<button class="nav-link" type="button" onclick="openMyProfileModal()">${icon('users')}<span data-i18n="my_profile">${t('my_profile')}</span></button>`;
   const shell = document.getElementById('appShell');
   shell.insertAdjacentHTML('afterbegin', `
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -195,10 +195,13 @@ function renderLayout(activePage) {
           <div class="avatar">${accountantProfileAvatarMarkup(user, 'sidebar-avatar')}</div>
           <div class="user-chip-copy"><div class="uname">${esc(displayName)}</div><div class="urole" data-i18n="${esc(user.role || 'staff')}">${roleName}</div></div>
           </button>`
-          : `<div class="user-chip">
-          <div class="avatar">${initials(displayName)}</div>
+          : `<button class="user-chip customer-profile-trigger" type="button" onclick="openMyProfileModal()" aria-label="${esc(t('my_profile'))}">
+          <div class="avatar" id="sidebarProfileAvatar">
+            <img class="avatar-photo" alt="" ${user.avatar_url || user.profile_picture ? `src="${esc(user.avatar_url || user.profile_picture)}"` : ''} ${user.avatar_url || user.profile_picture ? '' : 'hidden'} onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+            <span class="avatar-initial" ${user.avatar_url || user.profile_picture ? 'hidden' : ''}>${initials(displayName)}</span>
+          </div>
           <div class="user-chip-copy"><div class="uname">${esc(displayName)}</div><div class="urole" data-i18n="${esc(user.role || 'staff')}">${roleName}</div></div>
-          </div>`}
+          </button>`}
       </div>
       <nav class="side-nav">
         <div class="nav-section" data-i18n="menu_main">${t('menu_main')}</div>
@@ -252,7 +255,7 @@ function renderLayout(activePage) {
             <div class="app-notification-list" id="appNotificationList"></div>
           </section>
         </div>
-        <div class="language-control"><span class="language-globe">${icon('globe')}</span><div class="lang-toggle">
+        <div class="language-control"><div class="lang-toggle">
           <button data-lang="km">ខ្មែរ</button>
           <button data-lang="en">EN</button>
         </div></div>
@@ -271,22 +274,31 @@ function renderLayout(activePage) {
   document.getElementById('logoutBtn').onclick = doLogout;
   document.getElementById('menuBtn').onclick = toggleSidebar;
   document.getElementById('sidebarOverlay').onclick = toggleSidebar;
-  document.getElementById('notificationBtn').onclick = () => {
+  document.getElementById('notificationBtn').addEventListener('click', () => {
     const dropdown = document.getElementById('appNotificationDropdown');
     const button = document.getElementById('notificationBtn');
+    if (!dropdown || !button) return;
     dropdown.hidden = !dropdown.hidden;
     button.setAttribute('aria-expanded', String(!dropdown.hidden));
     if (!dropdown.hidden) loadAppNotifications();
-  };
+  });
   document.addEventListener('click', event => {
     const menu = document.getElementById('appNotificationDropdown');
     const button = document.getElementById('notificationBtn');
-    if (menu && !menu.hidden && !menu.parentElement.contains(event.target)) {
+    if (menu && !menu.hidden && !menu.parentElement?.contains(event.target)) {
       menu.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
+      button?.setAttribute('aria-expanded', 'false');
     }
   });
-  document.getElementById('markAllNotificationsRead').onclick = markAllAppNotificationsRead;
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const dropdown = document.getElementById('appNotificationDropdown');
+    const button = document.getElementById('notificationBtn');
+    if (!dropdown || dropdown.hidden) return;
+    dropdown.hidden = true;
+    button?.setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('markAllNotificationsRead').addEventListener('click', markAllAppNotificationsRead);
 
   I18n.setLang(I18n.lang);
   loadNavBadge();
@@ -385,7 +397,7 @@ function renderCustomerLayout(user) {
             <div class="customer-notification-list" id="customerNotificationList"></div>
           </section>
         </div>
-        <div class="language-control"><span class="language-globe">${icon('globe')}</span><div class="lang-toggle">
+        <div class="language-control"><div class="lang-toggle">
           <button data-lang="km">ខ្មែរ</button>
           <button data-lang="en">EN</button>
         </div></div>
@@ -405,7 +417,7 @@ function renderCustomerLayout(user) {
   document.getElementById('customerProfileButton').onclick = () => {
     if (typeof window.openCustomerProfileSettings === 'function') window.openCustomerProfileSettings();
   };
-  document.getElementById('notificationBtn').onclick = () => {
+  document.getElementById('notificationBtn').addEventListener('click', () => {
     const dropdown = document.getElementById('customerNotificationDropdown');
     const button = document.getElementById('notificationBtn');
     if (!dropdown) return;
@@ -414,14 +426,22 @@ function renderCustomerLayout(user) {
     if (!dropdown.hidden && typeof window.loadCustomerNotifications === 'function') {
       window.loadCustomerNotifications();
     }
-  };
+  });
   document.addEventListener('click', event => {
     const menu = document.getElementById('customerNotificationDropdown');
     const button = document.getElementById('notificationBtn');
-    if (menu && !menu.hidden && !menu.parentElement.contains(event.target)) {
+    if (menu && !menu.hidden && !menu.parentElement?.contains(event.target)) {
       menu.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
+      button?.setAttribute('aria-expanded', 'false');
     }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const dropdown = document.getElementById('customerNotificationDropdown');
+    const button = document.getElementById('notificationBtn');
+    if (!dropdown || dropdown.hidden) return;
+    dropdown.hidden = true;
+    button?.setAttribute('aria-expanded', 'false');
   });
   document.querySelectorAll('[data-customer-tab]').forEach(link => {
     link.onclick = event => {
@@ -596,15 +616,20 @@ function updateAppNotificationBadge() {
 
 async function markAllAppNotificationsRead() {
   const button = document.getElementById('markAllNotificationsRead');
+  const previousNotifications = appNotifications;
+  const previousUnreadCount = appUnreadNotificationCount;
   if (button) button.disabled = true;
+  appNotifications = appNotifications.map(item => ({ ...item, is_read: true }));
+  appUnreadNotificationCount = 0;
+  updateAppNotificationBadge();
+  renderAppNotifications();
   try {
     await Api.post('/api/notifications/read-all');
-    appNotifications = appNotifications.map(item => ({ ...item, is_read: true }));
-    appUnreadNotificationCount = 0;
-    const badge = document.getElementById('headerNotificationBadge');
-    if (badge) badge.hidden = true;
-    renderAppNotifications();
   } catch (error) {
+    appNotifications = previousNotifications;
+    appUnreadNotificationCount = previousUnreadCount;
+    updateAppNotificationBadge();
+    renderAppNotifications();
     toast(error.message, 'error');
   } finally {
     if (button) button.disabled = false;
@@ -683,6 +708,222 @@ function mountGlobals() {
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let qrProfileAssetsPromise;
+let genericProfileUser = null;
+function loadQrProfileAssets() {
+  if (window.renderQrProfileCard) return Promise.resolve();
+  if (!qrProfileAssetsPromise) {
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = 'css/qr-profile.css';
+    document.head.appendChild(stylesheet);
+    qrProfileAssetsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/qr-profile.js';
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Profile QR components could not be loaded'));
+      document.body.appendChild(script);
+    });
+  }
+  return qrProfileAssetsPromise;
+}
+
+function mountMyProfileModal() {
+  if (document.getElementById('genericMyProfileModal')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+    <div class="modal-backdrop" id="genericMyProfileModal" role="dialog" aria-modal="true" aria-labelledby="genericMyProfileTitle">
+      <div class="modal modal-wide generic-my-profile-modal">
+        <div class="modal-header">
+          <h3 id="genericMyProfileTitle">${esc(t('my_profile'))}</h3>
+          <button class="icon-btn" type="button" onclick="closeModal('genericMyProfileModal')" aria-label="${esc(t('close'))}">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="my-profile-grid profile-modal-grid">
+            <section class="profile-left-col">
+              <div id="genericMyProfileHeader" class="my-profile-header"></div>
+              <h3 class="my-profile-section-title">${esc(t('contact_account_info'))}</h3>
+              <div id="genericMyProfileDetails" class="accountant-profile-details"></div>
+              <section class="accountant-profile-section">
+                <h3>${esc(t('branch_summary'))}</h3>
+                <div id="genericMyProfileBranch" class="my-profile-branch-card"></div>
+              </section>
+            </section>
+            <aside id="genericMyProfileQrCard" class="profile-right-col"></aside>
+          </div>
+        </div>
+      </div>
+    </div>`);
+}
+
+function updateProfileAvatarVisual(container, photo, name) {
+  if (!container) return;
+  let image = container.querySelector('img');
+  let initial = container.querySelector('.avatar-initial') || container.querySelector('span');
+  if (!image) {
+    image = document.createElement('img');
+    image.alt = '';
+    container.prepend(image);
+  }
+  if (!initial) {
+    initial = document.createElement('span');
+    container.appendChild(initial);
+  }
+  initial.textContent = initials(name);
+  image.onerror = () => {
+    image.hidden = true;
+    initial.hidden = false;
+  };
+  if (photo) {
+    image.src = photo;
+    image.hidden = false;
+    initial.hidden = true;
+  } else {
+    image.removeAttribute('src');
+    image.hidden = true;
+    initial.hidden = false;
+  }
+}
+
+function syncGenericProfileAvatar(user) {
+  const photo = user.profile_picture || user.avatar_url || '';
+  const name = user.full_name || user.name || user.username || user.email || 'User';
+  updateProfileAvatarVisual(document.getElementById('genericMyProfileAvatar'), photo, name);
+  updateProfileAvatarVisual(document.getElementById('sidebarProfileAvatar'), photo, name);
+  if (typeof window.updateQrProfileAvatar === 'function') window.updateQrProfileAvatar(photo, name);
+}
+
+function genericProfileAvatarError(error) {
+  if (error.code === 'INVALID_AVATAR') return t('profile_photo_invalid');
+  if (error.code === 'AVATAR_TOO_LARGE') return t('profile_photo_too_large');
+  return error.message || t('error_generic');
+}
+
+async function saveGenericProfileAvatar(data, successMessage) {
+  const updated = data.data || {};
+  Object.assign(genericProfileUser, updated);
+  genericProfileUser.avatar_url = updated.avatar_url ?? null;
+  genericProfileUser.profile_picture = updated.profile_picture ?? genericProfileUser.avatar_url;
+  Api.user = { ...(Api.user || {}), ...genericProfileUser };
+  syncGenericProfileAvatar(genericProfileUser);
+  toast(t(successMessage), 'success');
+}
+
+async function uploadGenericProfileAvatar(event) {
+  const input = event.currentTarget;
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    input.value = '';
+    toast(t('profile_photo_invalid'), 'warning');
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    input.value = '';
+    toast(t('profile_photo_too_large'), 'warning');
+    return;
+  }
+
+  const removeButton = document.getElementById('genericMyProfileAvatarRemove');
+  input.disabled = true;
+  if (removeButton) removeButton.disabled = true;
+  try {
+    const imageData = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === 'string'
+        ? resolve(reader.result)
+        : reject(new Error(t('profile_photo_invalid')));
+      reader.onerror = () => reject(reader.error || new Error(t('profile_photo_invalid')));
+      reader.readAsDataURL(file);
+    });
+    const response = await Api.post('/api/profile/avatar', { avatar_url: imageData });
+    await saveGenericProfileAvatar(response, 'profile_photo_updated');
+  } catch (error) {
+    toast(genericProfileAvatarError(error), 'error');
+  } finally {
+    input.value = '';
+    input.disabled = false;
+    if (removeButton) removeButton.disabled = false;
+  }
+}
+
+async function removeGenericProfileAvatar(event) {
+  const button = event.currentTarget;
+  const input = document.getElementById('genericMyProfileAvatarFile');
+  button.disabled = true;
+  if (input) input.disabled = true;
+  try {
+    const response = await Api.del('/api/profile/avatar');
+    await saveGenericProfileAvatar(response, 'profile_photo_removed');
+  } catch (error) {
+    toast(genericProfileAvatarError(error), 'error');
+  } finally {
+    button.disabled = false;
+    if (input) input.disabled = false;
+  }
+}
+
+async function openMyProfileModal() {
+  mountMyProfileModal();
+  openModal('genericMyProfileModal');
+  const details = document.getElementById('genericMyProfileDetails');
+  details.innerHTML = `<p class="qr-profile-loading">${esc(t('loading'))}</p>`;
+  try {
+    const [response] = await Promise.all([
+      Api.get('/api/auth/me'),
+      loadQrProfileAssets()
+    ]);
+    const user = response.data || {};
+    genericProfileUser = user;
+    Api.user = { ...(Api.user || {}), ...user };
+    const name = user.full_name || user.name || user.username || user.email || 'User';
+    const photo = user.profile_picture || user.avatar_url || '';
+    const userId = window.formatShortDisplayId
+      ? window.formatShortDisplayId(user)
+      : (user.employee_id || user.customer_code || (String(user.id || '').replace(/-/g, '').slice(0, 6).toUpperCase() || '-'));
+    const branchName = user.branch_name || user.branch_province_en || user.branch_province_km
+      || [user.province, user.district].filter(Boolean).join(' · ') || user.branch_id || '-';
+    document.getElementById('genericMyProfileHeader').innerHTML = `
+      <div class="my-profile-identity-row">
+        <div class="my-profile-avatar" id="genericMyProfileAvatar">
+          <img src="${esc(photo)}" alt="${esc(name)}" ${photo ? '' : 'hidden'} onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+          <span class="avatar-initial" ${photo ? 'hidden' : ''}>${esc(initials(name))}</span>
+        </div>
+        <div class="my-profile-identity">
+          <h2>${esc(name)}</h2>
+          <div class="my-profile-badges">
+            <span>${esc(userId)}</span>
+            <span>${esc(window.qrProfileRole ? qrProfileRole(user) : String(user.role || 'staff').replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()))}</span>
+            <span class="${user.is_active === false ? 'inactive' : 'active'}">${esc(user.is_active === false ? t('inactive') : t('active'))}</span>
+          </div>
+        </div>
+      </div>
+      <div class="my-profile-avatar-actions">
+        <label class="btn btn-secondary" for="genericMyProfileAvatarFile">${esc(t('profile_photo_change'))}</label>
+        <input id="genericMyProfileAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button class="btn btn-secondary" id="genericMyProfileAvatarRemove" type="button">${esc(t('profile_photo_remove'))}</button>
+        <small>${esc(t('profile_photo_hint'))}</small>
+      </div>`;
+    document.getElementById('genericMyProfileAvatarFile').addEventListener('change', uploadGenericProfileAvatar);
+    document.getElementById('genericMyProfileAvatarRemove').addEventListener('click', removeGenericProfileAvatar);
+    syncGenericProfileAvatar(user);
+    details.innerHTML = `
+      <div><span>${esc(t('email'))}</span><strong title="${esc(user.email || '-')}">${esc(user.email || '-')}</strong></div>
+      <div><span>${esc(t('phone'))}</span><strong>${esc(user.phone_number || user.phone || '-')}</strong></div>
+      <div><span>${esc(t('employee_id'))}</span><strong>${esc(userId)}</strong></div>
+      <div><span>${esc(t('role'))}</span><strong>${esc(window.qrProfileRole ? qrProfileRole(user) : String(user.role || 'staff').replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()))}</strong></div>
+      <div><span>${esc(t('branch_code'))}</span><strong>${esc(user.branch_code || '-')}</strong></div>
+      <div><span>${esc(t('date_created'))}</span><strong>${esc(fmtDate(user.created_at))}</strong></div>
+      <div><span>${esc(t('last_login'))}</span><strong>${esc(user.last_login ? fmtDateTime(user.last_login) : '-')}</strong></div>`;
+    document.getElementById('genericMyProfileBranch').innerHTML = `
+      <div><span>${esc(t('branches'))}</span><strong>${esc(branchName)}</strong></div>
+      <div><span>${esc(t('position'))}</span><strong>${esc(window.qrProfileRole ? qrProfileRole(user) : String(user.role || 'staff').replace(/_/g, ' ').replace(/\b\w/g, char => char.toUpperCase()))}</strong></div>`;
+    renderQrProfileCard(document.getElementById('genericMyProfileQrCard'), user);
+  } catch (error) {
+    details.innerHTML = `<p class="qr-profile-error">${esc(error.message || t('error_generic'))}</p>`;
+    toast(error.message || t('error_generic'), 'error');
+  }
+}
 
 /* Print a payment receipt in a new window (uses browser print → Save as PDF) */
 function printReceipt(html) {

@@ -3,7 +3,6 @@
   const txt = (km, en) => (isKm() ? km : en);
   const unassigned = () => txt('មិនទាន់កំណត់', 'Unassigned');
 
-  let filterInitialized = false;
   let searchTimer = null;
 
   function statusPill(status) {
@@ -57,14 +56,17 @@
       document.getElementById('abKpiGood').textContent = summary.good;
       document.getElementById('abKpiOverdue').textContent = summary.overdue;
 
-      if (!filterInitialized && res.filters) {
-        filterInitialized = true;
+      if (res.filters) {
         const coSel = document.getElementById('abCoFilter');
+        const selectedCo = coSel.value;
         coSel.innerHTML = `<option value="">${txt('មន្ត្រី CO ទាំងអស់', 'All CO Officers')}</option>` +
           (res.filters.cos || []).map(c => `<option value="${esc(c.id)}">${esc(c.full_name)}</option>`).join('');
+        if ([...coSel.options].some(option => option.value === selectedCo)) coSel.value = selectedCo;
         const provSel = document.getElementById('abProvFilter');
+        const selectedProvince = provSel.value;
         provSel.innerHTML = `<option value="">${txt('គ្រប់ខេត្តទាំងអស់', 'All Provinces')}</option>` +
           (res.filters.provinces || []).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+        if ([...provSel.options].some(option => option.value === selectedProvince)) provSel.value = selectedProvince;
       }
 
              tbody.innerHTML = rows.length ? rows.map(b => `

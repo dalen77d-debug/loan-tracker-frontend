@@ -48,6 +48,7 @@
   }
 
   function documentCard(document, role) {
+    const isKhmer = I18n.lang === 'km';
     const url = safeDocumentUrl(document.url);
     const isImage = Boolean(url) && (/^data:image\//i.test(url) || /\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(url));
     const imageMarkup = isImage
@@ -60,7 +61,7 @@
       : dataImage
         ? `href="#" onclick="openCoDocLightbox('${escape(document.title).replace(/&#39;/g, '\\&#39;')}', this.closest('.co-doc-card').querySelector('img')?.src); return false;"`
         : `href="${escape(url)}" target="_blank" rel="noopener noreferrer"`;
-    const view = `<a ${viewAttributes} class="co-doc-view-btn${url ? '' : ' co-doc-view-disabled'}">${icons.eye} មើលលម្អិត</a>`;
+    const view = `<a ${viewAttributes} class="co-doc-view-btn${url ? '' : ' co-doc-view-disabled'}">${icons.eye} ${isKhmer ? 'មើលលម្អិត' : 'View details'}</a>`;
     const ready = Boolean(document.ready && url);
     const thumbAttributes = !url
       ? 'href="#" onclick="return false;"'
@@ -73,7 +74,7 @@
         <div class="co-doc-title">${escape(document.title)}</div>
         <div class="co-doc-filename" title="${escape(displayName)}">${escape(displayName)}</div>
         <div class="co-doc-foot">
-          <span class="co-doc-badge ${ready ? 'verified' : url ? 'verified' : 'missing'}">${ready ? '🏦 ត្រៀមផ្ទេរ (Ready to Pay)' : url ? '✓ ឯកសារត្រឹមត្រូវ (Verified)' : 'មិនទាន់បញ្ចូល'}</span>
+          <span class="co-doc-badge ${ready ? 'verified' : url ? 'verified' : 'missing'}">${ready ? (isKhmer ? 'ត្រៀមផ្ទេរ' : 'Ready to Pay') : url ? (isKhmer ? 'ឯកសារបានផ្ទៀងផ្ទាត់' : 'Verified') : (isKhmer ? 'មិនទាន់បញ្ចូល' : 'Not provided')}</span>
           ${view}
         </div>
       </div>
@@ -91,6 +92,7 @@
   }
 
   function renderDetails(request, role, options = {}) {
+    const isKhmer = I18n.lang === 'km';
     const isAccountant = role === 'accountant';
     const amountValue = Number(request.amount ?? request.requested_amount ?? 0);
     const currency = String(request.currency || 'USD').toUpperCase();
@@ -98,16 +100,16 @@
       ? `៛${Math.round(amountValue).toLocaleString('en-US')} KHR`
       : `$${amountValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
     const termMonths = Number(request.term_months || 0);
-    const term = termMonths ? `${termMonths} ខែ` : '—';
+    const term = termMonths ? `${termMonths} ${isKhmer ? 'ខែ' : termMonths === 1 ? 'month' : 'months'}` : '—';
     const tier = Number(request.tier_level || request.tier || 1);
-    const tierLabel = tier ? `កម្រិតទី ${tier}` : '—';
+    const tierLabel = tier ? (isKhmer ? `កម្រិតទី ${tier}` : `Tier ${tier}`) : '—';
     const borrower = String(request.full_name || request.customer_name || '—');
     const phone = request.phone_number || request.customer_phone || '—';
     const email = request.customer_email || request.email || '—';
     const method = request.disbursement_method === 'in_person'
-      ? 'ជួបផ្ទាល់ / ប្រគល់សាច់ប្រាក់'
+      ? (isKhmer ? 'ជួបផ្ទាល់ និងប្រគល់សាច់ប្រាក់' : 'In-Person Cash Handover')
       : request.disbursement_method === 'digital_qr'
-        ? 'ឌីជីថល / ផ្ទេរតាម QR'
+        ? (isKhmer ? 'ផ្ទេរប្រាក់តាម QR ឬធនាគារ' : 'Digital / Bank QR Transfer')
         : '—';
     const address = [request.customer_province || request.province, request.customer_district || request.address]
       .filter(Boolean).join(' / ') || '—';
@@ -116,48 +118,52 @@
     const borrowerAvatar = photo && (/^data:image\//i.test(photo) || /\.(?:png|jpe?g|webp)(?:[?#].*)?$/i.test(photo))
       ? `<img src="${escape(photo)}" alt="${escape(borrower)}">`
       : escape(initials || 'U');
-    const card = (iconName, color, label, value, extra = '') => `
-      <div class="co-info-card">
+    const card = (iconName, color, label, value, extra = '', className = '', valueClass = '') => `
+      <div class="co-info-card ${className}">
         <span class="co-info-icon ${color}" aria-hidden="true">${icons[iconName]}</span>
         <div class="co-info-copy">
           <span class="co-info-label">${escape(label)}</span>
-          <div class="co-info-value">${escape(String(value || '—'))}</div>
+          <div class="co-info-value ${valueClass}">${escape(String(value || '—'))}</div>
           ${extra}
         </div>
       </div>`;
     const purpose = String(request.reason || request.purpose || '—');
-    const purposeTag = '<div class="co-purpose-tags"><span class="co-purpose-tag">តម្រូវការផ្ទាល់ខ្លួន / Personal Need</span></div>';
+    const purposeTag = `<div class="co-purpose-tags"><span class="co-purpose-tag">${isKhmer ? 'តម្រូវការផ្ទាល់ខ្លួន' : 'Personal Need'}</span></div>`;
     const documents = [
-      { title: 'National ID', fileName: 'National_ID_MengHong.jpg', url: request.id_card_doc },
-      { title: 'Borrower Photo', fileName: 'MengHong_Photo.jpg', url: request.borrower_photo_doc },
-      { title: 'KHQR Account', fileName: 'KHQR_Bakong_MengHong.jpg', url: request.borrower_bank_qr, ready: true, isQr: true }
+      { title: isKhmer ? 'អត្តសញ្ញាណប័ណ្ណ' : 'National ID', fileName: 'National_ID_MengHong.jpg', url: request.id_card_doc },
+      { title: isKhmer ? 'រូបថតអ្នកខ្ចី' : 'Borrower Photo', fileName: 'MengHong_Photo.jpg', url: request.borrower_photo_doc },
+      { title: isKhmer ? 'គណនី KHQR' : 'KHQR Account', fileName: 'KHQR_Bakong_MengHong.jpg', url: request.borrower_bank_qr, ready: true, isQr: true }
     ];
     const extraDocuments = Array.isArray(options.extraDocuments) ? options.extraDocuments : [];
     const extraInfo = Array.isArray(options.extraInfo) ? options.extraInfo : [];
-    const docsTitle = 'ឯកសារភ្ជាប់ និងការផ្ទៀងផ្ទាត់';
+    const docsTitle = isKhmer ? 'ឯកសារភ្ជាប់ និងការផ្ទៀងផ្ទាត់' : 'Attached Documents & Verification';
     const dateStart = request.borrow_date || request.created_at;
     const dateDue = request.repayment_date;
     const displayRequestId = request.request_id || request.loan_code || (request.id ? String(request.id).slice(0, 8).toUpperCase() : '—');
-    const primaryText = options.primaryText || (isAccountant ? 'អនុម័ត និងបញ្ចេញប្រាក់' : 'បញ្ជូនទៅគណនេយ្យ');
-    const rejectText = options.rejectText || (isAccountant ? 'បដិសេធសំណើ' : 'បដិសេធ');
+    const primaryText = options.primaryText || (isAccountant
+      ? (isKhmer ? 'អនុម័ត និងបញ្ចេញប្រាក់' : 'Approve and Disburse')
+      : (isKhmer ? 'បញ្ជូនទៅគណនេយ្យ' : 'Send to Accountant'));
+    const rejectText = options.rejectText || (isAccountant ? (isKhmer ? 'បដិសេធសំណើ' : 'Reject Request') : (isKhmer ? 'បដិសេធ' : 'Reject'));
     const subTitle = isAccountant
-      ? 'សំណើកម្ចី • ពិនិត្យ និងបញ្ចេញប្រាក់'
-      : 'សំណើកម្ចី • ព័ត៌មាន និងឯកសារ';
-    const statusTags = isAccountant
-      ? `<span class="co-status-pill pending">⏳ រង់ចាំគណនេយ្យករពិនិត្យ</span><span class="co-status-pill disbursed">✓ CO បានពិនិត្យរួចរាល់</span>`
-      : request.status === 'accountant_approved'
-        ? '<span class="co-status-pill approved">✓ បានអនុម័ត • រង់ចាំបញ្ចេញប្រាក់</span>'
-        : request.status === 'disbursed' || request.status === 'approved'
-          ? '<span class="co-status-pill disbursed">✓ បានបញ្ចេញប្រាក់រួចរាល់</span>'
-          : request.status === 'rejected' || request.status === 'cancelled'
-            ? `<span class="co-status-pill rejected">✕ ${escape(request.status)}</span>`
-            : '<span class="co-status-pill pending">⏳ រង់ចាំ CO ពិនិត្យ</span>';
+      ? (isKhmer ? 'សំណើកម្ចី • ពិនិត្យ និងបញ្ចេញប្រាក់' : 'Loan Request • Review and Disbursement')
+      : (isKhmer ? 'សំណើកម្ចី • ព័ត៌មាន និងឯកសារ' : 'Loan Request • Details and Documents');
+    const requestStatus = String(request.status || '').toLowerCase();
+    const statusPresentation = requestStatus === 'accountant_approved'
+      ? { tone: 'approved', icon: icons.check, label: isKhmer ? 'បានអនុម័ត • រង់ចាំបញ្ចេញប្រាក់' : 'Approved • Awaiting Disbursement' }
+      : ['disbursed', 'approved'].includes(requestStatus)
+        ? { tone: 'disbursed', icon: icons.check, label: isKhmer ? 'បានបញ្ចេញប្រាក់រួចរាល់' : 'Disbursed' }
+        : ['rejected', 'cancelled'].includes(requestStatus)
+          ? { tone: 'rejected', icon: icons.close, label: isKhmer ? 'បានបដិសេធ' : 'Rejected' }
+          : { tone: 'pending', icon: icons.clock, label: isAccountant
+            ? (isKhmer ? 'រង់ចាំគណនេយ្យពិនិត្យ' : 'Awaiting Accountant Review')
+            : (isKhmer ? 'រង់ចាំ CO ពិនិត្យ' : 'Awaiting CO Review') };
+    const statusTags = `<span class="co-status-pill ${statusPresentation.tone}">${statusPresentation.icon}<span>${statusPresentation.label}</span></span>`;
     const canReject = options.rejectVisible !== false;
     const canSubmit = options.primaryVisible !== false;
     const usesLoanWorkflow = !isAccountant || options.workflow === 'loans';
     const title = isAccountant
-      ? 'គណនេយ្យករពិនិត្យឯកសារ និងបញ្ចេញប្រាក់'
-      : 'CO ពិនិត្យឯកសារ';
+      ? (isKhmer ? 'គណនេយ្យពិនិត្យឯកសារ និងបញ្ចេញប្រាក់' : 'Accountant Review and Disbursement')
+      : (isKhmer ? 'CO ពិនិត្យឯកសារ' : 'CO Document Review');
     const addressValue = request.google_maps_link
       ? `${escape(address)} ${typeof window.loanGoogleMapsButton === 'function' ? window.loanGoogleMapsButton(request.google_maps_link) : ''}`
       : escape(address);
@@ -175,7 +181,7 @@
             <span id="${usesLoanWorkflow ? 'requestApprovalLoanId' : 'accountantLoanReviewNumber'}" class="co-loan-id-tag">#${escape(displayRequestId)}</span>
           </div>
         </div>
-        <button type="button" class="co-review-close-btn" onclick="${usesLoanWorkflow ? 'closeRequestApprovalModal()' : "closeModal('accountantLoanReviewModal')"}" aria-label="Close">✕</button>
+        <button type="button" class="co-review-close-btn" onclick="${usesLoanWorkflow ? 'closeRequestApprovalModal()' : "closeModal('accountantLoanReviewModal')"}" aria-label="${isKhmer ? 'បិទ' : 'Close'}">${icons.close}</button>
       </div>
       <div class="modal-body request-review-modal-body">
         <input type="hidden" id="${usesLoanWorkflow ? 'approvalRequestId' : 'accountantLoanReviewId'}" value="${escape(request.id || '')}">
@@ -186,7 +192,7 @@
           </div>
           <section class="co-borrower-summary">
             <div class="co-borrower-left">
-              <div class="co-borrower-avatar">${borrowerAvatar}<span class="co-verified-check" title="Verified">✓</span></div>
+              <div class="co-borrower-avatar">${borrowerAvatar}<span class="co-verified-check" title="${isKhmer ? 'បានផ្ទៀងផ្ទាត់' : 'Verified'}">${icons.check}</span></div>
               <div class="co-borrower-meta">
                 <div class="co-borrower-name-row">
                   <span class="co-borrower-name">${escape(borrower)}</span>
@@ -196,23 +202,23 @@
               </div>
             </div>
             <div class="co-borrower-right">
-              <div class="co-amount-row"><span class="co-amount-figure">${escape(amount)}</span><span class="co-request-tag">Request</span></div>
-              <div class="co-summary-sub">⏱ រយៈពេលខ្ចី: ${escape(term)}</div>
-              <div class="co-summary-sub">🏦 ${escape(method)}</div>
+              <div class="co-amount-row"><span class="co-amount-figure">${escape(amount)}</span><span class="co-request-tag">${isKhmer ? 'សំណើ' : 'Request'}</span></div>
+              <div class="co-summary-sub">${icons.clock}<span>${isKhmer ? 'រយៈពេលខ្ចី:' : 'Loan term:'} ${escape(term)}</span></div>
+              <div class="co-summary-sub">${icons.bank}<span>${escape(method)}</span></div>
             </div>
           </section>
           <div class="co-info-grid">
-            ${card('user', 'blue', 'កម្រិតកម្ចី / Loan Tier', tierLabel)}
-            ${card('dollar', 'green', 'ចំនួនទឹកប្រាក់ស្នើសុំ / Requested Amount', amount)}
-            ${card('clock', 'amber', 'រយៈពេលខ្ចី / Loan Term', term)}
-            ${card('calendar', 'blue', 'កាលបរិច្ឆេទខ្ចី / Loan Date', dateLabel(dateStart))}
-            ${card('due', 'rose', 'កាលបរិច្ឆេទត្រូវសង / Due Date', dateLabel(dateDue))}
-            ${card('bank', 'purple', 'វិធីទទួលប្រាក់ / Disbursement', method)}
+            ${card('user', 'blue', isKhmer ? 'កម្រិតកម្ចី' : 'Loan Tier', tierLabel)}
+            ${card('dollar', 'green', isKhmer ? 'ចំនួនទឹកប្រាក់ស្នើសុំ' : 'Requested Amount', amount, '', '', 'amount-green')}
+            ${card('clock', 'amber', isKhmer ? 'រយៈពេលខ្ចី' : 'Loan Term', term)}
+            ${card('calendar', 'blue', isKhmer ? 'ថ្ងៃខ្ចី' : 'Loan Date', dateLabel(dateStart))}
+            ${card('due', 'rose', isKhmer ? 'ថ្ងៃត្រូវសង' : 'Due Date', dateLabel(dateDue))}
+            ${card('bank', 'purple', isKhmer ? 'វិធីទទួលប្រាក់' : 'Disbursement Method', method)}
             <div class="co-info-card">
               <span class="co-info-icon blue" aria-hidden="true">${icons.pin}</span>
-              <div class="co-info-copy"><span class="co-info-label">អាសយដ្ឋាន / Address</span><div class="co-info-value">${addressValue}</div></div>
+              <div class="co-info-copy"><span class="co-info-label">${isKhmer ? 'អាសយដ្ឋាន' : 'Address'}</span><div class="co-info-value">${addressValue}</div></div>
             </div>
-            ${card('document', 'amber', 'មូលហេតុនៃការខ្ចី / Purpose', purpose, purposeTag)}
+            ${card('document', 'amber', isKhmer ? 'មូលហេតុនៃការខ្ចី' : 'Loan Purpose', purpose, purposeTag, 'span-2')}
           </div>
           ${extraInfoMarkup}
           <section class="co-docs-section">
@@ -222,33 +228,33 @@
           ${options.meetingDetails || ''}
         </div>
         ${usesLoanWorkflow ? `<div id="disbursementTerms" hidden>
-          <div class="form-group" style="margin-bottom:.75rem;"><label>អត្រាការប្រាក់ (%)</label><input id="approvalInterestRate" type="number" min="0" step="0.01" value="3" class="form-control" required></div>
+          <div class="form-group" style="margin-bottom:.75rem;"><label>${isKhmer ? 'អត្រាការប្រាក់ (%)' : 'Interest Rate (%)'}</label><input id="approvalInterestRate" type="number" min="0" step="0.01" value="3" class="form-control" required></div>
           <div class="loan-review-date-fields">
-            <div class="form-group"><label>ថ្ងៃចាប់ផ្តើម</label><input id="approvalStartDate" type="date" class="form-control" required></div>
-            <div class="form-group"><label>ថ្ងៃដល់កំណត់</label><input id="approvalDueDate" type="date" class="form-control" required></div>
+            <div class="form-group"><label>${isKhmer ? 'ថ្ងៃចាប់ផ្តើម' : 'Start Date'}</label><input id="approvalStartDate" type="date" class="form-control" required></div>
+            <div class="form-group"><label>${isKhmer ? 'ថ្ងៃដល់កំណត់' : 'Due Date'}</label><input id="approvalDueDate" type="date" class="form-control" required></div>
           </div>
           <div class="form-group disbursement-proof-upload">
-            <label for="disbursementTransferProof" id="disbursementTransferProofLabel">Transfer Proof / Slip (Optional)</label>
+            <label for="disbursementTransferProof" id="disbursementTransferProofLabel">${isKhmer ? 'ឯកសារបញ្ជាក់ការផ្ទេរប្រាក់ (ស្រេចចិត្ត)' : 'Transfer Proof / Slip (Optional)'}</label>
             <input id="disbursementTransferProof" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
-            <small id="disbursementTransferProofHint">PNG, JPG, or WebP up to 5 MB</small>
+            <small id="disbursementTransferProofHint">${isKhmer ? 'PNG, JPG ឬ WebP មិនលើស 5 MB' : 'PNG, JPG, or WebP up to 5 MB'}</small>
             <div id="disbursementTransferProofPreview" class="disbursement-proof-preview" hidden></div>
           </div>
         </div><div id="disbursementReceiptPreview" class="disbursement-receipt-preview" hidden></div>` : ''}
       </div>
       <div class="modal-footer co-review-footer">
-        <button type="button" class="btn co-btn-cancel" id="${usesLoanWorkflow ? 'requestApprovalCancelButton' : 'accountantLoanReviewCancel'}" onclick="${usesLoanWorkflow ? 'closeRequestApprovalModal()' : "closeModal('accountantLoanReviewModal')"}">បោះបង់</button>
+        <button type="button" class="btn co-btn-cancel" id="${usesLoanWorkflow ? 'requestApprovalCancelButton' : 'accountantLoanReviewCancel'}" onclick="${usesLoanWorkflow ? 'closeRequestApprovalModal()' : "closeModal('accountantLoanReviewModal')"}">${isKhmer ? 'បោះបង់' : 'Cancel'}</button>
         <div class="co-review-footer-right">
           <button type="button" class="btn co-btn-reject" id="${usesLoanWorkflow ? 'requestRejectButton' : 'accountantLoanReviewReject'}"
             onclick="${usesLoanWorkflow ? 'rejectCustomerRequest()' : "openAccountantLoanRejectModal(document.getElementById('accountantLoanReviewId').value)"}" ${canReject ? '' : 'hidden'}>
-            ${icons.reject}<span id="${usesLoanWorkflow ? 'requestRejectButtonText' : 'accountantLoanReviewRejectText'}">✕ ${rejectText}</span>
+            ${icons.close}<span id="${usesLoanWorkflow ? 'requestRejectButtonText' : 'accountantLoanReviewRejectText'}">${rejectText}</span>
           </button>
           <button type="button" class="btn ${isAccountant ? 'loan-review-accountant-primary' : 'co-btn-primary'}"
             id="${usesLoanWorkflow ? 'requestApprovalSubmitLabel' : 'accountantLoanReviewApprove'}"
             onclick="${usesLoanWorkflow ? 'submitRequestApproval()' : "approveAccountantLoanRequest(document.getElementById('accountantLoanReviewId').value, this)"}" ${canSubmit ? '' : 'hidden'} ${usesLoanWorkflow && options.primaryDisabled ? 'disabled' : ''}>
             ${icons.check}<span id="${usesLoanWorkflow ? 'requestApprovalSubmitText' : 'accountantLoanReviewApproveText'}">${escape(primaryText)}</span>${icons.arrow}
           </button>
-          ${request.status === 'disbursed' ? `<button type="button" class="btn btn-secondary" onclick="DisbursementReceiptViewer.open('${escape(request.loan_id || request.id)}')">${I18n.lang === 'km' ? 'មើលវិក្កយបត្រ' : 'View Receipt'}</button>` : ''}
-          ${usesLoanWorkflow ? `<button type="button" class="btn btn-secondary" id="printDisbursementReceiptButton" onclick="printActiveDisbursementReceipt()" hidden>Print Receipt</button><button type="button" class="btn btn-primary" id="doneDisbursementReceiptButton" onclick="closeRequestApprovalModal()" hidden>Close</button>` : ''}
+          ${request.status === 'disbursed' ? `<button type="button" class="btn btn-secondary" onclick="DisbursementReceiptViewer.open('${escape(request.loan_id || request.id)}')">${isKhmer ? 'មើលវិក្កយបត្រ' : 'View Receipt'}</button>` : ''}
+          ${usesLoanWorkflow ? `<button type="button" class="btn btn-secondary" id="printDisbursementReceiptButton" onclick="printActiveDisbursementReceipt()" hidden>${isKhmer ? 'បោះពុម្ពវិក្កយបត្រ' : 'Print Receipt'}</button><button type="button" class="btn btn-primary" id="doneDisbursementReceiptButton" onclick="closeRequestApprovalModal()" hidden>${isKhmer ? 'បិទ' : 'Close'}</button>` : ''}
         </div>
       </div>
     </div>`;

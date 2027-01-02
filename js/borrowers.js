@@ -82,13 +82,13 @@ async function loadBorrowers() {
     if (!rows.length) { if (body) body.innerHTML = `<tr><td colspan="7"><div class="empty-state">${icon('users')}<h4>${t('no_data')}</h4></div></td></tr>`; }
     else if (body) body.innerHTML = rows.map(r => `
       <tr>
-        <td data-label="ឈ្មោះ"><button class="cell-name borrower-history-trigger" type="button" data-borrower-id="${esc(r.id)}">${esc(r.full_name)}</button></td>
-        <td data-label="ទូរស័ព្ទ">${esc(r.phone_number)}</td>
-        <td data-label="អ៊ីមែល">${esc(r.email || '-')}</td>
-        <td data-label="អាសយដ្ឋាន" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.address || '-')}</td>
-        <td data-label="អត្តសញ្ញាណ">${esc(r.national_id || '-')}</td>
-        <td data-label="កាលបរិច្ឆេទ">${fmtDate(r.created_at)}</td>
-        <td data-label="សកម្មភាព"><div class="row-actions">
+        <td data-label="${esc(t('full_name'))}"><button class="cell-name borrower-history-trigger" type="button" data-borrower-id="${esc(r.id)}">${esc(r.full_name)}</button></td>
+        <td data-label="${esc(t('phone'))}">${esc(r.phone_number)}</td>
+        <td data-label="${esc(t('email'))}">${esc(r.email || '-')}</td>
+        <td data-label="${esc(t('address'))}" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.address || '-')}</td>
+        <td data-label="${esc(t('national_id'))}">${esc(r.national_id || '-')}</td>
+        <td data-label="${esc(t('date'))}">${fmtDate(r.created_at)}</td>
+        <td data-label="${esc(t('actions'))}"><div class="row-actions">
           ${canEditBorrowers() ? `<button class="action-btn" onclick="openBorrowerModal('${esc(r.id)}')" title="${t('edit')}">${icon('edit')}</button>` : ''}
           ${isOwnerUser() ? `<button class="action-btn danger" onclick="deleteBorrower('${esc(r.id)}', '${esc(r.full_name)}')" title="${t('delete')}">${icon('trash')}</button>` : ''}
         </div></td>

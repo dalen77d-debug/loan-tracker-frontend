@@ -26,7 +26,7 @@
       <aside class="ab-modal" role="dialog" aria-modal="true" aria-labelledby="abDrawerLabel">
         <header class="ab-drawer-header">
           <div class="ab-drawer-headline">
-            <h2 class="ab-drawer-title" id="abDrawerLabel">ប្រវត្តិអ្នកខ្ចី • Borrower Story &amp; Loan History</h2>
+            <h2 class="ab-drawer-title" id="abDrawerLabel">${label('ប្រវត្តិកម្ចីអ្នកខ្ចី', 'Borrower Loan History')}</h2>
             <button type="button" class="ab-drawer-close" id="abModalClose" aria-label="Close borrower history">×</button>
           </div>
           <div class="ab-drawer-identity">
@@ -135,22 +135,22 @@
         <div class="ab-loan-card-top"><strong class="ab-loan-id">${esc(loanId)}</strong><span class="ab-loan-state ${done ? 'done' : ''}">${loanStatusLabel(rawStatus, done)}</span></div>
         <div class="ab-loan-amount">${formatMoney(amount, currency)}</div>
         <div class="ab-loan-meta">
-          <span><b>Term:</b> ${esc(term)}</span>
-          <span><b>Borrowed:</b> ${esc(formatDate(loan.borrow_date || loan.loan_start_date))}</span>
-          <span><b>Due:</b> ${esc(formatDate(loan.due_date))}</span>
-          <span><b>Status:</b> ${loanStatusLabel(rawStatus, done)}</span>
+          <span><b>${label('រយៈពេល:', 'Term:')}</b> ${esc(term)}</span>
+          <span><b>${label('ថ្ងៃខ្ចី:', 'Borrowed:')}</b> ${esc(formatDate(loan.borrow_date || loan.loan_start_date))}</span>
+          <span><b>${label('ថ្ងៃកំណត់:', 'Due:')}</b> ${esc(formatDate(loan.due_date))}</span>
+          <span><b>${label('ស្ថានភាព:', 'Status:')}</b> ${loanStatusLabel(rawStatus, done)}</span>
         </div>
-        ${loan.purpose ? `<p class="ab-loan-purpose"><b>Purpose:</b> ${esc(loan.purpose)}</p>` : ''}
+        ${loan.purpose ? `<p class="ab-loan-purpose"><b>${label('គោលបំណង:', 'Purpose:')}</b> ${esc(loan.purpose)}</p>` : ''}
         <div class="ab-loan-progress" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>
         <div class="ab-loan-progress-copy">${paid} / ${installments} ${label('ការសងប្រាក់', 'repayments')}</div>
       </article>`;
     }).join('');
 
-    return `<section class="ab-summary-grid" aria-label="Borrower summary">
-        <article class="ab-summary-card"><span class="ab-summary-label">ខ្ចីសរុប • Total Loans</span><strong class="ab-summary-value">${totalLoans} ${totalLoans === 1 ? 'time' : 'times'}</strong></article>
-        <article class="ab-summary-card"><span class="ab-summary-label">បង់សរុប • Repayments</span><strong class="ab-summary-value">${totalRepayments} ${totalRepayments === 1 ? 'time' : 'times'}</strong><span class="ab-summary-note">On time ${onTime} · Late ${late}</span></article>
-        <article class="ab-summary-card"><span class="ab-summary-label">នៅជំពាក់? • Active Debt</span><strong class="ab-summary-value">${debtText}</strong><span class="ab-debt-badge ${owing ? 'owing' : 'clear'}">${owing ? label('កំពុងជំពាក់', 'Owing') : label('គ្មានជំពាក់', 'No debt')}</span></article>
-        <article class="ab-summary-card"><span class="ab-summary-label">ភាពទៀងទាត់ • Reliability</span>${reliabilityBadge(reliability)}<span class="ab-summary-note">On time ${onTime} · Late ${late}</span></article>
+    return `<section class="ab-summary-grid" aria-label="${label('សេចក្តីសង្ខេបអ្នកខ្ចី', 'Borrower summary')}">
+        <article class="ab-summary-card"><span class="ab-summary-label">${label('កម្ចីសរុប', 'Total Loans')}</span><strong class="ab-summary-value">${totalLoans} ${label('ដង', totalLoans === 1 ? 'time' : 'times')}</strong></article>
+        <article class="ab-summary-card"><span class="ab-summary-label">${label('ការសងសរុប', 'Repayments')}</span><strong class="ab-summary-value">${totalRepayments} ${label('ដង', totalRepayments === 1 ? 'time' : 'times')}</strong><span class="ab-summary-note">${label('ទៀងទាត់', 'On time')} ${onTime} · ${label('យឺត', 'Late')} ${late}</span></article>
+        <article class="ab-summary-card"><span class="ab-summary-label">${label('បំណុលសកម្ម', 'Active Debt')}</span><strong class="ab-summary-value">${debtText}</strong><span class="ab-debt-badge ${owing ? 'owing' : 'clear'}">${owing ? label('កំពុងជំពាក់', 'Owing') : label('គ្មានជំពាក់', 'No debt')}</span></article>
+        <article class="ab-summary-card"><span class="ab-summary-label">${label('ភាពទៀងទាត់', 'Reliability')}</span>${reliabilityBadge(reliability)}<span class="ab-summary-note">${label('ទៀងទាត់', 'On time')} ${onTime} · ${label('យឺត', 'Late')} ${late}</span></article>
       </section>
       <h4 class="ab-loan-history-title">${label('ប្រវត្តិកម្ចី', 'Loan History')}</h4>
       ${loans.length ? `<div class="ab-loan-list">${loanCards}</div>` : `<div class="ab-drawer-empty">${label('មិនទាន់មានប្រវត្តិខ្ចីប្រាក់ទេ', 'No loan history yet')}</div>`}`;
@@ -231,4 +231,13 @@
 
   window.BorrowerHistoryDrawer = { open, close };
   ensureDrawer();
+  I18n.onChange(() => {
+    const modal = document.getElementById('abHistoryModal');
+    if (!modal) return;
+    modal.querySelector('#abDrawerLabel').textContent = label('ប្រវត្តិកម្ចីអ្នកខ្ចី', 'Borrower Loan History');
+    modal.querySelector('#abModalClose').setAttribute('aria-label', label('បិទប្រវត្តិអ្នកខ្ចី', 'Close borrower history'));
+    if (modal.classList.contains('open') && activeBorrowerId && activeEndpoint) {
+      open(activeBorrowerId, activeEndpoint, closeHandler);
+    }
+  });
 })();

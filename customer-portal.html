@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/customer-portal.css">
   <link rel="stylesheet" href="css/loan-modal-upgrade.css">
+  <link rel="stylesheet" href="css/qr-profile.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -78,7 +79,9 @@
         <h3 id="customerProfileTitle">ការកំណត់ប្រវត្តិរូប</h3>
         <button class="icon-btn" type="button" data-close-modal="customerProfileModal" id="customerProfileClose" aria-label="បិទ">&times;</button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body customer-profile-modal-body">
+        <div class="customer-profile-form-column">
+        <div id="customerMyProfileIdentity" class="my-profile-identity customer-profile-identity"></div>
         <section class="profile-avatar-editor" aria-label="រូបថតប្រវត្តិរូប">
           <div class="profile-avatar-preview">
             <span id="profileAvatarInitial">H</span>
@@ -91,7 +94,6 @@
             <p id="profilePhotoHint">JPG, PNG ឬ WebP — មិនលើស 5 MB</p>
           </div>
         </section>
-
         <form id="customerProfileForm">
           <div class="profile-fields-grid">
             <div class="form-group">
@@ -145,6 +147,10 @@
             </div>
           </form>
         </section>
+        </div>
+        <aside class="customer-profile-qr-section" aria-label="Digital ID card">
+          <div id="customerProfileQrCard"></div>
+        </aside>
       </div>
     </div>
   </div>
@@ -152,6 +158,7 @@
   <script src="js/i18n.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/qr-profile.js"></script>
   <script src="js/cambodia-provinces.js"></script>
   <script src="js/customer-portal.js"></script>
 </body>

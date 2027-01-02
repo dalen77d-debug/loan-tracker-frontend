@@ -178,10 +178,6 @@ body {
     font-size: 0.92rem;
   }
 
-  .language-globe {
-    display: none;
-  }
-
   .notification-button,
   .topbar .icon-btn,
   .topbar .theme-switch {

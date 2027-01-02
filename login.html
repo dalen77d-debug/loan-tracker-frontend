@@ -12,6 +12,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="css/qr-login.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root { --blue:#2563eb; --navy:#0a1d42; --line:#e7edf5; --muted:#8290a5; --gold:#f5c242; }
@@ -278,8 +279,8 @@
         signIn: 'Sign In →',
         signingIn: 'Signing in…',
         divider: 'or sign in with',
-        qr: 'Scan Staff QR Code',
-        qrUnavailable: 'Staff QR login is not configured yet.',
+        qr: 'Scan QR Code to Sign In',
+        qrUnavailable: 'Scan your Loan Tracker digital ID card to sign in.',
         customerPrompt: 'Customer Portal?',
         customerLink: 'Sign in here',
         contactAdmin: 'Please contact an administrator to reset your password.',
@@ -333,8 +334,8 @@
         signIn: 'ចូលប្រព័ន្ធ →',
         signingIn: 'កំពុងចូលប្រព័ន្ធ…',
         divider: 'ឬ ចូលប្រព័ន្ធជាមួយ',
-        qr: 'ស្កេន QR សម្រាប់បុគ្គលិក',
-        qrUnavailable: 'មិនទាន់បានកំណត់ការចូលដោយ QR សម្រាប់បុគ្គលិកទេ។',
+        qr: 'ស្កេន QR ដើម្បីចូលប្រព័ន្ធ',
+        qrUnavailable: 'ស្កេនកាតសម្គាល់ Loan Tracker ដើម្បីចូលប្រព័ន្ធ។',
         customerPrompt: 'អតិថិជន?',
         customerLink: 'ចូលប្រព័ន្ធនៅទីនេះ',
         contactAdmin: 'សូមទាក់ទងអ្នកគ្រប់គ្រងដើម្បីកំណត់ពាក្យសម្ងាត់ឡើងវិញ។',
@@ -763,7 +764,6 @@
       event.preventDefault();
       showLoginError('contactAdmin');
     });
-    el('qrButton').addEventListener('click', () => window.alert(text('qrUnavailable')));
     el('kmBtn').addEventListener('click', () => setLanguage('km'));
     el('enBtn').addEventListener('click', () => setLanguage('en'));
     el('themeToggle').addEventListener('click', () => {
@@ -858,5 +858,7 @@
       if (!document.hidden) loadOverview();
     }, 45000);
   </script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="js/qr-login.js"></script>
 </body>
 </html>

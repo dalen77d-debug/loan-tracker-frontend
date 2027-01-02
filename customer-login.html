@@ -11,6 +11,7 @@
     document.documentElement.setAttribute('data-theme', localStorage.getItem('loan_tracker_theme') === 'dark' ? 'dark' : 'light');
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="./css/qr-login.css" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -717,9 +718,9 @@
 
         <div class="divider">ឬ ចូលតាមរយៈ · Or sign in with</div>
 
-        <button type="button" class="btn-outline">
+        <button type="button" class="btn-outline" id="customerQrButton">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 21h3"/></svg>
-          <span>ស្កេន KHQR ដើម្បីចូល · Sign In with KHQR</span>
+          <span>ស្កេន QR ដើម្បីចូល · Sign In with QR</span>
         </button>
 
       </form>
@@ -747,14 +748,6 @@
             <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.88.32 1.74.6 2.57a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.51-1.17a2 2 0 0 1 2.11-.45c.83.28 1.69.48 2.57.6A2 2 0 0 1 22 16.92z"/></svg></span>
             <span class="prefix">+855</span>
             <input type="tel" id="regPhone" placeholder="015 250 005" autocomplete="tel" />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="regNid">លេខសម្គាល់ជាតិ (ស្រេចចិត្ត) · National ID (Optional)</label>
-          <div class="input-wrap">
-            <span class="field-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
-            <input type="text" id="regNid" placeholder="012345678" autocomplete="off" />
           </div>
         </div>
 
@@ -1004,5 +997,7 @@
     });
 
   </script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="./js/qr-login.js"></script>
 </body>
 </html>

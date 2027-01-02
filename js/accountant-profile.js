@@ -76,45 +76,51 @@ function renderAccountantProfile(profile) {
   document.getElementById('accountantProfileModalTitle').textContent =
     isSelf ? t('my_profile') : t('accountant_profile');
   document.getElementById('accountantProfileModalBody').innerHTML = `
-    <div class="accountant-profile-header">
-      ${accountantProfileAvatarMarkup(profile, 'accountant-profile-avatar')}
-      <div class="accountant-profile-heading">
-        <h2>${esc(profile.full_name)}</h2>
-        <div class="accountant-profile-meta">
-          <span>${esc(t('employee_id'))}: ${esc(profile.employee_id || '-')}</span>
-          <span>${esc(t('position'))}: ${esc(profile.position || t('accountant'))}</span>
+    <div class="${isSelf ? 'accountant-profile-layout' : ''}">
+      <div class="accountant-profile-left">
+        <div class="accountant-profile-header">
+          ${accountantProfileAvatarMarkup(profile, 'accountant-profile-avatar')}
+          <div class="accountant-profile-heading">
+            <h2>${esc(profile.full_name)}</h2>
+            <div class="accountant-profile-meta">
+              <span>${esc(t('employee_id'))}: ${esc(profile.employee_id || '-')}</span>
+              <span>${esc(t('position'))}: ${esc(profile.position || t('accountant'))}</span>
+            </div>
+            <div class="accountant-profile-meta">
+              <span>${esc(t('branches'))}: ${esc(branchName || branch.name || '-')}</span>
+              <span class="badge-status ${active ? 'st-paid' : 'st-overdue'}">${active ? t('active') : t('inactive')}</span>
+            </div>
+          </div>
         </div>
-        <div class="accountant-profile-meta">
-          <span>${esc(t('branches'))}: ${esc(branchName || branch.name || '-')}</span>
-          <span class="badge-status ${active ? 'st-paid' : 'st-overdue'}">${active ? t('active') : t('inactive')}</span>
-        </div>
-      </div>
-    </div>
 
-    <div class="accountant-profile-section">
-      <h3>${t('contact_account_info')}</h3>
-      <div class="accountant-profile-details">
-        <div><span>${t('email')}</span><strong>${esc(profile.email || '-')}</strong></div>
-        <div><span>${t('phone')}</span><strong>${esc(profile.phone || profile.phone_number || '-')}</strong></div>
-        <div><span>${t('branch_code')}</span><strong>${esc(branch.code || '-')}</strong></div>
-        <div><span>${t('date_created')}</span><strong>${esc(fmtDate(profile.created_at))}</strong></div>
-        <div><span>${t('last_login')}</span><strong>${esc(profile.last_login ? fmtDateTime(profile.last_login) : '-')}</strong></div>
-      </div>
-    </div>
+        <div class="accountant-profile-section">
+          <h3>${t('contact_account_info')}</h3>
+          <div class="accountant-profile-details">
+            <div><span>${t('email')}</span><strong>${esc(profile.email || '-')}</strong></div>
+            <div><span>${t('phone')}</span><strong>${esc(profile.phone || profile.phone_number || '-')}</strong></div>
+            <div><span>${t('branch_code')}</span><strong>${esc(branch.code || '-')}</strong></div>
+            <div><span>${t('date_created')}</span><strong>${esc(fmtDate(profile.created_at))}</strong></div>
+            <div><span>${t('last_login')}</span><strong>${esc(profile.last_login ? fmtDateTime(profile.last_login) : '-')}</strong></div>
+          </div>
+        </div>
 
-    <div class="accountant-profile-section">
-      <h3>${t('branch_summary')}</h3>
-      <div class="accountant-profile-stats">
-        <div><span>${t('total_credit_officers')}</span><strong>${esc(stats.total_credit_officers || 0)}</strong></div>
-        <div><span>${t('total_borrowers')}</span><strong>${esc(stats.total_borrowers || 0)}</strong></div>
-        <div><span>${t('active_loans')}</span><strong>${esc(stats.active_loans || 0)}</strong></div>
-        <div><span>${t('pending_loan_requests')}</span><strong>${esc(stats.pending_loan_requests || 0)}</strong></div>
-        <div class="accountant-profile-capital">
-          <span>${t('branch_capital_limit')}</span>
-          <strong>${esc(fmtMoney(branch.capital_limit_usd || 0, '$', 'USD'))}</strong>
-          <strong>${esc(fmtMoney(branch.capital_limit_khr || 0, '៛', 'KHR'))}</strong>
+        <div class="accountant-profile-section">
+          <h3>${t('branch_summary')}</h3>
+          <div class="accountant-profile-stats">
+            <div><span>${t('total_credit_officers')}</span><strong>${esc(stats.total_credit_officers || 0)}</strong></div>
+            <div><span>${t('total_borrowers')}</span><strong>${esc(stats.total_borrowers || 0)}</strong></div>
+            <div><span>${t('active_loans')}</span><strong>${esc(stats.active_loans || 0)}</strong></div>
+            <div><span>${t('pending_loan_requests')}</span><strong>${esc(stats.pending_loan_requests || 0)}</strong></div>
+            <div class="accountant-profile-capital">
+              <span>${t('branch_capital_limit')}</span>
+              <strong>${esc(fmtMoney(branch.capital_limit_usd || 0, '$', 'USD'))}</strong>
+              <strong>${esc(fmtMoney(branch.capital_limit_khr || 0, '៛', 'KHR'))}</strong>
+            </div>
+          </div>
         </div>
       </div>
+
+      ${isSelf ? '<aside id="accountantMyQrCard"></aside>' : ''}
     </div>
 
     <div class="accountant-profile-actions">
@@ -122,6 +128,7 @@ function renderAccountantProfile(profile) {
       <button class="btn btn-secondary" type="button" onclick="openAccountantProfilePassword()">${icon('lock')} ${t('reset_password')}</button>
       ${isSelf ? '' : `<button class="btn ${active ? 'btn-danger' : ''}" type="button" onclick="toggleAccountantProfileStatus()">${icon(active ? 'x' : 'check')} ${active ? t('deactivate_accountant') : t('activate_accountant')}</button>`}
     </div>`;
+  if (isSelf) renderQrProfileCard(document.getElementById('accountantMyQrCard'), profile);
 }
 
 function openAccountantProfileEdit() {

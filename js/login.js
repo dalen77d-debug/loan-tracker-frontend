@@ -1,4 +1,4 @@
-﻿const i18n = {
+const i18n = {
   en: {
     showLogin: 'Show Login',
     heroTitle: 'Track Your Loans<br />Smarter &amp; Easier',
@@ -149,6 +149,47 @@ function quickLogin(email, password) {
 
 document.addEventListener('DOMContentLoaded', () => {
   setLang(localStorage.getItem('lt_lang') || 'en');
+
+  // Auto sign-in when opening a personal QR login link (/login.html?qr=<token>)
+  const qrParam = new URLSearchParams(window.location.search).get('qr');
+  if (qrParam) {
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/qr-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ qr_token: qrParam.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Invalid or revoked QR code');
+        const payload = data.data || data;
+        const token = payload.token || data.token;
+        const refresh = payload.refreshToken || data.refreshToken || '';
+        const user = payload.user || data.user || {};
+        if (!token) throw new Error('No authentication token returned');
+        const displayName = user.full_name || user.name || user.username || user.email || 'User';
+        const normalizedUser = { ...user, full_name: displayName, name: displayName };
+        localStorage.setItem('lt_token', token);
+        localStorage.setItem('token', token);
+        localStorage.setItem('authToken', token);
+        localStorage.setItem('accessToken', token);
+        if (refresh) {
+          localStorage.setItem('lt_refresh', refresh);
+          localStorage.setItem('refreshToken', refresh);
+        }
+        localStorage.setItem('lt_user', JSON.stringify(normalizedUser));
+        localStorage.setItem('user', JSON.stringify(normalizedUser));
+        const role = String(normalizedUser.role || '').toLowerCase();
+        window.location.href = role === 'accountant'
+          ? './accountant-dashboard.html'
+          : (role === 'customer' || role === 'borrower')
+            ? './customer-portal.html'
+            : './dashboard.html';
+      } catch (err) {
+        showAlert(err.message || 'Invalid or revoked QR code');
+      }
+    })();
+  }
 
   document.getElementById('togglePw')?.addEventListener('click', () => {
     const pwInput = document.getElementById('password');

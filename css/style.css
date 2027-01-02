@@ -364,7 +364,8 @@ button {
   backdrop-filter: blur(14px);
   width: 100%;
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .menu-btn {
@@ -443,12 +444,7 @@ button {
 .language-control {
   display: flex;
   align-items: center;
-  gap: 7px;
-}
-
-.language-globe svg {
-  width: 18px;
-  height: 18px;
+  flex: 0 0 auto;
 }
 
 .lang-toggle {
@@ -509,10 +505,24 @@ button {
 .app-notification-menu,
 .customer-notification-menu {
   position: relative;
+  z-index: 111;
 }
 
 .notification-button {
   position: relative;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.notification-button:hover {
+  border-color: #93c5fd;
+  background: color-mix(in srgb, var(--text) 7%, var(--surface));
+}
+
+.notification-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .notification-badge {
@@ -545,6 +555,12 @@ button {
   background: #fff;
   color: #0f172a;
   box-shadow: 0 14px 36px rgba(15, 23, 42, .14);
+  animation: notification-dropdown-in .16s ease-out;
+}
+
+@keyframes notification-dropdown-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .app-notification-heading,
@@ -581,10 +597,17 @@ button {
   cursor: pointer;
 }
 
+.app-notification-heading button[hidden] {
+  display: none;
+}
+
 .app-notification-heading button:hover,
 .customer-notification-heading button:hover {
   background: #dbeafe;
 }
+
+.app-notification-heading button:disabled,
+.customer-notification-heading button:disabled { opacity: .65; cursor: wait; }
 
 .app-notification-heading button svg,
 .customer-notification-heading button svg {
@@ -1606,9 +1629,6 @@ tbody tr:hover td {
     min-width: 0;
     flex: 1;
   }
-  .language-globe {
-    display: none;
-  }
   .welcome-hero,
   .hero-banner,
   .welcome-banner {
@@ -1640,6 +1660,172 @@ tbody tr:hover td {
     margin: 0 0 8px;
     text-align: center;
   }
+}
+
+/* CO management action toolbar */
+.co-toolbar-shell > .co-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px !important;
+  flex-wrap: wrap;
+}
+
+.co-toolbar .co-province-control,
+.co-toolbar .co-search-control {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.co-toolbar .co-province-filter,
+.co-toolbar .co-search {
+  box-sizing: border-box;
+  height: 40px;
+  min-height: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-size: .88rem;
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.co-toolbar .co-province-filter {
+  width: 176px;
+  padding: 0 34px 0 36px;
+  appearance: none;
+  cursor: pointer;
+}
+
+.co-toolbar .co-search-control { min-width: 220px; }
+.co-toolbar .co-search { width: 100%; min-width: 220px; padding: 0 12px 0 36px; }
+
+.co-toolbar-field-icon {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  transform: translateY(-50%);
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.co-province-control::after {
+  position: absolute;
+  top: 15px;
+  right: 13px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.7px solid #64748b;
+  border-bottom: 1.7px solid #64748b;
+  content: '';
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.co-toolbar .co-province-filter:focus,
+.co-toolbar .co-search:focus {
+  outline: 0;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.co-toolbar .co-toolbar-secondary,
+.co-toolbar .co-toolbar-primary {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+
+.co-toolbar .co-toolbar-secondary {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.co-toolbar .co-toolbar-secondary:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  box-shadow: none;
+  transform: none;
+}
+
+.co-toolbar .co-toolbar-primary {
+  padding: 0 16px;
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 10px !important;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, .25) !important;
+}
+
+.co-toolbar .co-toolbar-primary:hover {
+  border: 0;
+  background: #1d4ed8;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, .28) !important;
+  transform: none !important;
+}
+
+.co-toolbar .co-toolbar-secondary svg,
+.co-toolbar .co-toolbar-primary svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) .co-toolbar .co-province-filter,
+:is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) .co-toolbar .co-search,
+:is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) .co-toolbar .co-toolbar-secondary {
+  border-color: rgba(148, 163, 184, .28);
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
+:is(html.dark, body.dark, html.dark-mode, body.dark-mode, [data-theme="dark"], .dark-theme) .co-toolbar .co-toolbar-secondary:hover {
+  border-color: rgba(148, 163, 184, .45);
+  background: #273449;
+}
+
+@media (max-width: 760px) {
+  .co-toolbar-shell > .co-toolbar { width: 100%; margin-top: .25rem; }
+  .co-toolbar .co-search-control { flex: 1 1 220px; }
+}
+
+@media (max-width: 520px) {
+  .co-toolbar .co-province-control,
+  .co-toolbar .co-province-filter,
+  .co-toolbar .co-search-control,
+  .co-toolbar .co-search,
+  .co-toolbar .co-toolbar-secondary,
+  .co-toolbar .co-toolbar-primary { width: 100%; }
+  .co-toolbar .co-province-control,
+  .co-toolbar .co-search-control,
+  .co-toolbar .co-toolbar-secondary,
+  .co-toolbar .co-toolbar-primary { flex-basis: 100%; }
 }
 
 @media (max-width: 520px) {

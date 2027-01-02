@@ -146,7 +146,7 @@ function buildAccountantDashboardLayout() {
           <tbody id="accountantLoanRequestTable"></tbody>
         </table>
       </div>
-      <div class="request-pagination" id="accountantLoanRequestPagination" aria-live="polite">${I18n.lang === 'km' ? 'បង្ហាញ 0-0 នៃ 0 សំណើ' : 'Showing 0–0 of 0 requests'}</div>
+      <div class="request-pagination" id="accountantLoanRequestPagination" aria-live="polite">${t('request_pagination_summary', { start: 0, end: 0, total: 0 })}</div>
     </section>
 
     <section id="accountantPayoffRequestsSection" data-accountant-panel="payoff_requests" hidden>
@@ -831,9 +831,11 @@ function renderAccountantLoanRequestsTable() {
   const pagination = document.getElementById('accountantLoanRequestPagination');
   if (pagination) {
     const start = rows.length ? 1 : 0;
-    pagination.textContent = I18n.lang === 'km'
-      ? `បង្ហាញ ${start}-${rows.length} នៃ ${rows.length} សំណើ`
-      : `Showing ${start}–${rows.length} of ${rows.length} requests`;
+    pagination.textContent = t('request_pagination_summary', {
+      start,
+      end: rows.length,
+      total: rows.length
+    });
   }
 }
 

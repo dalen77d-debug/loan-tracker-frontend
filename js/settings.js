@@ -47,16 +47,23 @@ function buildSettingsLayout() {
       </div>
     </div></div>
 
-    <div class="card mb"><div class="card-header"><h3>${icon('user')} ${t('profile')}</h3></div><div class="card-body">
-      <div class="kv-grid" id="profileInfo"></div>
-      <form id="coServiceAreaForm" style="display:none;margin-top:1rem;">
-        <h4 style="margin:0 0 .75rem;">តំបន់បម្រើសេវា CO</h4>
-        <div class="form-row">
-          <div class="form-group"><label for="serviceProvince">ខេត្ត/រាជធានី (Province)</label><input id="serviceProvince" name="province" class="form-control" maxlength="100"></div>
-          <div class="form-group"><label for="serviceDistrict">ស្រុក/ខណ្ឌ (District)</label><input id="serviceDistrict" name="district" class="form-control" maxlength="100"></div>
-        </div>
-        <button class="btn" type="submit">${t('save_settings')}</button>
-      </form>
+    <div class="card mb"><div class="card-header"><h3>${icon('user')} ${t('my_profile')}</h3></div><div class="card-body">
+      <div class="my-profile-grid">
+        <section>
+          <div class="my-profile-header" id="myProfileHeader"></div>
+          <h3 class="my-profile-section-title">${t('contact_account_info')}</h3>
+          <div class="kv-grid" id="profileInfo"></div>
+          <form id="coServiceAreaForm" style="display:none;margin-top:1rem;">
+            <h4 style="margin:0 0 .75rem;">តំបន់បម្រើសេវា CO</h4>
+            <div class="form-row">
+              <div class="form-group"><label for="serviceProvince">ខេត្ត/រាជធានី (Province)</label><input id="serviceProvince" name="province" class="form-control" maxlength="100"></div>
+              <div class="form-group"><label for="serviceDistrict">ស្រុក/ខណ្ឌ (District)</label><input id="serviceDistrict" name="district" class="form-control" maxlength="100"></div>
+            </div>
+            <button class="btn" type="submit">${t('save_settings')}</button>
+          </form>
+        </section>
+        <aside id="myProfileQrCard"></aside>
+      </div>
       <div class="flex-gap mt">
         <button class="btn btn-secondary" onclick="openPasswordModal()">${t('change_password')}</button>
       </div>
@@ -121,6 +128,24 @@ async function loadSettings() {
     const profileResult = await Api.get('/api/auth/me');
     const user = profileResult.data;
     Api.user = { ...(Api.user || {}), ...user };
+    const profileName = user.full_name || user.username || user.email || 'User';
+    const photo = user.profile_picture || user.avatar_url;
+    const displayUserId = window.formatShortDisplayId
+      ? window.formatShortDisplayId(user)
+      : (user.employee_id || user.customer_code || (String(user.id || '').replace(/-/g, '').slice(0, 6).toUpperCase() || '-'));
+    document.getElementById('myProfileHeader').innerHTML = `
+      <div class="my-profile-avatar">
+        ${photo ? `<img src="${esc(photo)}" alt="${esc(profileName)}" onerror="this.hidden=true;this.nextElementSibling.hidden=false">` : ''}
+        <span${photo ? ' hidden' : ''}>${esc(initials(profileName))}</span>
+      </div>
+      <div class="my-profile-identity">
+        <h2>${esc(profileName)}</h2>
+        <div class="my-profile-badges">
+          <span>${esc(displayUserId)}</span>
+          <span>${esc(t(user.role))}</span>
+          <span class="${user.is_active === false ? 'inactive' : 'active'}">${user.is_active === false ? t('inactive') : t('active')}</span>
+        </div>
+      </div>`;
     document.getElementById('ownerPaymentSettings').style.display =
       ['owner', 'admin'].includes(user.role) ? '' : 'none';
     document.getElementById('profileInfo').innerHTML = `
@@ -128,8 +153,10 @@ async function loadSettings() {
       <div class="kv"><div class="k">${t('username')}</div><div class="v">${esc(user.username)}</div></div>
       <div class="kv"><div class="k">${t('email')}</div><div class="v">${esc(user.email)}</div></div>
       <div class="kv"><div class="k">${t('role')}</div><div class="v">${t(user.role)}</div></div>
+      <div class="kv"><div class="k">${t('employee_id')}</div><div class="v">${esc(displayUserId)}</div></div>
       <div class="kv"><div class="k">${t('created_date')}</div><div class="v">${fmtDate(user.created_at)}</div></div>
       <div class="kv"><div class="k">${t('last_login')}</div><div class="v">${user.last_login ? fmtDateTime(user.last_login) : '-'}</div></div>`;
+    renderQrProfileCard(document.getElementById('myProfileQrCard'), user);
     if (['co', 'staff'].includes(user.role)) {
       const serviceAreaForm = document.getElementById('coServiceAreaForm');
       serviceAreaForm.style.display = '';

@@ -4,8 +4,8 @@ const TRANSLATIONS = {
     app_name: 'កម្មវិធីតាមដានកម្ចី', app_sub: 'ប្រព័ន្ធគ្រប់គ្រងកម្ចី',
     brand_system: 'ប្រព័ន្ធគ្រប់គ្រងកម្ចី', sidebar_promo_title: 'LOAN TRACKER', sidebar_promo_text: 'រួមគ្នាឆ្ពោះទៅអនាគតកាន់តែប្រសើរ',
     global_search: 'ស្វែងរកកម្ចី ឬការទូទាត់...', notifications: 'ការជូនដំណឹង',
-    notifications_mark_all: 'សម្គាល់ទាំងអស់ថាបានអាន',
-    notifications_empty: 'មិនមានការជូនដំណឹងថ្មីទេ',
+    notifications_mark_all: 'អានទាំងអស់',
+    notifications_empty: 'មិនមានការជូនដំណឹងទេ',
     notifications_error: 'មិនអាចផ្ទុកការជូនដំណឹងបានទេ',
     toggle_theme: 'ប្ដូររូបរាង',
     welcome_back: 'សូមស្វាគមន៍ត្រឡប់មកវិញ, {name}!', welcome_back_subtitle: 'គ្រប់គ្រងកម្ចីរបស់អ្នកបានយ៉ាងងាយស្រួលជាមួយ LOAN TRACKER',
@@ -41,6 +41,7 @@ const TRANSLATIONS = {
     overdue_loan_summary: 'សង្ខេបកម្ចីហួសកំណត់',
     rejection_reason: 'មូលហេតុបដិសេធ',
     employee_id: 'លេខបុគ្គលិក',
+    role: 'តួនាទី',
     position: 'តួនាទី',
     view_profile: 'មើលប្រវត្តិរូប',
     account_profile: 'ប្រវត្តិរូបអ្នកគណនេយ្យ',
@@ -66,6 +67,13 @@ const TRANSLATIONS = {
     create_accountant: 'បង្កើតអ្នកគណនេយ្យ',
     edit_accountant: 'កែអ្នកគណនេយ្យ',
     profile_picture: 'រូបប្រវត្តិរូប',
+    profile_photo_change: 'ប្តូររូបថត',
+    profile_photo_remove: 'លុបរូបថត',
+    profile_photo_hint: 'JPG, PNG ឬ WebP — មិនលើស 5 MB',
+    profile_photo_updated: 'បានប្តូររូបថតប្រវត្តិរូបដោយជោគជ័យ',
+    profile_photo_removed: 'បានលុបរូបថតប្រវត្តិរូបដោយជោគជ័យ',
+    profile_photo_invalid: 'សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WebP',
+    profile_photo_too_large: 'រូបថតត្រូវមានទំហំ 5 MB ឬតិចជាងនេះ',
     daily_report: 'របាយការណ៍ប្រចាំថ្ងៃ',
     monthly_report: 'របាយការណ៍ប្រចាំខែ',
     principal_collected: 'ប្រាក់ដើមបានប្រមូល',
@@ -106,6 +114,39 @@ const TRANSLATIONS = {
     co_enable: 'បើកគណនី',
     co_disable: 'បិទគណនី',
     co_no_records: 'មិនទាន់មានទិន្នន័យ CO ទេ',
+    co_count_summary: 'សរុប {total} នាក់',
+    co_pagination_summary: 'បង្ហាញ {start}-{end} នៃ {total} មន្ត្រី CO',
+    co_search_placeholder: 'ស្វែងរកឈ្មោះ ឬកូដ CO...',
+    co_search_aria: 'ស្វែងរកឈ្មោះ ឬកូដ CO',
+    province_filter: 'ត្រងតាមខេត្ត',
+    all_provinces: 'គ្រប់ខេត្ត',
+    previous_page: 'ទំព័រមុន',
+    next_page: 'ទំព័របន្ទាប់',
+    co_table_pages: 'ទំព័រតារាង CO',
+    request_pagination_summary: 'បង្ហាញ {start}-{end} នៃ {total} សំណើ',
+    entity_type: 'ប្រភេទ',
+    first_overdue_date: 'ថ្ងៃហួសកំណត់ដំបូង',
+    interest_amount: 'ចំនួនការប្រាក់',
+    interest_income: 'ចំណូលការប្រាក់',
+    outstanding_balance: 'សមតុល្យនៅសល់',
+    overdue_amount: 'ចំនួនហួសកំណត់',
+    password_requirements: 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងហោចណាស់ ៦ តួអក្សរ',
+    total_interest: 'ការប្រាក់សរុប',
+    total_repayment: 'ចំនួនត្រូវសងសរុប',
+    receipt_footer: 'សូមរក្សាទុកបង្កាន់ដៃនេះសម្រាប់ជាឯកសារយោង។',
+    co_operational_capital: 'ដែនកំណត់ទុនប្រតិបត្តិការរបស់ CO',
+    capital_available: 'ទុននៅសល់៖',
+    capital_usage_summary: 'បានប្រើប្រាស់៖ {used} / កញ្ចប់ទុនសរុប៖ {total} USD',
+    request_more_capital: 'ស្នើបន្ថែមទុនពី Owner',
+    create_new_loan: 'បង្កើតកម្ចីថ្មី',
+    pending_owner_approval: 'កម្ចីកំពុងរង់ចាំ Owner អនុម័ត',
+    no_pending_loan_requests: 'មិនមានសំណើកម្ចីកំពុងរង់ចាំទេ',
+    loan_amount_label: 'ចំនួនទឹកប្រាក់៖',
+    customers_to_follow_up: 'បញ្ជីអតិថិជនត្រូវតាមដានប្រមូលប្រាក់',
+    no_collection_followups: 'មិនទាន់មានកម្ចីកំពុងដំណើរការទេ',
+    remaining_amount_label: 'នៅសល់៖',
+    due_date_label: 'ថ្ងៃកំណត់៖',
+    collect_payment: 'ប្រមូលប្រាក់',
     co_capital_requests_title: 'សំណើសុំទុនបន្ថែមពីម្ចាស់ប្រព័ន្ធ',
     co_pending_loans_title: 'សំណើបញ្ចេញកម្ចីឱ្យអតិថិជន (រង់ចាំម្ចាស់ប្រព័ន្ធអនុម័ត)',
     co_handovers_title: 'ប្រវត្តិបញ្ជូនប្រាក់ប្រមូលប្រចាំថ្ងៃទៅម្ចាស់ប្រព័ន្ធ',
@@ -215,7 +256,7 @@ const TRANSLATIONS = {
     brand_system: 'SMART LOAN MANAGEMENT', sidebar_promo_title: 'LOAN TRACKER', sidebar_promo_text: 'Together for a better tomorrow',
     global_search: 'Search loans, transactions...', notifications: 'Notifications',
     notifications_mark_all: 'Mark all as read',
-    notifications_empty: 'No new notifications',
+    notifications_empty: 'No notifications',
     notifications_error: 'Could not load notifications',
     toggle_theme: 'Toggle theme',
     welcome_back: 'Welcome Back, {name}!', welcome_back_subtitle: 'Manage your loans easily with LOAN TRACKER',
@@ -251,6 +292,7 @@ const TRANSLATIONS = {
     overdue_loan_summary: 'Overdue Loan Summary',
     rejection_reason: 'Rejection Reason',
     employee_id: 'Employee ID',
+    role: 'Role',
     position: 'Position',
     view_profile: 'View Profile',
     account_profile: 'Accountant Profile',
@@ -276,6 +318,13 @@ const TRANSLATIONS = {
     create_accountant: 'Create Accountant',
     edit_accountant: 'Edit Accountant',
     profile_picture: 'Profile Picture',
+    profile_photo_change: 'Change photo',
+    profile_photo_remove: 'Remove photo',
+    profile_photo_hint: 'JPG, PNG, or WebP — up to 5 MB',
+    profile_photo_updated: 'Profile photo updated',
+    profile_photo_removed: 'Profile photo removed',
+    profile_photo_invalid: 'Choose a JPG, PNG, or WebP image',
+    profile_photo_too_large: 'Profile photos must be 5 MB or smaller',
     daily_report: 'Daily Report',
     monthly_report: 'Monthly Report',
     principal_collected: 'Principal Collected',
@@ -316,6 +365,39 @@ const TRANSLATIONS = {
     co_enable: 'Enable',
     co_disable: 'Disable',
     co_no_records: 'No CO records yet',
+    co_count_summary: 'Total {total} COs',
+    co_pagination_summary: 'Showing {start}-{end} of {total} COs',
+    co_search_placeholder: 'Search name or CO code...',
+    co_search_aria: 'Search name or CO code',
+    province_filter: 'Filter by province',
+    all_provinces: 'All Provinces',
+    previous_page: 'Previous page',
+    next_page: 'Next page',
+    co_table_pages: 'CO table pages',
+    request_pagination_summary: 'Showing {start}-{end} of {total} requests',
+    entity_type: 'Type',
+    first_overdue_date: 'First Overdue Date',
+    interest_amount: 'Interest Amount',
+    interest_income: 'Interest Income',
+    outstanding_balance: 'Outstanding Balance',
+    overdue_amount: 'Overdue Amount',
+    password_requirements: 'Password must be at least 6 characters',
+    total_interest: 'Total Interest',
+    total_repayment: 'Total Repayment',
+    receipt_footer: 'Please keep this receipt for your records.',
+    co_operational_capital: 'CO Operational Capital Limit',
+    capital_available: 'Available:',
+    capital_usage_summary: 'Used: {used} / Total capital: {total} USD',
+    request_more_capital: 'Request More Capital from Owner',
+    create_new_loan: 'Create New Loan',
+    pending_owner_approval: 'Loans Pending Owner Approval',
+    no_pending_loan_requests: 'No loan requests are waiting for approval.',
+    loan_amount_label: 'Amount:',
+    customers_to_follow_up: 'Customers to Follow Up for Collection',
+    no_collection_followups: 'No active loans need follow-up.',
+    remaining_amount_label: 'Remaining:',
+    due_date_label: 'Due date:',
+    collect_payment: 'Collect Payment',
     co_capital_requests_title: 'Capital Requests to Owner',
     co_pending_loans_title: 'Customer Loan Requests (Pending Owner Approval)',
     co_handovers_title: 'Daily Collection Handover History',
@@ -424,7 +506,17 @@ const TRANSLATIONS = {
 
 const I18n = {
   lang: localStorage.getItem('lt_lang') || 'km',
-  t(key) { return (TRANSLATIONS[this.lang] && TRANSLATIONS[this.lang][key]) || TRANSLATIONS.en[key] || key; },
+  t(key, params = {}) {
+    const template = (TRANSLATIONS[this.lang] && TRANSLATIONS[this.lang][key]) || TRANSLATIONS.en[key] || key;
+    return String(template).replace(/\{([\w]+)\}/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match);
+  },
+  listeners: new Set(),
+  onChange(listener) {
+    if (typeof listener !== 'function') return () => {};
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  },
   setLang(lang) {
     this.lang = lang;
     localStorage.setItem('lt_lang', lang);
@@ -433,6 +525,10 @@ const I18n = {
     document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
     this.apply();
     if (typeof onLanguageChanged === 'function') onLanguageChanged();
+    this.listeners.forEach(listener => {
+      try { listener(lang); } catch (error) { console.error('Language change handler failed:', error); }
+    });
+    document.dispatchEvent(new CustomEvent('languagechange', { detail: { lang } }));
   },
   apply() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -445,10 +541,16 @@ const I18n = {
       const value = this.t(key);
       if (value !== key) el.placeholder = value;
     });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = this.t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+      el.setAttribute('aria-label', this.t(el.dataset.i18nAriaLabel));
+    });
   },
   statusLabel(status) {
     const map = { active:'active', paid:'paid', overdue:'overdue', pending:'pending', due_soon:'due_soon', partially_paid:'partially_paid', archived:'archived' };
     return this.t(map[status] || status);
   }
 };
-const t = (k) => I18n.t(k);
+const t = (k, params) => I18n.t(k, params);
